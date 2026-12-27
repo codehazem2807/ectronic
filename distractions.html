@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المشتتات - نظامكو</title>
+    <meta name="description" content="تتبّع مشتتاتك واعرف فين بيضيع وقتك - نظامكو">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        /* ============================================
+           Distractions Page Styles
+           ============================================ */
+
+        /* ---------- Filter Bar ---------- */
+        .dist-filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-3);
+            padding: var(--space-3) var(--space-4);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-5);
+            flex-wrap: wrap;
+        }
+
+        .range-pills {
+            display: flex;
+            gap: var(--space-2);
+            padding: var(--space-1);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            flex-wrap: wrap;
+        }
+
+        .range-pill {
+            padding: var(--space-2) var(--space-4);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: var(--fs-sm);
+            font-weight: var(--fw-semibold);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .range-pill:hover {
+            color: var(--text-primary);
+        }
+
+        .range-pill.active {
+            background: var(--gradient-danger);
+            color: #FFFFFF;
+            box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35);
+        }
+
+        /* ---------- Stats Cards ---------- */
+        .dist-stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-3);
+            margin-bottom: var(--space-5);
+        }
+
+        .dist-stat {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-4);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            position: relative;
+            overflow: hidden;
+            transition: all var(--transition-base);
+        }
+
+        .dist-stat::before {
+            content: '';
+            position: absolute;
+            inset-inline-start: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--dist-color, var(--danger));
+        }
+
+        .dist-stat:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .dist-stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: var(--radius-md);
+            background: var(--dist-color, var(--danger));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #FFFFFF;
+            flex-shrink: 0;
+        }
+
+        .dist-stat-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .dist-stat-value {
+            font-size: var(--fs-2xl);
+            font-weight: var(--fw-black);
+            color: var(--text-primary);
+            line-height: 1;
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+
+        .dist-stat-value small {
+            font-size: var(--fs-xs);
+            font-weight: var(--fw-medium);
+            color: var(--text-muted);
+        }
+
+        .dist-stat-label {
+            font-size: var(--fs-xs);
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: var(--fw-medium);
+        }
+
+        /* ---------- Layout ---------- */
+        .dist-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: var(--space-5);
+            margin-bottom: var(--space-5);
+        }
+
+        /* ---------- Charts ---------- */
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+            flex-wrap: wrap;
+        }
+
+        .chart-title {
+            font-size: var(--fs-md);
+            font-weight: var(--fw-bold);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .chart-subtitle {
+            font-size: var(--fs-xs);
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .chart-body {
+            position: relative;
+            height: 260px;
+        }
+
+        /* ---------- Quick Add Bar ---------- */
+        .quick-add-bar {
+            display: flex;
+            gap: var(--space-2);
+            padding: var(--space-3);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-5);
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .quick-add-bar-label {
+            font-size: var(--fs-xs);
+            font-weight: var(--fw-bold);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding-inline-end: var(--space-2);
+            border-inline-end: 1px solid var(--border-color);
+        }
+
+        .quick-dist-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-full);
+            font-size: var(--fs-xs);
+            font-weight: var(--fw-semibold);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .quick-dist-btn:hover {
+            background: rgba(var(--danger-rgb), 0.1);
+            border-color: var(--danger);
+            color: var(--danger);
+            transform: translateY(-2px);
+        }
+
+        /* ---------- Distractions List ---------- */
+        .dist-list-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
+            margin-bottom: var(--space-5);
+        }
+
+        .dist-list-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-4);
+            padding-bottom: var(--space-3);
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: var(--space-3);
+        }
+
+        .dist-list-title {
+            font-size: var(--fs-md);
+            font-weight: var(--fw-bold);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .dist-list-count {
+            font-size: var(--fs-xs);
+            padding: 3px 10px;
+            background: rgba(var(--danger-rgb), 0.15);
+            color: var(--danger);
+            border-radius: var(--radius-full);
+            font-weight: var(--fw-bold);
+        }
+
+        .dist-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .dist-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-3) var(--space-4);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+        }
+
+        .dist-item:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-light);
+            transform: translateX(-3px);
+        }
+
+        .dist-item-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            background: var(--dist-item-color, var(--danger));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #FFFFFF;
+            flex-shrink: 0;
+        }
+
+        .dist-item-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .dist-item-name {
+            font-size: var(--fs-sm);
+            font-weight: var(--fw-semibold);
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dist-item-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--fs-xs);
+            color: var(--text-muted);
+            margin-top: 3px;
+            flex-wrap: wrap;
+        }
+
+        .dist-item-meta .dot {
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: var(--text-disabled);
+        }
+
+        .dist-item-duration {
+            font-family: 'Courier New', monospace;
+            font-size: var(--fs-md);
+            font-weight: var(--fw-black);
+            color: var(--danger);
+            flex-shrink: 0;
+            direction: ltr;
+        }
+
+        .dist-item-actions {
+            display: flex;
+            gap: var(--space-1);
+            flex-shrink: 0;
+        }
+
+        .dist-item-action {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all var(--transition-fast);
+        }
+
+        .dist-item-action:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .dist-item-action.danger:hover {
+            background: rgba(var(--danger-rgb), 0.15);
+            color: var(--danger);
+        }
+
+        /* ---------- Tips Card ---------- */
+        .tips-card {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(139, 92, 246, 0.06));
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
+            margin-bottom: var(--space-5);
+        }
+
+        .tips-title {
+            font-size: var(--fs-md);
+            font-weight: var(--fw-bold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-4);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .tips-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .tip-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-3);
+            padding: var(--space-3);
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            border-inline-start: 3px solid var(--tip-color, var(--warning));
+        }
+
+        .tip-icon {
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .tip-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tip-text {
+            font-size: var(--fs-sm);
+            color: var(--text-primary);
+            line-height: var(--lh-relaxed);
+        }
+
+        .tip-highlight {
+            color: var(--danger);
+            font-weight: var(--fw-bold);
+        }
+
+        /* ---------- Empty State ---------- */
+        .dist-empty {
+            text-align: center;
+            padding: var(--space-10) var(--space-4);
+        }
+
+        .dist-empty-icon {
+            font-size: 56px;
+            margin-bottom: var(--space-3);
+            opacity: 0.6;
+        }
+
+        .dist-empty-title {
+            font-size: var(--fs-lg);
+            font-weight: var(--fw-bold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-2);
+        }
+
+        .dist-empty-desc {
+            font-size: var(--fs-sm);
+            color: var(--text-muted);
+            max-width: 400px;
+            margin: 0 auto var(--space-4);
+            line-height: var(--lh-relaxed);
+        }
+
+        /* ---------- Top 5 Chart List ---------- */
+        .top-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .top-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-2) var(--space-3);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+        }
+
+        .top-rank {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: var(--fw-black);
+            flex-shrink: 0;
+        }
+
+        .top-rank.gold { background: linear-gradient(135deg, #F59E0B, #FBBF24); color: #FFFFFF; }
+        .top-rank.silver { background: linear-gradient(135deg, #94A3B8, #CBD5E1); color: #FFFFFF; }
+        .top-rank.bronze { background: linear-gradient(135deg, #B45309, #D97706); color: #FFFFFF; }
+
+        .top-item-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .top-item-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .top-item-title {
+            font-size: var(--fs-sm);
+            font-weight: var(--fw-semibold);
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .top-item-count {
+            font-size: var(--fs-xs);
+            color: var(--text-muted);
+        }
+
+        .top-item-value {
+            font-size: var(--fs-sm);
+            font-weight: var(--fw-bold);
+            color: var(--danger);
+            font-family: 'Courier New', monospace;
+            flex-shrink: 0;
+        }
+
+        /* ---------- Category Picker ---------- */
+        .category-picker {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-2);
+        }
+
+        .category-option {
+            padding: var(--space-3) var(--space-2);
+            background: var(--bg-secondary);
+            border: 2px solid transparent;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            text-align: center;
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-1);
+        }
+
+        .category-option:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .category-option.selected {
+            border-color: var(--danger);
+            background: rgba(var(--danger-rgb), 0.1);
+        }
+
+        .category-option-icon {
+            font-size: 22px;
+        }
+
+        .category-option-name {
+            font-size: var(--fs-xs);
+            font-weight: var(--fw-bold);
+            color: var(--text-secondary);
+        }
+
+        .category-option.selected .category-option-name {
+            color: var(--danger);
+        }
+
+        /* ---------- Duration Picker ---------- */
+        .duration-picker {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: var(--space-2);
+        }
+
+        .duration-option {
+            padding: var(--space-2) var(--space-1);
+            background: var(--bg-secondary);
+            border: 2px solid transparent;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            text-align: center;
+            transition: all var(--transition-fast);
+            font-size: var(--fs-xs);
+            font-weight: var(--fw-bold);
+            color: var(--text-muted);
+        }
+
+        .duration-option:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .duration-option.selected {
+            border-color: var(--danger);
+            background: rgba(var(--danger-rgb), 0.1);
+            color: var(--danger);
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1024px) {
+            .dist-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .range-pill {
+                padding: var(--space-2) var(--space-3);
+                font-size: var(--fs-xs);
+                flex: 1;
+            }
+
+            .category-picker {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .duration-picker {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .dist-item {
+                flex-wrap: wrap;
+            }
+
+            .dist-item-duration {
+                order: 3;
+                width: 100%;
+                text-align: center;
+                padding-top: var(--space-2);
+                border-top: 1px dashed var(--border-color);
+                margin-top: var(--space-2);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+
+        <!-- Expand Button -->
+        <button class="sidebar-expand-btn" id="sidebarExpandBtn" type="button" aria-label="فتح القائمة">☰</button>
+
+        <!-- ============================================
+             SIDEBAR (ديناميكي)
+             ============================================ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">
+                    <div class="sidebar-logo-icon" title="نظامكو">ن</div>
+                    <span class="sidebar-logo-text">نظامكو</span>
+                </a>
+                <button class="sidebar-toggle" id="sidebarToggle" type="button">☰</button>
+            </div>
+
+            <!-- السايدبار بيتولد ديناميكيًا -->
+            <div class="sidebar-body"></div>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-xp">
+                    <div class="sidebar-xp-header">
+                        <span class="sidebar-xp-level">المستوى <span data-user-level>1</span></span>
+                        <span><span data-user-xp>0</span> XP</span>
+                    </div>
+                    <div class="sidebar-xp-bar">
+                        <div class="sidebar-xp-fill" data-xp-fill style="width: 0%"></div>
+                    </div>
+                </div>
+                <a href="profile.html" class="sidebar-user">
+                    <div class="avatar avatar-sm" data-user-avatar>؟</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" data-user-name>مستخدم</div>
+                        <div class="sidebar-user-role">عرض الملف</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- ============================================
+             MAIN
+             ============================================ -->
+        <main class="main">
+            <header class="topbar">
+                <button class="topbar-menu-btn" id="mobileMenuBtn" type="button">☰</button>
+
+                <nav class="breadcrumb">
+                    <span class="breadcrumb-item">الرئيسية</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item active">المشتتات</span>
+                </nav>
+
+                <div class="topbar-search">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="input" id="globalSearch" placeholder="ابحث...">
+                    <kbd class="search-kbd">Ctrl K</kbd>
+                </div>
+
+                <div class="topbar-actions">
+                    <div class="topbar-live-timer hidden" id="liveTimer" data-live-timer>
+                        <span class="pulse-dot"></span>
+                        <span class="timer-label">جاري:</span>
+                        <span class="timer-time">00:00:00</span>
+                    </div>
+                    <button class="topbar-action" id="themeToggle" type="button">🌙</button>
+                    <button class="topbar-action" type="button" data-notifications-btn>
+                        🔔
+                        <span class="topbar-action-badge hidden" data-notifications-count>0</span>
+                    </button>
+                    <button class="topbar-action" type="button">
+                        <div class="avatar avatar-xs" data-user-avatar>؟</div>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div class="page-header-info">
+                        <h1 class="page-title">
+                            <span class="icon">🚫</span>
+                            المشتتات
+                        </h1>
+                        <p class="page-subtitle">اعرف فين بيضيع وقتك، وقلّل المشتتات واحدة واحدة</p>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" id="newDistBtn" type="button">
+                            ➕ تسجيل مشتت
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="dist-filter-bar">
+                    <div class="range-pills" id="rangePills">
+                        <button class="range-pill active" data-range="7">آخر 7 أيام</button>
+                        <button class="range-pill" data-range="30">آخر 30 يوم</button>
+                        <button class="range-pill" data-range="90">آخر 90 يوم</button>
+                    </div>
+                    <span style="font-size: var(--fs-xs); color: var(--text-muted);">
+                        <span id="totalCount">0</span> مشتت مسجّل
+                    </span>
+                </div>
+
+                <!-- Stats Row -->
+                <div class="dist-stats-row">
+                    <div class="dist-stat" style="--dist-color: var(--danger);">
+                        <div class="dist-stat-icon">🚫</div>
+                        <div class="dist-stat-content">
+                            <div class="dist-stat-value">
+                                <span id="statTotal">0</span><small>مشتت</small>
+                            </div>
+                            <div class="dist-stat-label">إجمالي المشتتات</div>
+                        </div>
+                    </div>
+
+                    <div class="dist-stat" style="--dist-color: var(--warning);">
+                        <div class="dist-stat-icon">⏱️</div>
+                        <div class="dist-stat-content">
+                            <div class="dist-stat-value">
+                                <span id="statMinutes">0</span><small>دقيقة</small>
+                            </div>
+                            <div class="dist-stat-label">إجمالي الوقت الضايع</div>
+                        </div>
+                    </div>
+
+                    <div class="dist-stat" style="--dist-color: var(--info);">
+                        <div class="dist-stat-icon">📊</div>
+                        <div class="dist-stat-content">
+                            <div class="dist-stat-value">
+                                <span id="statAvg">0</span><small>دقيقة</small>
+                            </div>
+                            <div class="dist-stat-label">متوسط المرة</div>
+                        </div>
+                    </div>
+
+                    <div class="dist-stat" style="--dist-color: var(--primary);">
+                        <div class="dist-stat-icon">🏆</div>
+                        <div class="dist-stat-content">
+                            <div class="dist-stat-value" id="statTopName" style="font-size: var(--fs-md);">—</div>
+                            <div class="dist-stat-label">أكثر مشتت</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Add Bar -->
+                <div class="quick-add-bar">
+                    <span class="quick-add-bar-label">⚡ إضافة سريعة</span>
+                    <button class="quick-dist-btn" data-quick="social-5">📱 سوشيال ميديا (5 د)</button>
+                    <button class="quick-dist-btn" data-quick="youtube-10">▶️ يوتيوب (10 د)</button>
+                    <button class="quick-dist-btn" data-quick="phone-5">📞 مكالمة (5 د)</button>
+                    <button class="quick-dist-btn" data-quick="notification-2">🔔 إشعارات (2 د)</button>
+                    <button class="quick-dist-btn" data-quick="snack-10">🍿 سناك (10 د)</button>
+                </div>
+
+                <!-- Charts Layout -->
+                <div class="dist-layout">
+                    <!-- Main Chart -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <div class="chart-title">📈 الوقت الضايع يوم بيوم</div>
+                                <div class="chart-subtitle">عدد الدقائق المشتتة كل يوم</div>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="mainChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Category Breakdown -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <div class="chart-title">🥧 حسب النوع</div>
+                                <div class="chart-subtitle">إيه أكتر نوع بيشتتك</div>
+                            </div>
+                        </div>
+                        <div class="chart-body" style="height: 260px;">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top 5 -->
+                <div class="chart-card" style="margin-bottom: var(--space-5);">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">🏆 Top 5 مشتتات</div>
+                            <div class="chart-subtitle">الأكثر تكراراً في الفترة المحددة</div>
+                        </div>
+                    </div>
+                    <div class="top-list" id="topList">
+                        <div class="dist-empty" style="padding: var(--space-6);">
+                            <div class="dist-empty-icon" style="font-size: 42px;">📭</div>
+                            <p style="color: var(--text-muted); font-size: var(--fs-sm);">لسه مفيش بيانات كفاية</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips -->
+                <div class="tips-card" id="tipsCard" style="display: none;">
+                    <div class="tips-title">💡 نصايح ذكية لتقليل المشتتات</div>
+                    <div class="tips-list" id="tipsList"></div>
+                </div>
+
+                <!-- Distractions List -->
+                <div class="dist-list-section">
+                    <div class="dist-list-header">
+                        <div class="dist-list-title">
+                            📋 سجل المشتتات
+                            <span class="dist-list-count" id="listCount">0</span>
+                        </div>
+                        <select class="select" id="categoryFilter" style="max-width: 200px; padding: var(--space-2) var(--space-3);">
+                            <option value="all">كل الأنواع</option>
+                            <option value="social_media">📱 سوشيال ميديا</option>
+                            <option value="youtube">▶️ يوتيوب</option>
+                            <option value="phone">📞 مكالمات</option>
+                            <option value="notification">🔔 إشعارات</option>
+                            <option value="food">🍿 سناكس</option>
+                            <option value="people">👥 مقاطعات</option>
+                            <option value="other">📦 أخرى</option>
+                        </select>
+                    </div>
+
+                    <div class="dist-list" id="distList">
+                        <div class="dist-empty">
+                            <div class="dist-empty-icon">⏳</div>
+                            <div class="dist-empty-title">جاري التحميل...</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ============================================
+         DISTRACTION MODAL
+         ============================================ -->
+    <div class="modal-backdrop hidden" id="distModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title" id="distModalTitle">➕ تسجيل مشتت</h3>
+                <button class="modal-close" type="button" data-close-dist-modal>✕</button>
+            </div>
+
+            <div class="modal-body">
+                <form id="distForm" autocomplete="off">
+
+                    <!-- Name -->
+                    <div class="form-group">
+                        <label class="form-label">إيه اللي شتتك؟ <span class="required">*</span></label>
+                        <input type="text" class="input" id="distName" placeholder="مثال: فتحت فيسبوك" required maxlength="80">
+                        <span class="form-error" id="distNameError"></span>
+                    </div>
+
+                    <!-- Category Picker -->
+                    <div class="form-group">
+                        <label class="form-label">النوع</label>
+                        <div class="category-picker" id="categoryPicker">
+                            <div class="category-option selected" data-cat="social_media">
+                                <span class="category-option-icon">📱</span>
+                                <span class="category-option-name">سوشيال ميديا</span>
+                            </div>
+                            <div class="category-option" data-cat="youtube">
+                                <span class="category-option-icon">▶️</span>
+                                <span class="category-option-name">يوتيوب</span>
+                            </div>
+                            <div class="category-option" data-cat="phone">
+                                <span class="category-option-icon">📞</span>
+                                <span class="category-option-name">مكالمات</span>
+                            </div>
+                            <div class="category-option" data-cat="notification">
+                                <span class="category-option-icon">🔔</span>
+                                <span class="category-option-name">إشعارات</span>
+                            </div>
+                            <div class="category-option" data-cat="food">
+                                <span class="category-option-icon">🍿</span>
+                                <span class="category-option-name">سناكس</span>
+                            </div>
+                            <div class="category-option" data-cat="people">
+                                <span class="category-option-icon">👥</span>
+                                <span class="category-option-name">مقاطعات</span>
+                            </div>
+                            <div class="category-option" data-cat="other">
+                                <span class="category-option-icon">📦</span>
+                                <span class="category-option-name">أخرى</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Duration -->
+                    <div class="form-group">
+                        <label class="form-label">المدة (بالدقائق)</label>
+                        <div class="duration-picker" id="durationPicker">
+                            <div class="duration-option" data-dur="2">2 د</div>
+                            <div class="duration-option" data-dur="5">5 د</div>
+                            <div class="duration-option" data-dur="10">10 د</div>
+                            <div class="duration-option selected" data-dur="15">15 د</div>
+                            <div class="duration-option" data-dur="30">30 د</div>
+                            <div class="duration-option" data-dur="60">60 د</div>
+                        </div>
+                        <input type="number" class="input" id="distDuration" placeholder="أو اكتب مدة مخصصة" min="1" max="600" style="margin-top: var(--space-2);">
+                    </div>
+
+                    <!-- Note -->
+                    <div class="form-group">
+                        <label class="form-label">ملاحظة (اختياري)</label>
+                        <textarea class="textarea" id="distNote" placeholder="إيه اللي حصل؟" rows="2" maxlength="200"></textarea>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-ghost" type="button" data-close-dist-modal>إلغاء</button>
+                <button class="btn btn-primary" type="button" id="saveDistBtn">
+                    <span>حفظ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         SCRIPTS
+         ============================================ -->
+    <script src="app.js"></script>
+    <script>
+    /* ============================================================
+       نظامكو - Distractions Page Logic
+       ============================================================ */
+    (function () {
+        'use strict';
+
+        const {
+            Auth, SB, Toast, Helpers, Theme, XP,
+            UI, LiveTimer, NotificationPoller, Modal
+        } = Nezamko;
+
+        if (!Auth.requireAuth()) return;
+
+        const $ = Helpers.$;
+        const $$ = Helpers.$$;
+
+        // ============================================================
+        // CONSTANTS
+        // ============================================================
+        const CATEGORIES = {
+            social_media: { label: 'سوشيال ميديا', icon: '📱', color: '#EC4899' },
+            youtube:      { label: 'يوتيوب',       icon: '▶️', color: '#EF4444' },
+            phone:        { label: 'مكالمات',      icon: '📞', color: '#3B82F6' },
+            notification: { label: 'إشعارات',      icon: '🔔', color: '#F59E0B' },
+            food:         { label: 'سناكس',        icon: '🍿', color: '#F97316' },
+            people:       { label: 'مقاطعات',      icon: '👥', color: '#8B5CF6' },
+            other:        { label: 'أخرى',         icon: '📦', color: '#64748B' }
+        };
+
+        const QUICK_CONFIGS = {
+            'social-5':       { name: 'سوشيال ميديا', category: 'social_media', duration: 5 },
+            'youtube-10':     { name: 'يوتيوب',       category: 'youtube',      duration: 10 },
+            'phone-5':        { name: 'مكالمة',       category: 'phone',        duration: 5 },
+            'notification-2': { name: 'إشعارات',      category: 'notification', duration: 2 },
+            'snack-10':       { name: 'سناك',         category: 'food',         duration: 10 }
+        };
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        const state = {
+            user: null,
+            range: 7,
+            distractions: [],
+            filtered: [],
+            categoryFilter: 'all',
+            editingId: null,
+            selectedCat: 'social_media',
+            selectedDur: 15,
+            charts: {
+                main: null,
+                category: null
+            }
+        };
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            state.user = Auth.getUser();
+
+            // ⚠️ السايدبار الأول
+            UI.renderSidebar();
+
+            UI.renderUser();
+            UI.initThemeToggle('#themeToggle');
+            UI.highlightActiveLink();
+            UI.initLogout();
+            UI.initNotifications();
+            UI.initSidebar();   // ← الموحدة من app.js
+
+            if (LiveTimer) await LiveTimer.check();
+            if (NotificationPoller) NotificationPoller.start(60000);
+
+            await Auth.refreshUser();
+            UI.renderUser();
+            updateXPBar();
+
+            bindEvents();
+            await loadDistractions();
+            renderAll();
+        });
+
+        // ============================================================
+        // BIND EVENTS
+        // ============================================================
+        function bindEvents() {
+            $('#newDistBtn').addEventListener('click', () => openDistModal());
+            $('#saveDistBtn').addEventListener('click', saveDist);
+
+            $$('[data-close-dist-modal]').forEach(b => {
+                b.addEventListener('click', closeDistModal);
+            });
+
+            // Range pills
+            $$('.range-pill').forEach(pill => {
+                pill.addEventListener('click', async () => {
+                    $$('.range-pill').forEach(p => p.classList.remove('active'));
+                    pill.classList.add('active');
+                    state.range = parseInt(pill.dataset.range);
+                    await loadDistractions();
+                    renderAll();
+                });
+            });
+
+            // Quick add
+            $$('.quick-dist-btn').forEach(btn => {
+                btn.addEventListener('click', () => quickAdd(btn.dataset.quick));
+            });
+
+            // Category picker in modal
+            $$('#categoryPicker .category-option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    $$('#categoryPicker .category-option').forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    state.selectedCat = opt.dataset.cat;
+                });
+            });
+
+            // Duration picker
+            $$('#durationPicker .duration-option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    $$('#durationPicker .duration-option').forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    state.selectedDur = parseInt(opt.dataset.dur);
+                    $('#distDuration').value = '';
+                });
+            });
+
+            // Custom duration clears preset
+            $('#distDuration').addEventListener('input', (e) => {
+                if (e.target.value) {
+                    $$('#durationPicker .duration-option').forEach(o => o.classList.remove('selected'));
+                    state.selectedDur = 0;
+                }
+            });
+
+            // Category filter
+            $('#categoryFilter').addEventListener('change', () => {
+                state.categoryFilter = $('#categoryFilter').value;
+                applyCategoryFilter();
+                renderList();
+            });
+
+            // Esc
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !$('#distModal').classList.contains('hidden')) {
+                    closeDistModal();
+                }
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    $('#globalSearch').focus();
+                }
+            });
+        }
+
+        // ============================================================
+        // LOAD
+        // ============================================================
+        async function loadDistractions() {
+            try {
+                const since = new Date();
+                since.setDate(since.getDate() - state.range);
+                since.setHours(0, 0, 0, 0);
+
+                const data = await SB.select('distractions',
+                    `user_id=eq.${state.user.id}&occurred_at=gte.${since.toISOString()}&order=occurred_at.desc`
+                );
+                state.distractions = data || [];
+                applyCategoryFilter();
+            } catch (e) {
+                console.error('Load distractions error:', e);
+                Toast.error('مش قادرين نجيب المشتتات');
+                state.distractions = [];
+                state.filtered = [];
+            }
+        }
+
+        function applyCategoryFilter() {
+            if (state.categoryFilter === 'all') {
+                state.filtered = state.distractions.slice();
+            } else {
+                state.filtered = state.distractions.filter(d => d.category === state.categoryFilter);
+            }
+        }
+
+        // ============================================================
+        // RENDER ALL
+        // ============================================================
+        function renderAll() {
+            renderStats();
+            renderMainChart();
+            renderCategoryChart();
+            renderTopList();
+            renderTips();
+            renderList();
+        }
+
+        // ============================================================
+        // STATS
+        // ============================================================
+        function renderStats() {
+            const total = state.distractions.length;
+            const totalMinutes = state.distractions.reduce((s, d) => s + (d.duration_minutes || 0), 0);
+            const avg = total > 0 ? Math.round(totalMinutes / total) : 0;
+
+            const counts = {};
+            state.distractions.forEach(d => {
+                const key = (d.name || '').trim().toLowerCase() || 'غير مسمى';
+                if (!counts[key]) counts[key] = { name: d.name || 'غير مسمى', count: 0, minutes: 0 };
+                counts[key].count++;
+                counts[key].minutes += d.duration_minutes || 0;
+            });
+            const top = Object.values(counts).sort((a, b) => b.count - a.count)[0];
+
+            $('#statTotal').textContent = total;
+            $('#statMinutes').textContent = totalMinutes;
+            $('#statAvg').textContent = avg;
+            $('#statTopName').textContent = top ? top.name : '—';
+            $('#totalCount').textContent = total;
+        }
+
+        // ============================================================
+        // MAIN CHART
+        // ============================================================
+        function renderMainChart() {
+            const canvas = $('#mainChart');
+            if (!canvas) return;
+
+            if (state.charts.main) state.charts.main.destroy();
+
+            const map = {};
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - state.range + 1);
+            startDate.setHours(0, 0, 0, 0);
+
+            for (let i = 0; i < state.range; i++) {
+                const d = new Date(startDate);
+                d.setDate(d.getDate() + i);
+                const key = d.toISOString().split('T')[0];
+                map[key] = 0;
+            }
+
+            state.distractions.forEach(d => {
+                if (!d.occurred_at) return;
+                const key = d.occurred_at.split('T')[0];
+                if (map[key] !== undefined) {
+                    map[key] += d.duration_minutes || 0;
+                }
+            });
+
+            const keys = Object.keys(map).sort();
+            const labels = keys.map(k => {
+                const d = new Date(k);
+                return `${d.getDate()}/${d.getMonth() + 1}`;
+            });
+            const data = keys.map(k => map[k]);
+
+            const ctx = canvas.getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+            gradient.addColorStop(0, 'rgba(239, 68, 68, 0.35)');
+            gradient.addColorStop(1, 'rgba(239, 68, 68, 0.02)');
+
+            state.charts.main = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'دقائق مشتتة',
+                        data,
+                        borderColor: '#EF4444',
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#EF4444',
+                        pointBorderColor: '#FFFFFF',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#F1F5F9',
+                            bodyColor: '#CBD5E1',
+                            padding: 12,
+                            cornerRadius: 8,
+                            displayColors: false,
+                            callbacks: {
+                                label: (ctx) => `${ctx.parsed.y} دقيقة`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                            ticks: {
+                                color: '#94A3B8',
+                                font: { family: 'Cairo' },
+                                callback: (v) => v + 'د'
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                color: '#94A3B8',
+                                font: { family: 'Cairo' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ============================================================
+        // CATEGORY CHART
+        // ============================================================
+        function renderCategoryChart() {
+            const canvas = $('#categoryChart');
+            if (!canvas) return;
+
+            if (state.charts.category) state.charts.category.destroy();
+
+            const byCat = {};
+            state.distractions.forEach(d => {
+                const cat = d.category || 'other';
+                byCat[cat] = (byCat[cat] || 0) + (d.duration_minutes || 0);
+            });
+
+            const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+
+            if (entries.length === 0) {
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                canvas.parentElement.innerHTML = `
+                    <div class="dist-empty" style="padding: var(--space-6);">
+                        <div class="dist-empty-icon" style="font-size: 42px;">📭</div>
+                        <p style="color: var(--text-muted); font-size: var(--fs-sm);">لسه مفيش بيانات</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const labels = entries.map(([k]) => CATEGORIES[k] ? CATEGORIES[k].label : k);
+            const data = entries.map(([, v]) => v);
+            const colors = entries.map(([k]) => CATEGORIES[k] ? CATEGORIES[k].color : '#64748B');
+
+            state.charts.category = new Chart(canvas, {
+                type: 'doughnut',
+                data: {
+                    labels,
+                    datasets: [{
+                        data,
+                        backgroundColor: colors,
+                        borderColor: getComputedStyle(document.documentElement).getPropertyValue('--bg-card').trim() || '#1E293B',
+                        borderWidth: 3,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#94A3B8',
+                                font: { family: 'Cairo', size: 11 },
+                                padding: 8,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#F1F5F9',
+                            bodyColor: '#CBD5E1',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                    const pct = Math.round((ctx.parsed / total) * 100);
+                                    return ` ${ctx.parsed}د (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ============================================================
+        // TOP 5 LIST
+        // ============================================================
+        function renderTopList() {
+            const container = $('#topList');
+
+            const counts = {};
+            state.distractions.forEach(d => {
+                const key = (d.name || '').trim().toLowerCase() || 'غير مسمى';
+                if (!counts[key]) counts[key] = { name: d.name || 'غير مسمى', count: 0, minutes: 0, cat: d.category };
+                counts[key].count++;
+                counts[key].minutes += d.duration_minutes || 0;
+            });
+
+            const top5 = Object.values(counts).sort((a, b) => b.count - a.count).slice(0, 5);
+
+            if (top5.length === 0) {
+                container.innerHTML = `
+                    <div class="dist-empty" style="padding: var(--space-6);">
+                        <div class="dist-empty-icon" style="font-size: 42px;">📭</div>
+                        <p style="color: var(--text-muted); font-size: var(--fs-sm);">لسه مفيش بيانات كفاية</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = top5.map((item, i) => {
+                const rankCls = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+                const catInfo = CATEGORIES[item.cat] || { icon: '📦' };
+                return `
+                    <div class="top-item">
+                        <div class="top-rank ${rankCls}">${i + 1}</div>
+                        <div class="top-item-icon">${catInfo.icon}</div>
+                        <div class="top-item-body">
+                            <div class="top-item-title">${Helpers.escapeHtml(item.name)}</div>
+                            <div class="top-item-count">${item.count} مرة</div>
+                        </div>
+                        <div class="top-item-value">${item.minutes}د</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // TIPS ENGINE
+        // ============================================================
+        function renderTips() {
+            const card = $('#tipsCard');
+            const list = $('#tipsList');
+
+            if (state.distractions.length < 3) {
+                card.style.display = 'none';
+                return;
+            }
+
+            card.style.display = 'block';
+
+            const totalMin = state.distractions.reduce((s, d) => s + (d.duration_minutes || 0), 0);
+            const byCat = {};
+            state.distractions.forEach(d => {
+                byCat[d.category] = (byCat[d.category] || 0) + (d.duration_minutes || 0);
+            });
+            const topCat = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+
+            const tips = [];
+
+            if (topCat && CATEGORIES[topCat[0]]) {
+                const info = CATEGORIES[topCat[0]];
+                const hours = Math.round((topCat[1] / 60) * 10) / 10;
+                const catTips = {
+                    social_media: 'جرّب تحذف أبليكشن السوشيال من موبايلك، أو خليه في silent mode من 9 لـ 5.',
+                    youtube: 'شغّل YouTube في المتصفح بس (مش التطبيق)، وسكّر الـ Recommendations.',
+                    phone: 'خصّص وقت محدد للمكالمات (مثلاً 30 دقيقة بعد الضهر).',
+                    notification: 'اقفل كل الإشعارات غير الضرورية، وسيب بس المكالمات.',
+                    food: 'حضّر سناك صحي جنبك واشرب مية أكتر.',
+                    people: 'حطّ إشارة "Focus Mode" على بابك، واتفق مع زمايلك على أوقات معينة.',
+                    other: 'لاحظ المشتت ده لمدة أسبوع، وشوف إمتى بيحصل، وحاول تتفاداه.'
+                };
+
+                tips.push({
+                    icon: '🎯',
+                    color: info.color,
+                    text: `أكتر مشتت عندك هو <span class="tip-highlight">${info.label}</span> — ضيّعلك <span class="tip-highlight">${hours} ساعة</span> في آخر ${state.range} يوم. ${catTips[topCat[0]] || ''}`
+                });
+            }
+
+            const daily = Math.round((totalMin / state.range) * 10) / 10;
+            if (daily > 60) {
+                tips.push({
+                    icon: '⏰',
+                    color: '#EF4444',
+                    text: `بتضيع <span class="tip-highlight">${daily} دقيقة يومياً</span> على المشتتات. ده يعني <span class="tip-highlight">${Math.round((daily * 30) / 60)} ساعة في الشهر</span>. تخيل لو استثمرتهم في حاجة مفيدة!`
+                });
+            } else if (daily > 30) {
+                tips.push({
+                    icon: '📊',
+                    color: '#F59E0B',
+                    text: `متوسط ضياع الوقت <span class="tip-highlight">${daily} دقيقة/يوم</span>. حاول تقلل النص في الأسبوع الجاي.`
+                });
+            } else {
+                tips.push({
+                    icon: '🎉',
+                    color: '#10B981',
+                    text: `معدل ضياع الوقت بتاعك <span class="tip-highlight">${daily} دقيقة/يوم</span> — رقم كويس! استمر.`
+                });
+            }
+
+            if (state.distractions.length > 50) {
+                tips.push({
+                    icon: '🔔',
+                    color: '#8B5CF6',
+                    text: `عندك <span class="tip-highlight">${state.distractions.length} مشتت</span> مسجّل. جرّب تقلل العدد 20% الأسبوع الجاي.`
+                });
+            }
+
+            tips.push({
+                icon: '🍅',
+                color: '#6366F1',
+                text: `استخدم <strong>Pomodoro</strong> — 25 دقيقة تركيز كامل، وبعدها 5 دقايق راحة. ده هيقلل المشتتات بشكل كبير.`
+            });
+
+            list.innerHTML = tips.map(t => `
+                <div class="tip-item" style="--tip-color: ${t.color};">
+                    <div class="tip-icon">${t.icon}</div>
+                    <div class="tip-content">
+                        <div class="tip-text">${t.text}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ============================================================
+        // RENDER LIST
+        // ============================================================
+        function renderList() {
+            const container = $('#distList');
+            const list = state.filtered;
+
+            $('#listCount').textContent = list.length;
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="dist-empty">
+                        <div class="dist-empty-icon">🎉</div>
+                        <div class="dist-empty-title">مفيش مشتتات مسجّلة</div>
+                        <p class="dist-empty-desc">
+                            يا إما لسه مبدآش تسجّل، يا إما محترم جداً! ابدأ سجّل مشتتاتك عشان تعرف تتحكم فيها.
+                        </p>
+                        <button class="btn btn-primary" onclick="document.getElementById('newDistBtn').click()">
+                            ➕ سجّل مشتت
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(d => renderItem(d)).join('');
+            bindItemActions();
+        }
+
+        function renderItem(d) {
+            const cat = CATEGORIES[d.category] || CATEGORIES.other;
+            const dur = d.duration_minutes || 0;
+            const durText = dur >= 60
+                ? `${Math.floor(dur / 60)}س ${dur % 60}د`
+                : `${dur}د`;
+
+            const date = new Date(d.occurred_at);
+            const dateStr = `${date.getDate()}/${date.getMonth() + 1}`;
+            const timeStr = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+
+            return `
+                <div class="dist-item" data-dist-id="${d.id}">
+                    <div class="dist-item-icon" style="--dist-item-color: ${cat.color};">
+                        ${cat.icon}
+                    </div>
+                    <div class="dist-item-body">
+                        <div class="dist-item-name">${Helpers.escapeHtml(d.name)}</div>
+                        <div class="dist-item-meta">
+                            <span>${cat.label}</span>
+                            <span class="dot"></span>
+                            <span>📅 ${dateStr} • ${timeStr}</span>
+                            ${d.note ? `<span class="dot"></span><span>💬 ${Helpers.escapeHtml(d.note.slice(0, 40))}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="dist-item-duration">${durText}</div>
+                    <div class="dist-item-actions">
+                        <button class="dist-item-action danger" data-action="delete" title="حذف">🗑️</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function bindItemActions() {
+            $$('.dist-item-action[data-action="delete"]').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const id = btn.closest('[data-dist-id]').dataset.distId;
+                    await deleteDist(id);
+                });
+            });
+        }
+
+        // ============================================================
+        // QUICK ADD
+        // ============================================================
+        async function quickAdd(key) {
+            const config = QUICK_CONFIGS[key];
+            if (!config) return;
+
+            const payload = {
+                user_id: state.user.id,
+                name: config.name,
+                category: config.category,
+                duration_minutes: config.duration,
+                occurred_at: new Date().toISOString()
+            };
+
+            try {
+                await SB.insert('distractions', payload);
+                Toast.success(`تم تسجيل "${config.name}" (${config.duration}د)`);
+                await loadDistractions();
+                renderAll();
+            } catch (e) {
+                console.error('Quick add error:', e);
+                Toast.error('حصل خطأ');
+            }
+        }
+
+        // ============================================================
+        // MODAL
+        // ============================================================
+        function openDistModal() {
+            state.editingId = null;
+            state.selectedCat = 'social_media';
+            state.selectedDur = 15;
+
+            $('#distForm').reset();
+            $('#distNameError').textContent = '';
+            $('#distModalTitle').textContent = '➕ تسجيل مشتت';
+
+            $$('#categoryPicker .category-option').forEach(o => {
+                o.classList.toggle('selected', o.dataset.cat === 'social_media');
+            });
+            $$('#durationPicker .duration-option').forEach(o => {
+                o.classList.toggle('selected', o.dataset.dur === '15');
+            });
+
+            $('#distModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => $('#distName').focus(), 150);
+        }
+
+        function closeDistModal() {
+            $('#distModal').classList.add('hidden');
+            document.body.style.overflow = '';
+            state.editingId = null;
+        }
+
+        // ============================================================
+        // SAVE
+        // ============================================================
+        async function saveDist() {
+            const name = $('#distName').value.trim();
+            if (!name) {
+                $('#distNameError').textContent = 'اكتب اسم المشتت';
+                $('#distName').focus();
+                return;
+            }
+            $('#distNameError').textContent = '';
+
+            let duration = state.selectedDur;
+            const customDur = parseInt($('#distDuration').value);
+            if (customDur > 0) duration = customDur;
+
+            if (!duration || duration < 1) {
+                Toast.error('اختار مدة المشتت');
+                return;
+            }
+
+            const payload = {
+                user_id: state.user.id,
+                name: name,
+                category: state.selectedCat,
+                duration_minutes: duration,
+                note: $('#distNote').value.trim() || null,
+                occurred_at: new Date().toISOString()
+            };
+
+            const btn = $('#saveDistBtn');
+            btn.classList.add('is-loading');
+            btn.disabled = true;
+
+            try {
+                await SB.insert('distractions', payload);
+                Toast.success('تم التسجيل، جرّب تقلل المرة الجاية 💪');
+                closeDistModal();
+                await loadDistractions();
+                renderAll();
+            } catch (e) {
+                console.error('Save dist error:', e);
+                Toast.error('حصل خطأ، حاول مرة أخرى');
+            } finally {
+                btn.classList.remove('is-loading');
+                btn.disabled = false;
+            }
+        }
+
+        // ============================================================
+        // DELETE
+        // ============================================================
+        async function deleteDist(id) {
+            const d = state.distractions.find(x => x.id === id);
+            if (!d) return;
+
+            const ok = await Modal.confirm(
+                `هل تريد حذف "${d.name}"؟`,
+                'تأكيد الحذف',
+                'حذف',
+                'إلغاء'
+            );
+            if (!ok) return;
+
+            try {
+                await SB.remove('distractions', `id=eq.${id}`);
+                state.distractions = state.distractions.filter(x => x.id !== id);
+                applyCategoryFilter();
+                renderAll();
+                Toast.success('تم الحذف');
+            } catch (e) {
+                console.error('Delete error:', e);
+                Toast.error('مش قادرين نحذف');
+            }
+        }
+
+        // ============================================================
+        // XP BAR
+        // ============================================================
+        function updateXPBar() {
+            const user = Auth.getUser();
+            if (!user) return;
+            const prog = XP.progress(user.xp || 0);
+            $$('[data-xp-fill]').forEach(el => el.style.width = prog.percent + '%');
+        }
+
+    })();
+    </script>
+
+</body>
+</html>

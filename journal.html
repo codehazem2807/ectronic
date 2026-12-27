@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>اليوميات - نظامكو</title>
+    <meta name="description" content="سجّل أفكارك ومشاعرك يومياً - نظامكو">
+    <meta name="theme-color" content="#6366F1">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        /* ============================================
+           Journal Page Styles
+           ============================================ */
+
+        /* ---------- Toolbar ---------- */
+        .journal-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .journal-search {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .journal-search .input {
+            padding-inline-start: 40px;
+            width: 100%;
+        }
+
+        .journal-search .search-icon {
+            position: absolute;
+            inset-inline-start: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* ---------- Mood Filter Pills ---------- */
+        .mood-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 4px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+        }
+
+        .mood-pill {
+            padding: 8px 14px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .mood-pill:hover { color: var(--text-primary); }
+
+        .mood-pill.active {
+            background: var(--gradient-primary);
+            color: #FFFFFF;
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.3);
+        }
+
+        /* ---------- Mood Quick Stats ---------- */
+        .mood-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .mood-stat {
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .mood-stat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+
+        .mood-stat-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .mood-stat-value {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .mood-stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* ---------- Journal Grid ---------- */
+        .journal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+        }
+
+        /* ---------- Journal Card ---------- */
+        .journal-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .journal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            inset-inline-start: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--mood-color, #6366F1);
+        }
+
+        .journal-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 45px rgba(0,0,0,0.15);
+            border-color: var(--border-light);
+        }
+
+        .journal-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .journal-mood-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            background: var(--mood-color, #6366F1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+        }
+
+        .journal-date-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .journal-date {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .journal-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .journal-mood-label {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: var(--mood-color-bg, rgba(99, 102, 241, 0.15));
+            color: var(--mood-color, #6366F1);
+            flex-shrink: 0;
+        }
+
+        .journal-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .journal-card-content {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .journal-gratitude {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .gratitude-chip {
+            font-size: 10px;
+            padding: 3px 8px;
+            background: rgba(16, 185, 129, 0.12);
+            color: #10B981;
+            border-radius: 999px;
+            font-weight: 600;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .journal-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-color);
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+
+        .journal-card-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .journal-card-action {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .journal-card-action:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .journal-card-action.danger:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: #EF4444;
+        }
+
+        /* ---------- Empty State ---------- */
+        .journal-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 64px 24px;
+            background: var(--bg-card);
+            border: 2px dashed var(--border-color);
+            border-radius: 14px;
+        }
+
+        .journal-empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.7;
+        }
+
+        .journal-empty-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .journal-empty-desc {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            max-width: 400px;
+            margin-inline: auto;
+            line-height: 1.7;
+        }
+
+        /* ---------- Mood Picker (in modal) ---------- */
+        .mood-picker {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .mood-option {
+            padding: 12px 8px;
+            background: var(--bg-secondary);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .mood-option:hover {
+            background: var(--bg-tertiary);
+            transform: translateY(-2px);
+        }
+
+        .mood-option.selected {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+
+        .mood-option.selected[data-mood="amazing"] { border-color: #10B981; background: rgba(16, 185, 129, 0.1); }
+        .mood-option.selected[data-mood="good"]    { border-color: #22C55E; background: rgba(34, 197, 94, 0.1); }
+        .mood-option.selected[data-mood="neutral"] { border-color: #F59E0B; background: rgba(245, 158, 11, 0.1); }
+        .mood-option.selected[data-mood="bad"]     { border-color: #F97316; background: rgba(249, 115, 22, 0.1); }
+        .mood-option.selected[data-mood="terrible"]{ border-color: #EF4444; background: rgba(239, 68, 68, 0.1); }
+
+        .mood-option-icon {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .mood-option-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        /* ---------- Gratitude Inputs ---------- */
+        .gratitude-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .gratitude-input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gratitude-input-row .gratitude-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.15);
+            color: #10B981;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .gratitude-input-row .input {
+            flex: 1;
+        }
+
+        /* ---------- Detail Modal ---------- */
+        .journal-detail-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .journal-detail-mood {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .journal-detail-mood-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            background: var(--mood-color, #6366F1);
+        }
+
+        .journal-detail-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .journal-detail-date {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .journal-detail-time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .journal-detail-content {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin-bottom: 20px;
+        }
+
+        .journal-detail-section {
+            margin-bottom: 20px;
+        }
+
+        .journal-detail-section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .journal-detail-gratitude {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .gratitude-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(16, 185, 129, 0.06);
+            border-inline-start: 3px solid #10B981;
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .gratitude-item-num {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #10B981;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 640px) {
+            .journal-grid { grid-template-columns: 1fr; }
+            .mood-picker { grid-template-columns: repeat(3, 1fr); }
+            .journal-toolbar { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+
+        <button class="sidebar-expand-btn" id="sidebarExpandBtn" type="button">☰</button>
+
+        <!-- SIDEBAR (ديناميكي) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">
+                    <div class="sidebar-logo-icon" title="نظامكو">ن</div>
+                    <span class="sidebar-logo-text">نظامكو</span>
+                </a>
+                <button class="sidebar-toggle" id="sidebarToggle" type="button">☰</button>
+            </div>
+            <!-- السايدبار بيتولد ديناميكيًا -->
+            <div class="sidebar-body"></div>
+            <div class="sidebar-footer">
+                <div class="sidebar-xp">
+                    <div class="sidebar-xp-header">
+                        <span class="sidebar-xp-level">المستوى <span data-user-level>1</span></span>
+                        <span><span data-user-xp>0</span> XP</span>
+                    </div>
+                    <div class="sidebar-xp-bar"><div class="sidebar-xp-fill" data-xp-fill style="width: 0%"></div></div>
+                </div>
+                <a href="profile.html" class="sidebar-user">
+                    <div class="avatar avatar-sm" data-user-avatar>؟</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" data-user-name>مستخدم</div>
+                        <div class="sidebar-user-role">عرض الملف</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- MAIN -->
+        <main class="main">
+            <header class="topbar">
+                <button class="topbar-menu-btn" id="mobileMenuBtn" type="button">☰</button>
+                <nav class="breadcrumb">
+                    <span class="breadcrumb-item">الرئيسية</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item active">اليوميات</span>
+                </nav>
+                <div class="topbar-actions">
+                    <button class="topbar-action" id="themeToggle" type="button">🌙</button>
+                    <button class="topbar-action" type="button" data-logout title="تسجيل خروج">🚪</button>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <div class="page-header">
+                    <div class="page-header-info">
+                        <h1 class="page-title">
+                            <span class="icon">📝</span>
+                            <span>اليوميات</span>
+                        </h1>
+                        <p class="page-subtitle">سجّل أفكارك، مشاعرك، وحاجاتك الممتن لها</p>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" id="newEntryBtn" type="button">➕ إدخال جديد</button>
+                    </div>
+                </div>
+
+                <div class="mood-stats">
+                    <div class="mood-stat">
+                        <div class="mood-stat-icon">📝</div>
+                        <div class="mood-stat-value" id="statTotal">0</div>
+                        <div class="mood-stat-label">إجمالي الإدخالات</div>
+                    </div>
+                    <div class="mood-stat">
+                        <div class="mood-stat-icon">📅</div>
+                        <div class="mood-stat-value" id="statThisMonth">0</div>
+                        <div class="mood-stat-label">الشهر ده</div>
+                    </div>
+                    <div class="mood-stat">
+                        <div class="mood-stat-icon">🔥</div>
+                        <div class="mood-stat-value" id="statStreak">0</div>
+                        <div class="mood-stat-label">Streak متتالي</div>
+                    </div>
+                    <div class="mood-stat">
+                        <div class="mood-stat-icon">😊</div>
+                        <div class="mood-stat-value" id="statTopMood">—</div>
+                        <div class="mood-stat-label">المزاج الغالب</div>
+                    </div>
+                </div>
+
+                <div class="journal-toolbar">
+                    <div class="journal-search">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" class="input" id="searchInput" placeholder="ابحث في اليوميات...">
+                    </div>
+                    <div class="mood-pills" id="moodPills">
+                        <button class="mood-pill active" data-mood="all" type="button">الكل</button>
+                        <button class="mood-pill" data-mood="amazing" type="button">🤩 رائع</button>
+                        <button class="mood-pill" data-mood="good" type="button">😊 كويس</button>
+                        <button class="mood-pill" data-mood="neutral" type="button">😐 عادي</button>
+                        <button class="mood-pill" data-mood="bad" type="button">😔 وحش</button>
+                        <button class="mood-pill" data-mood="terrible" type="button">😭 سيء</button>
+                    </div>
+                </div>
+
+                <div class="journal-grid" id="journalGrid">
+                    <div class="journal-empty">
+                        <div class="journal-empty-icon">⏳</div>
+                        <h3 class="journal-empty-title">جاري التحميل...</h3>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- JOURNAL MODAL -->
+    <div class="modal-backdrop hidden" id="journalModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title" id="journalModalTitle">📝 إدخال جديد</h3>
+                <button class="modal-close" type="button" data-close-journal-modal>✕</button>
+            </div>
+
+            <div class="modal-body">
+                <form id="journalForm" autocomplete="off">
+                    <div class="form-group">
+                        <label class="form-label">العنوان (اختياري)</label>
+                        <input type="text" class="input" id="entryTitle" placeholder="مثال: يوم مميز" maxlength="120">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">مزاجك النهاردة</label>
+                        <div class="mood-picker" id="moodPicker">
+                            <div class="mood-option" data-mood="amazing">
+                                <span class="mood-option-icon">🤩</span>
+                                <span class="mood-option-label">رائع</span>
+                            </div>
+                            <div class="mood-option" data-mood="good">
+                                <span class="mood-option-icon">😊</span>
+                                <span class="mood-option-label">كويس</span>
+                            </div>
+                            <div class="mood-option selected" data-mood="neutral">
+                                <span class="mood-option-icon">😐</span>
+                                <span class="mood-option-label">عادي</span>
+                            </div>
+                            <div class="mood-option" data-mood="bad">
+                                <span class="mood-option-icon">😔</span>
+                                <span class="mood-option-label">وحش</span>
+                            </div>
+                            <div class="mood-option" data-mood="terrible">
+                                <span class="mood-option-icon">😭</span>
+                                <span class="mood-option-label">سيء</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">اكتب اللي في دماغك <span class="required">*</span></label>
+                        <textarea class="textarea" id="entryContent" placeholder="إيه اللي حصل النهاردة؟ إيه اللي حسّيت بيه؟" rows="6" maxlength="3000"></textarea>
+                        <div style="display:flex;justify-content:space-between;margin-top:8px;">
+                            <span class="form-error" id="entryContentError"></span>
+                            <span class="form-hint" id="charCount">0 / 3000</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">🌟 3 حاجات ممتن لها</label>
+                        <div class="gratitude-inputs">
+                            <div class="gratitude-input-row">
+                                <div class="gratitude-num">1</div>
+                                <input type="text" class="input" id="gratitude1" placeholder="مثال: صحتي" maxlength="100">
+                            </div>
+                            <div class="gratitude-input-row">
+                                <div class="gratitude-num">2</div>
+                                <input type="text" class="input" id="gratitude2" placeholder="مثال: أهلي" maxlength="100">
+                            </div>
+                            <div class="gratitude-input-row">
+                                <div class="gratitude-num">3</div>
+                                <input type="text" class="input" id="gratitude3" placeholder="مثال: شغل أحبه" maxlength="100">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-ghost" type="button" data-close-journal-modal>إلغاء</button>
+                <button class="btn btn-primary" type="button" id="saveEntryBtn">حفظ الإدخال</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DETAIL MODAL -->
+    <div class="modal-backdrop hidden" id="detailModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">📖 تفاصيل الإدخال</h3>
+                <button class="modal-close" type="button" data-close-detail>✕</button>
+            </div>
+            <div class="modal-body" id="detailBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" type="button" id="deleteFromDetail">🗑️ حذف</button>
+                <button class="btn btn-secondary" type="button" id="editFromDetail">✏️ تعديل</button>
+                <button class="btn btn-primary" type="button" data-close-detail>تم</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+    (function () {
+        'use strict';
+        if (!window.Nezamko) return;
+
+        var Auth = Nezamko.Auth, SB = Nezamko.SB, Toast = Nezamko.Toast;
+        var Helpers = Nezamko.Helpers, UI = Nezamko.UI, XP = Nezamko.XP, Modal = Nezamko.Modal;
+        if (!Auth.requireAuth()) return;
+        var $ = Helpers.$;
+
+        var MOODS = {
+            amazing:  { label: 'رائع',  icon: '🤩', color: '#10B981' },
+            good:     { label: 'كويس',  icon: '😊', color: '#22C55E' },
+            neutral:  { label: 'عادي',  icon: '😐', color: '#F59E0B' },
+            bad:      { label: 'وحش',   icon: '😔', color: '#F97316' },
+            terrible: { label: 'سيء',   icon: '😭', color: '#EF4444' }
+        };
+
+        var MOOD_RGB = {
+            amazing: '16, 185, 129',
+            good: '34, 197, 94',
+            neutral: '245, 158, 11',
+            bad: '249, 115, 22',
+            terrible: '239, 68, 68'
+        };
+
+        var state = {
+            user: null,
+            entries: [],
+            filtered: [],
+            moodFilter: 'all',
+            searchQuery: '',
+            editingId: null,
+            viewingId: null,
+            selectedMood: 'neutral'
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            state.user = Auth.getUser();
+
+            // ⚠️ السايدبار الأول
+            UI.renderSidebar();
+
+            UI.renderUser();
+            UI.initThemeToggle('#themeToggle');
+            UI.highlightActiveLink();
+            UI.initLogout();
+            UI.initSidebar();   // ← الموحدة
+
+            bindEvents();
+            loadEntries();
+        });
+
+        function bindEvents() {
+            $('#newEntryBtn').addEventListener('click', function () { openJournalModal(); });
+            $('#saveEntryBtn').addEventListener('click', saveEntry);
+
+            Helpers.$$('[data-close-journal-modal]').forEach(function (b) { b.addEventListener('click', closeJournalModal); });
+            Helpers.$$('[data-close-detail]').forEach(function (b) { b.addEventListener('click', closeDetail); });
+
+            var searchTimer;
+            $('#searchInput').addEventListener('input', function (e) {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(function () {
+                    state.searchQuery = e.target.value.trim().toLowerCase();
+                    applyFilters();
+                }, 250);
+            });
+
+            Helpers.$$('.mood-pill').forEach(function (pill) {
+                pill.addEventListener('click', function () {
+                    Helpers.$$('.mood-pill').forEach(function (p) { p.classList.remove('active'); });
+                    pill.classList.add('active');
+                    state.moodFilter = pill.dataset.mood;
+                    applyFilters();
+                });
+            });
+
+            Helpers.$$('#moodPicker .mood-option').forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    Helpers.$$('#moodPicker .mood-option').forEach(function (o) { o.classList.remove('selected'); });
+                    opt.classList.add('selected');
+                    state.selectedMood = opt.dataset.mood;
+                });
+            });
+
+            $('#entryContent').addEventListener('input', function (e) {
+                $('#charCount').textContent = e.target.value.length + ' / 3000';
+            });
+
+            $('#editFromDetail').addEventListener('click', function () {
+                var id = state.viewingId;
+                closeDetail();
+                setTimeout(function () { openJournalModal(id); }, 200);
+            });
+
+            $('#deleteFromDetail').addEventListener('click', function () {
+                var id = state.viewingId;
+                closeDetail();
+                setTimeout(function () { deleteEntry(id); }, 200);
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    if (!$('#journalModal').classList.contains('hidden')) closeJournalModal();
+                    else if (!$('#detailModal').classList.contains('hidden')) closeDetail();
+                }
+            });
+        }
+
+        function loadEntries() {
+            return SB.select('journal', 'user_id=eq.' + state.user.id + '&order=entry_date.desc,created_at.desc&limit=200')
+                .then(function (data) {
+                    state.entries = data || [];
+                    applyFilters();
+                }).catch(function (e) {
+                    console.error('Load journal error:', e);
+                    Toast.error('مش قادرين نجيب اليوميات');
+                    state.entries = [];
+                    state.filtered = [];
+                    renderGrid();
+                });
+        }
+
+        function applyFilters() {
+            var list = state.entries.slice();
+
+            if (state.moodFilter !== 'all') {
+                list = list.filter(function (e) { return e.mood === state.moodFilter; });
+            }
+
+            if (state.searchQuery) {
+                var q = state.searchQuery;
+                list = list.filter(function (e) {
+                    var title = (e.title || '').toLowerCase();
+                    var content = (e.content || '').toLowerCase();
+                    var grat = Array.isArray(e.gratitude) ? e.gratitude.some(function (g) { return (g || '').toLowerCase().indexOf(q) >= 0; }) : false;
+                    return title.indexOf(q) >= 0 || content.indexOf(q) >= 0 || grat;
+                });
+            }
+
+            state.filtered = list;
+            renderAll();
+        }
+
+        function renderAll() {
+            renderStats();
+            renderGrid();
+        }
+
+        function renderStats() {
+            var total = state.entries.length;
+            var now = new Date();
+            var thisMonth = state.entries.filter(function (e) {
+                var d = new Date(e.created_at);
+                return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+            }).length;
+
+            var streak = calculateStreak();
+
+            var moodCounts = {};
+            state.entries.forEach(function (e) {
+                if (e.mood) moodCounts[e.mood] = (moodCounts[e.mood] || 0) + 1;
+            });
+            var topMoodKey = Object.keys(moodCounts).sort(function (a, b) { return moodCounts[b] - moodCounts[a]; })[0];
+            var topMood = topMoodKey && MOODS[topMoodKey] ? MOODS[topMoodKey].icon : '—';
+
+            $('#statTotal').textContent = total;
+            $('#statThisMonth').textContent = thisMonth;
+            $('#statStreak').textContent = streak;
+            $('#statTopMood').textContent = topMood;
+        }
+
+        function calculateStreak() {
+            if (state.entries.length === 0) return 0;
+
+            var daysSet = {};
+            state.entries.forEach(function (e) {
+                var d = new Date(e.created_at);
+                daysSet[d.toISOString().split('T')[0]] = true;
+            });
+            var days = Object.keys(daysSet).sort().reverse();
+            if (days.length === 0) return 0;
+
+            var today = new Date().toISOString().split('T')[0];
+            var yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+            if (days[0] !== today && days[0] !== yesterday) return 0;
+
+            var streak = 1;
+            for (var i = 1; i < days.length; i++) {
+                var prev = new Date(days[i - 1]);
+                var curr = new Date(days[i]);
+                var diff = Math.round((prev - curr) / 86400000);
+                if (diff === 1) streak++;
+                else break;
+            }
+            return streak;
+        }
+
+        function renderGrid() {
+            var grid = $('#journalGrid');
+
+            if (state.filtered.length === 0) {
+                if (state.entries.length === 0) {
+                    grid.innerHTML = '<div class="journal-empty"><div class="journal-empty-icon">📝</div><h3 class="journal-empty-title">لسه مفيش يوميات</h3><p class="journal-empty-desc">ابدأ سجّل أفكارك ومشاعرك. الكتابة اليومية بتساعدك تفهم نفسك أكتر.</p><button class="btn btn-primary" id="emptyNewEntry">➕ اكتب أول إدخال</button></div>';
+                    var btn = document.getElementById('emptyNewEntry');
+                    if (btn) btn.addEventListener('click', function () { openJournalModal(); });
+                } else {
+                    grid.innerHTML = '<div class="journal-empty"><div class="journal-empty-icon">🔍</div><h3 class="journal-empty-title">مفيش نتايج</h3><p class="journal-empty-desc">جرّب تغيّر الفلتر أو البحث</p></div>';
+                }
+                return;
+            }
+
+            grid.innerHTML = state.filtered.map(renderCard).join('');
+            bindCardActions();
+        }
+
+        function renderCard(entry) {
+            var mood = MOODS[entry.mood] || MOODS.neutral;
+            var rgb = MOOD_RGB[entry.mood] || '99, 102, 241';
+            var date = new Date(entry.created_at);
+            var dayName = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][date.getDay()];
+            var dateStr = dayName + '، ' + date.getDate() + '/' + (date.getMonth() + 1) + '/' + date.getFullYear();
+            var timeStr = String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+
+            var gratitude = Array.isArray(entry.gratitude) ? entry.gratitude.filter(function (g) { return g && g.trim(); }) : [];
+            var contentLen = (entry.content || '').length;
+
+            return '<div class="journal-card" style="--mood-color:' + mood.color + ';--mood-color-bg:rgba(' + rgb + ',0.15);" data-entry-id="' + entry.id + '">' +
+                '<div class="journal-card-header">' +
+                    '<div class="journal-mood-icon" style="background:' + mood.color + ';">' + mood.icon + '</div>' +
+                    '<div class="journal-date-info">' +
+                        '<div class="journal-date">' + dateStr + '</div>' +
+                        '<div class="journal-time">🕐 ' + timeStr + '</div>' +
+                    '</div>' +
+                    '<span class="journal-mood-label">' + mood.label + '</span>' +
+                '</div>' +
+                (entry.title ? '<div class="journal-card-title">' + Helpers.escapeHtml(entry.title) + '</div>' : '') +
+                '<div class="journal-card-content">' + Helpers.escapeHtml(entry.content || '') + '</div>' +
+                (gratitude.length > 0 ? '<div class="journal-gratitude">' + gratitude.slice(0, 3).map(function (g) { return '<span class="gratitude-chip">🙏 ' + Helpers.escapeHtml(g) + '</span>'; }).join('') + '</div>' : '') +
+                '<div class="journal-card-footer">' +
+                    '<span>' + contentLen + ' حرف</span>' +
+                    '<div class="journal-card-actions">' +
+                        '<button class="journal-card-action" data-action="edit" title="تعديل">✏️</button>' +
+                        '<button class="journal-card-action danger" data-action="delete" title="حذف">🗑️</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        }
+
+        function bindCardActions() {
+            Helpers.$$('.journal-card').forEach(function (card) {
+                card.addEventListener('click', function (e) {
+                    if (e.target.closest('button')) return;
+                    openDetail(card.dataset.entryId);
+                });
+            });
+
+            Helpers.$$('.journal-card-action[data-action="edit"]').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var id = btn.closest('[data-entry-id]').dataset.entryId;
+                    openJournalModal(id);
+                });
+            });
+
+            Helpers.$$('.journal-card-action[data-action="delete"]').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var id = btn.closest('[data-entry-id]').dataset.entryId;
+                    deleteEntry(id);
+                });
+            });
+        }
+
+        function openJournalModal(id) {
+            state.editingId = id || null;
+            $('#journalForm').reset();
+            $('#entryContentError').textContent = '';
+            $('#charCount').textContent = '0 / 3000';
+
+            if (id) {
+                var entry = state.entries.find(function (e) { return e.id === id; });
+                if (!entry) return;
+
+                $('#journalModalTitle').textContent = '✏️ تعديل الإدخال';
+                $('#entryTitle').value = entry.title || '';
+                $('#entryContent').value = entry.content || '';
+                $('#charCount').textContent = (entry.content || '').length + ' / 3000';
+
+                state.selectedMood = entry.mood || 'neutral';
+
+                var gratitude = Array.isArray(entry.gratitude) ? entry.gratitude : [];
+                $('#gratitude1').value = gratitude[0] || '';
+                $('#gratitude2').value = gratitude[1] || '';
+                $('#gratitude3').value = gratitude[2] || '';
+            } else {
+                $('#journalModalTitle').textContent = '📝 إدخال جديد';
+                state.selectedMood = 'neutral';
+            }
+
+            Helpers.$$('#moodPicker .mood-option').forEach(function (o) {
+                o.classList.toggle('selected', o.dataset.mood === state.selectedMood);
+            });
+
+            $('#journalModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            setTimeout(function () { $('#entryContent').focus(); }, 150);
+        }
+
+        function closeJournalModal() {
+            $('#journalModal').classList.add('hidden');
+            document.body.style.overflow = '';
+            state.editingId = null;
+        }
+
+        function saveEntry() {
+            var content = $('#entryContent').value.trim();
+            if (!content) {
+                $('#entryContentError').textContent = 'اكتب حاجة الأول 😊';
+                $('#entryContent').focus();
+                return;
+            }
+            $('#entryContentError').textContent = '';
+
+            var gratitude = [
+                $('#gratitude1').value.trim(),
+                $('#gratitude2').value.trim(),
+                $('#gratitude3').value.trim()
+            ].filter(function (g) { return g.length > 0; });
+
+            var payload = {
+                user_id: state.user.id,
+                title: $('#entryTitle').value.trim() || null,
+                content: content,
+                mood: state.selectedMood,
+                gratitude: gratitude,
+                entry_date: Helpers.todayISO()
+            };
+
+            var btn = $('#saveEntryBtn');
+            btn.disabled = true;
+            btn.textContent = 'جاري الحفظ...';
+
+            var op = state.editingId
+                ? SB.update('journal', 'id=eq.' + state.editingId, payload)
+                : SB.insert('journal', payload);
+
+            op.then(function () {
+                Toast.success(state.editingId ? 'تم تحديث الإدخال' : 'تم حفظ الإدخال 📝');
+                if (!state.editingId && XP) XP.reward('journal_entry');
+                closeJournalModal();
+                loadEntries();
+            }).catch(function (e) {
+                console.error('Save entry error:', e);
+                Toast.error('حصل خطأ، حاول مرة أخرى');
+            }).finally(function () {
+                btn.disabled = false;
+                btn.textContent = state.editingId ? '💾 تحديث' : 'حفظ الإدخال';
+            });
+        }
+
+        function deleteEntry(id) {
+            var entry = state.entries.find(function (e) { return e.id === id; });
+            if (!entry) return;
+
+            var preview = entry.title || (entry.content || '').slice(0, 50);
+            Modal.confirm('هل تريد حذف "' + preview + '..."؟', 'تأكيد الحذف', 'حذف', 'إلغاء').then(function (ok) {
+                if (!ok) return;
+                SB.remove('journal', 'id=eq.' + id).then(function () {
+                    state.entries = state.entries.filter(function (e) { return e.id !== id; });
+                    applyFilters();
+                    Toast.success('تم الحذف');
+                }).catch(function (e) {
+                    console.error(e);
+                    Toast.error('مش قادرين نحذف');
+                });
+            });
+        }
+
+        function openDetail(id) {
+            var entry = state.entries.find(function (e) { return e.id === id; });
+            if (!entry) return;
+
+            state.viewingId = id;
+
+            var mood = MOODS[entry.mood] || MOODS.neutral;
+            var date = new Date(entry.created_at);
+            var dayName = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][date.getDay()];
+            var dateStr = dayName + '، ' + date.getDate() + '/' + (date.getMonth() + 1) + '/' + date.getFullYear();
+            var timeStr = String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+
+            var gratitude = Array.isArray(entry.gratitude) ? entry.gratitude.filter(function (g) { return g && g.trim(); }) : [];
+
+            var html = '<div class="journal-detail-meta">' +
+                '<div class="journal-detail-mood">' +
+                    '<div class="journal-detail-mood-icon" style="background:' + mood.color + ';">' + mood.icon + '</div>' +
+                    '<div class="journal-detail-info">' +
+                        '<div class="journal-detail-date">' + dateStr + '</div>' +
+                        '<div class="journal-detail-time">🕐 ' + timeStr + ' • ' + mood.label + '</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+
+            if (entry.title) {
+                html += '<h2 style="font-size:22px;font-weight:900;margin-bottom:16px;color:var(--text-primary);">' + Helpers.escapeHtml(entry.title) + '</h2>';
+            }
+
+            html += '<div class="journal-detail-content">' + Helpers.escapeHtml(entry.content || '') + '</div>';
+
+            if (gratitude.length > 0) {
+                html += '<div class="journal-detail-section"><div class="journal-detail-section-title">🌟 حاجات ممتن لها</div><div class="journal-detail-gratitude">' +
+                    gratitude.map(function (g, i) { return '<div class="gratitude-item"><div class="gratitude-item-num">' + (i + 1) + '</div><div>' + Helpers.escapeHtml(g) + '</div></div>'; }).join('') +
+                '</div></div>';
+            }
+
+            $('#detailBody').innerHTML = html;
+            $('#detailModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDetail() {
+            $('#detailModal').classList.add('hidden');
+            document.body.style.overflow = '';
+            state.viewingId = null;
+        }
+
+    })();
+    </script>
+</body>
+</html>

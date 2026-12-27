@@ -1,0 +1,2647 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>سند - نظامكو</title>
+    <meta name="description" content="مساعدك الشخصي الذكي - نظامكو">
+    <meta name="theme-color" content="#6366F1">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        /* ============================================
+           Agent Page Styles
+           ============================================ */
+
+        .agent-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 0;
+            height: calc(100vh - 130px);
+            min-height: 600px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ---------- Conversations Sidebar ---------- */
+        .conv-sidebar {
+            background: var(--bg-secondary);
+            border-inline-end: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .conv-sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .conv-new-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 16px;
+            background: var(--gradient-primary);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .conv-new-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.4);
+        }
+
+        .conv-agent-info {
+            padding: 12px 16px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(139, 92, 246, 0.06));
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .conv-agent-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .conv-agent-info-body { flex: 1; min-width: 0; }
+
+        .conv-agent-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .conv-agent-status {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .conv-agent-status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #10B981;
+            box-shadow: 0 0 6px #10B981;
+            animation: pulse 2s infinite;
+        }
+
+        .conv-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .conv-list-empty {
+            padding: 32px 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .conv-item {
+            padding: 12px;
+            background: transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+            position: relative;
+            border: 1px solid transparent;
+        }
+
+        .conv-item:hover { background: var(--bg-tertiary); }
+
+        .conv-item.active {
+            background: rgba(99, 102, 241, 0.12);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .conv-item-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding-inline-end: 24px;
+        }
+
+        .conv-item-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .conv-item-actions {
+            position: absolute;
+            top: 8px;
+            inset-inline-end: 8px;
+            display: flex;
+            gap: 2px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .conv-item:hover .conv-item-actions { opacity: 1; }
+
+        .conv-item-action {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .conv-item-action:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        .conv-item-action.danger:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: #EF4444;
+        }
+
+        /* ---------- Chat Area ---------- */
+        .chat-area {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: var(--bg-card);
+        }
+
+        .chat-header-info { flex: 1; min-width: 0; }
+
+        .chat-header-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .chat-header-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+            flex-wrap: wrap;
+        }
+
+        .usage-meter {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 8px;
+            background: var(--bg-secondary);
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .usage-meter:hover {
+            background: var(--bg-tertiary);
+            transform: translateY(-1px);
+        }
+
+        .usage-meter.warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: #F59E0B;
+        }
+
+        .usage-meter.danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: #EF4444;
+        }
+
+        .chat-header-actions { display: flex; gap: 4px; }
+
+        .chat-header-action {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .chat-header-action:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .chat-header-action.active {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .chat-header-action .badge-count {
+            position: absolute;
+            top: 2px;
+            inset-inline-end: 2px;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            background: #EF4444;
+            color: #FFFFFF;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ---------- Panels ---------- */
+        .side-panel {
+            display: none;
+            background: var(--bg-secondary);
+            border-inline-end: 1px solid var(--border-color);
+            width: 320px;
+            flex-shrink: 0;
+            overflow-y: auto;
+            animation: slideIn 0.25s;
+        }
+
+        .side-panel.show { display: block; }
+
+        @keyframes slideIn {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .side-panel-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            position: sticky;
+            top: 0;
+            background: var(--bg-secondary);
+            z-index: 2;
+        }
+
+        .side-panel-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .side-panel-close {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .side-panel-close:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .side-panel-body { padding: 12px; }
+
+        .insight-card {
+            padding: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-inline-start: 3px solid var(--insight-color, #6366F1);
+        }
+
+        .insight-card:hover {
+            transform: translateX(-2px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+
+        .insight-card.unread { background: rgba(99, 102, 241, 0.05); }
+
+        .insight-card[data-severity="success"] { --insight-color: #10B981; }
+        .insight-card[data-severity="warning"] { --insight-color: #F59E0B; }
+        .insight-card[data-severity="danger"]  { --insight-color: #EF4444; }
+        .insight-card[data-severity="info"]    { --insight-color: #6366F1; }
+
+        .insight-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .insight-title .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--insight-color, #6366F1);
+            flex-shrink: 0;
+        }
+
+        .insight-content {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .insight-meta {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .suggestion-card {
+            padding: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            border-inline-start: 3px solid var(--sug-color, #6366F1);
+        }
+
+        .suggestion-card[data-priority="high"] { --sug-color: #EF4444; }
+        .suggestion-card[data-priority="medium"] { --sug-color: #F59E0B; }
+        .suggestion-card[data-priority="low"] { --sug-color: #10B981; }
+
+        .suggestion-body { flex: 1; min-width: 0; }
+
+        .suggestion-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .suggestion-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .suggestion-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .suggestion-actions .btn { font-size: 11px; padding: 5px 10px; }
+
+        /* ---------- Messages ---------- */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--bg-primary);
+        }
+
+        .chat-messages-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 32px;
+            color: var(--text-muted);
+        }
+
+        .chat-messages-empty-icon {
+            font-size: 64px;
+            margin-bottom: 12px;
+            opacity: 0.8;
+        }
+
+        .chat-messages-empty-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .chat-messages-empty-desc {
+            font-size: 13px;
+            max-width: 400px;
+            line-height: 1.7;
+        }
+
+        .msg {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            max-width: 80%;
+            animation: msgIn 0.25s;
+        }
+
+        @keyframes msgIn {
+            from { transform: translateY(8px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .msg.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .msg.assistant { align-self: flex-start; }
+
+        .msg-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+            margin-bottom: 4px;
+        }
+
+        .msg.user .msg-avatar {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .msg.assistant .msg-avatar {
+            background: var(--gradient-primary);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .msg-bubble {
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.7;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .msg.user .msg-bubble {
+            background: var(--gradient-primary);
+            color: #FFFFFF;
+            border-bottom-right-radius: 4px;
+        }
+
+        .msg.assistant .msg-bubble {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 4px;
+        }
+
+        .msg-time {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            padding: 0 4px;
+        }
+
+        .msg.user .msg-time { text-align: left; }
+        .msg.assistant .msg-time { text-align: right; }
+        .msg-bubble strong { font-weight: 700; }
+
+        .msg-source {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-inline-start: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .msg-source.ai { background: rgba(53, 167, 255, 0.15); color: #35A7FF; }
+        .msg-source.action { background: rgba(236, 72, 153, 0.15); color: #EC4899; }
+        .msg-source.error { background: rgba(239, 68, 68, 0.15); color: #EF4444; }
+
+        .msg-typing {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 0;
+        }
+
+        .msg-typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            animation: typing 1.4s infinite;
+        }
+
+        .msg-typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .msg-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* ---------- Input ---------- */
+        .chat-input-wrap {
+            padding: 12px 16px 16px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .quick-prompts {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scrollbar-width: none;
+        }
+
+        .quick-prompts::-webkit-scrollbar { display: none; }
+
+        .quick-prompt {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .quick-prompt:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+            transition: all 0.2s;
+            max-height: 120px;
+            min-height: 44px;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .chat-send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--gradient-primary);
+            color: #FFFFFF;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .chat-send-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.4);
+        }
+
+        .chat-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .chat-voice-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .chat-voice-btn:hover,
+        .chat-voice-btn.listening {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: #EF4444;
+            color: #EF4444;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.08);
+        }
+
+        /* ============================================
+           Personality Modal — v2.0
+           ============================================ */
+
+        .personality-modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .personality-search {
+            position: relative;
+        }
+
+        .personality-search input {
+            width: 100%;
+            padding: 12px 16px 12px 42px;
+            background: var(--bg-secondary);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .personality-search input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .personality-search-icon {
+            position: absolute;
+            inset-inline-start: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            font-size: 16px;
+        }
+
+        .personality-categories {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+
+        .personality-categories::-webkit-scrollbar { display: none; }
+
+        .personality-cat-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: var(--bg-secondary);
+            border: 1.5px solid transparent;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .personality-cat-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .personality-cat-btn.active {
+            background: rgba(99, 102, 241, 0.12);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .personality-cat-btn .cat-count {
+            font-size: 10px;
+            padding: 2px 6px;
+            background: var(--bg-tertiary);
+            border-radius: 999px;
+            font-weight: 800;
+        }
+
+        .personality-cat-btn.active .cat-count {
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        .personality-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            max-height: 55vh;
+            overflow-y: auto;
+            padding: 4px;
+            padding-inline-end: 8px;
+        }
+
+        .personality-grid::-webkit-scrollbar { width: 6px; }
+        .personality-grid::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 999px;
+        }
+
+        .personality-option {
+            position: relative;
+            padding: 14px;
+            background: var(--bg-secondary);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .personality-option:hover {
+            background: var(--bg-tertiary);
+            transform: translateY(-2px);
+            border-color: var(--border-light);
+        }
+
+        .personality-option.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.08);
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.15);
+        }
+
+        .personality-option.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 8px;
+            inset-inline-end: 8px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .personality-option-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .personality-emoji {
+            font-size: 28px;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .personality-option-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .personality-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .personality-cat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 999px;
+            margin-top: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            background: rgba(var(--cat-rgb), 0.15);
+            color: var(--cat-color);
+        }
+
+        .personality-tagline {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .personality-examples {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-style: italic;
+            padding-top: 6px;
+            border-top: 1px dashed var(--border-color);
+            line-height: 1.5;
+        }
+
+        .personality-examples::before {
+            content: '💬 ';
+            font-style: normal;
+            opacity: 0.6;
+        }
+
+        .personality-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+
+        .personality-empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.6;
+        }
+
+        /* ---------- Stats Modal ---------- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stats-card {
+            padding: 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stats-card-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .stats-card-value {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            direction: ltr;
+        }
+
+        .stats-card-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .stats-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .stats-section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .model-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .model-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+            direction: ltr;
+            font-family: 'JetBrains Mono', monospace;
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .model-usage {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            direction: ltr;
+            font-family: 'JetBrains Mono', monospace;
+            flex-shrink: 0;
+        }
+
+        .model-bar {
+            width: 80px;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 999px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .model-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366F1, #8B5CF6);
+            border-radius: 999px;
+            transition: width 0.5s ease;
+        }
+
+        .model-bar-fill.warning { background: linear-gradient(90deg, #F59E0B, #F97316); }
+        .model-bar-fill.danger { background: linear-gradient(90deg, #EF4444, #DC2626); }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1024px) {
+            .agent-layout { grid-template-columns: 240px 1fr; }
+            .side-panel {
+                position: absolute;
+                inset-inline-end: 0;
+                top: 0;
+                bottom: 0;
+                z-index: 10;
+                box-shadow: -10px 0 30px rgba(0,0,0,0.2);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .agent-layout {
+                grid-template-columns: 1fr;
+                height: auto;
+                min-height: calc(100vh - 130px);
+            }
+
+            .conv-sidebar {
+                display: none;
+                position: absolute;
+                inset-inline-start: 0;
+                top: 0;
+                bottom: 0;
+                width: 280px;
+                z-index: 20;
+                box-shadow: 10px 0 30px rgba(0,0,0,0.2);
+            }
+
+            .conv-sidebar.mobile-show { display: flex; }
+            .side-panel { width: 100%; }
+            .msg { max-width: 90%; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .personality-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .personality-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+        <button class="sidebar-expand-btn" id="sidebarExpandBtn" type="button">☰</button>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">
+                    <div class="sidebar-logo-icon" title="نظامكو">ن</div>
+                    <span class="sidebar-logo-text">نظامكو</span>
+                </a>
+                <button class="sidebar-toggle" id="sidebarToggle" type="button">☰</button>
+            </div>
+            <div class="sidebar-body"></div>
+            <div class="sidebar-footer">
+                <div class="sidebar-xp">
+                    <div class="sidebar-xp-header">
+                        <span class="sidebar-xp-level">المستوى <span data-user-level>1</span></span>
+                        <span><span data-user-xp>0</span> XP</span>
+                    </div>
+                    <div class="sidebar-xp-bar"><div class="sidebar-xp-fill" data-xp-fill style="width: 0%"></div></div>
+                </div>
+                <a href="profile.html" class="sidebar-user">
+                    <div class="avatar avatar-sm" data-user-avatar>؟</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" data-user-name>مستخدم</div>
+                        <div class="sidebar-user-role">عرض الملف</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <main class="main">
+            <header class="topbar">
+                <button class="topbar-menu-btn" id="mobileMenuBtn" type="button">☰</button>
+                <nav class="breadcrumb">
+                    <span class="breadcrumb-item">الرئيسية</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item active">سند</span>
+                </nav>
+                <div class="topbar-actions">
+                    <button class="topbar-action" id="themeToggle" type="button">🌙</button>
+                    <button class="topbar-action" type="button" data-logout title="تسجيل خروج">🚪</button>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <div class="page-header">
+                    <div class="page-header-info">
+                        <h1 class="page-title">
+                            <span class="icon">🤝</span>
+                            <span>سند</span>
+                        </h1>
+                        <p class="page-subtitle">مساعدك الشخصي الذكي — اسأل، نظّم، وابدأ</p>
+                    </div>
+                </div>
+
+                <!-- Agent Layout -->
+                <div class="agent-layout" id="agentLayout">
+
+                    <!-- Conversations Sidebar -->
+                    <aside class="conv-sidebar" id="convSidebar">
+                        <div class="conv-agent-info">
+                            <div class="conv-agent-avatar" id="agentAvatar">🧙</div>
+                            <div class="conv-agent-info-body">
+                                <div class="conv-agent-name" id="agentName">سند</div>
+                                <div class="conv-agent-status" id="agentStatus">متصل</div>
+                            </div>
+                        </div>
+
+                        <div class="conv-sidebar-header">
+                            <button class="conv-new-btn" id="newConvBtn" type="button">
+                                ✨ محادثة جديدة
+                            </button>
+                        </div>
+
+                        <div class="conv-list" id="convList">
+                            <div class="conv-list-empty">جاري التحميل...</div>
+                        </div>
+                    </aside>
+
+                    <!-- Insights/Suggestions Panel -->
+                    <aside class="side-panel" id="sidePanel">
+                        <div class="side-panel-header">
+                            <div class="side-panel-title" id="sidePanelTitle">💡 التحليلات</div>
+                            <button class="side-panel-close" id="sidePanelClose" type="button">✕</button>
+                        </div>
+                        <div class="side-panel-body" id="sidePanelBody"></div>
+                    </aside>
+
+                    <!-- Chat Area -->
+                    <div class="chat-area">
+
+                        <!-- Chat Header -->
+                        <div class="chat-header">
+                            <div class="chat-header-info">
+                                <div class="chat-header-title" id="chatTitle">محادثة جديدة</div>
+                                <div class="chat-header-subtitle">
+                                    <span id="personalityLabel">🧙 مُرشد</span>
+                                    <span class="usage-meter" id="usageMeter" title="اضغط للإحصائيات">💎 0/14400</span>
+                                </div>
+                            </div>
+                            <div class="chat-header-actions">
+                                <button class="chat-header-action" id="btnInsights" title="التحليلات">
+                                    💡
+                                    <span class="badge-count" id="insightsBadge" style="display:none;">0</span>
+                                </button>
+                                <button class="chat-header-action" id="btnSuggestions" title="الاقتراحات">
+                                    ⚡
+                                    <span class="badge-count" id="suggestionsBadge" style="display:none;">0</span>
+                                </button>
+                                <button class="chat-header-action" id="btnStats" title="إحصائيات الاستخدام">📊</button>
+                                <button class="chat-header-action" id="btnBackup" title="نسخة احتياطية">💾</button>
+                                <button class="chat-header-action" id="btnPersonality" title="الشخصية">🎭</button>
+                                <button class="chat-header-action" id="btnMobileConv" title="المحادثات" style="display:none;">📋</button>
+                            </div>
+                        </div>
+
+                        <!-- Messages -->
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="chat-messages-empty" id="chatEmpty">
+                                <div class="chat-messages-empty-icon">🤝</div>
+                                <div class="chat-messages-empty-title">أهلاً بك مع سند</div>
+                                <div class="chat-messages-empty-desc">
+                                    سند ينفّذ، مش بس يرد. أدر مهامك وعاداتك وأهدافك وروتينك ويومياتك مباشرة من المحادثة.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Input -->
+                        <div class="chat-input-wrap">
+                            <div class="quick-prompts" id="quickPrompts"></div>
+                            <div class="chat-input-row">
+                                <textarea
+                                    class="chat-input"
+                                    id="chatInput"
+                                    placeholder="اكتب رسالتك لسند..."
+                                    rows="1"
+                                    maxlength="2000"
+                                ></textarea>
+                                <button class="chat-voice-btn" id="voiceBtn" type="button" title="تحدث مع سند" aria-label="تسجيل رسالة صوتية" aria-pressed="false">🎤</button>
+                                <button class="chat-send-btn" id="sendBtn" type="button" disabled>➤</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- PERSONALITY MODAL -->
+    <div class="modal-backdrop hidden" id="personalityModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">🎭 شخصية سند</h3>
+                <button class="modal-close" type="button" data-close-personality>✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="personality-modal-body">
+
+                    <p style="font-size:13px;color:var(--text-muted);margin:0;line-height:1.7;">
+                        اختر الشخصية اللي تحب سند يتكلم بيها معاك. الاختيار بيتحفظ تلقائيًا.
+                    </p>
+
+                    <!-- Search -->
+                    <div class="personality-search">
+                        <span class="personality-search-icon">🔍</span>
+                        <input type="text" id="personalitySearch" placeholder="ابحث عن شخصية...">
+                    </div>
+
+                    <!-- Categories -->
+                    <div class="personality-categories" id="personalityCategories"></div>
+
+                    <!-- Grid -->
+                    <div class="personality-grid" id="personalityGrid"></div>
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" type="button" data-close-personality>تم</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATS MODAL -->
+    <div class="modal-backdrop hidden" id="statsModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">📊 إحصائيات الاستخدام</h3>
+                <button class="modal-close" type="button" data-close-stats>✕</button>
+            </div>
+            <div class="modal-body" id="statsBody">
+                <div class="stats-grid">
+                    <div class="stats-card">
+                        <div class="stats-card-icon">💬</div>
+                        <div class="stats-card-value" id="statConversations">0</div>
+                        <div class="stats-card-label">المحادثات</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-card-icon">📨</div>
+                        <div class="stats-card-value" id="statMessages">0</div>
+                        <div class="stats-card-label">الرسائل</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-card-icon">⚡</div>
+                        <div class="stats-card-value" id="statCache">0</div>
+                        <div class="stats-card-label">في الكاش</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-card-icon">🎯</div>
+                        <div class="stats-card-value" id="statTotalUsage">0</div>
+                        <div class="stats-card-label">استخدام API</div>
+                    </div>
+                </div>
+
+                <div class="stats-section">
+                    <div class="stats-section-title">🤖 الموديلات</div>
+                    <div id="modelsStats"></div>
+                </div>
+
+                <div class="stats-section">
+                    <div class="stats-section-title">📦 التخزين</div>
+                    <div class="model-row">
+                        <div class="model-name">💡 تحليلات</div>
+                        <div class="model-usage" id="statInsights">0</div>
+                    </div>
+                    <div class="model-row">
+                        <div class="model-name">⚡ اقتراحات</div>
+                        <div class="model-usage" id="statSuggestions">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" type="button" id="clearCacheBtn">🗑️ مسح الكاش</button>
+                <button class="btn btn-primary" type="button" data-close-stats>تم</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+    <script src="agent-config.js"></script>
+    <script src="agent-prompts.js"></script>
+    <script src="agent-storage.js"></script>
+    <script src="agent.js"></script>
+    <script>
+    /* ============================================================
+       Agent Page Logic - v5.0
+       ============================================================ */
+    (function () {
+        'use strict';
+
+        if (!window.Nezamko) {
+            console.error('❌ Nezamko مش موجود');
+            return;
+        }
+
+        var Auth = Nezamko.Auth;
+        var Toast = Nezamko.Toast;
+        var Helpers = Nezamko.Helpers;
+        var UI = Nezamko.UI;
+        var Modal = Nezamko.Modal;
+        var Agent = Nezamko.Agent;
+        var Storage = Nezamko.AgentStorage;
+        var Config = Nezamko.AgentConfig;
+
+        if (!Auth.requireAuth()) return;
+
+        var $ = Helpers.$;
+
+        var state = {
+            user: null,
+            conversationId: null,
+            messages: [],
+            conversations: [],
+            insights: [],
+            suggestions: [],
+            activePanel: null,
+            isSending: false,
+            voiceUsed: false,
+            voiceRecorder: null,
+            voiceTimeout: null,
+            micStream: null,
+            voiceSessionActive: false,
+            activePersonaCategory: 'all',
+            personaSearchQuery: ''
+        };
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function () {
+            state.user = Auth.getUser();
+
+            UI.renderSidebar();
+            UI.renderUser();
+            UI.initThemeToggle('#themeToggle');
+            UI.highlightActiveLink();
+            UI.initLogout();
+            UI.initSidebar();
+
+            bindEvents();
+            initAgent();
+        });
+
+        function bindEvents() {
+            $('#newConvBtn').addEventListener('click', handleNewConversation);
+
+            $('#sendBtn').addEventListener('click', handleSend);
+            $('#voiceBtn').addEventListener('click', toggleVoiceInput);
+            $('#chatInput').addEventListener('input', handleInputChange);
+            $('#chatInput').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (!$('#sendBtn').disabled) handleSend();
+                }
+            });
+
+            $('#btnInsights').addEventListener('click', function () { togglePanel('insights'); });
+            $('#btnSuggestions').addEventListener('click', function () { togglePanel('suggestions'); });
+            $('#sidePanelClose').addEventListener('click', closePanel);
+
+            $('#btnStats').addEventListener('click', openStatsModal);
+            $('#usageMeter').addEventListener('click', openStatsModal);
+            Helpers.$$('[data-close-stats]').forEach(function (b) {
+                b.addEventListener('click', closeStatsModal);
+            });
+            $('#clearCacheBtn').addEventListener('click', clearResponseCache);
+
+            $('#btnBackup').addEventListener('click', exportBackup);
+
+            $('#btnPersonality').addEventListener('click', openPersonalityModal);
+            Helpers.$$('[data-close-personality]').forEach(function (b) {
+                b.addEventListener('click', closePersonalityModal);
+            });
+
+            // Personality search
+            var searchInput = $('#personalitySearch');
+            if (searchInput) {
+                searchInput.addEventListener('input', Helpers.debounce(function (e) {
+                    state.personaSearchQuery = e.target.value.trim().toLowerCase();
+                    renderPersonalityGrid();
+                }, 200));
+            }
+
+            $('#btnMobileConv').addEventListener('click', function () {
+                $('#convSidebar').classList.toggle('mobile-show');
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    if (!$('#personalityModal').classList.contains('hidden')) closePersonalityModal();
+                    else if (!$('#statsModal').classList.contains('hidden')) closeStatsModal();
+                    else if (state.activePanel) closePanel();
+                }
+            });
+
+            if (window.innerWidth <= 768) {
+                $('#btnMobileConv').style.display = 'flex';
+            }
+            window.addEventListener('resize', function () {
+                $('#btnMobileConv').style.display = window.innerWidth <= 768 ? 'flex' : 'none';
+            });
+        }
+
+        // ============================================================
+        // INIT AGENT
+        // ============================================================
+        function initAgent() {
+            Agent.init().then(function () {
+                updatePersonalityUI();
+                return Agent.startConversation();
+            }).then(function (result) {
+                state.conversationId = result.conversationId;
+                state.messages = result.messages || [];
+
+                renderMessages();
+                renderQuickPrompts();
+                updateUsageMeter();
+
+                return loadConversationsList();
+            }).then(function () {
+                return Promise.all([
+                    loadInsights(),
+                    loadSuggestions()
+                ]);
+            }).then(function () {
+                if (state.messages.length === 0) {
+                    sendWelcome();
+                } else {
+                    updateConversationHeader();
+                }
+                setTimeout(tryAutoMessages, 1000);
+            }).catch(function (e) {
+                console.error('initAgent error:', e);
+                Toast.error('حصل خطأ في التحميل');
+            });
+        }
+
+        // ============================================================
+        // CONVERSATIONS
+        // ============================================================
+        function loadConversationsList() {
+            return Agent.getConversations().then(function (list) {
+                state.conversations = list || [];
+                renderConversationsList();
+            });
+        }
+
+        function renderConversationsList() {
+            var container = $('#convList');
+
+            if (state.conversations.length === 0) {
+                container.innerHTML = '<div class="conv-list-empty">مفيش محادثات سابقة</div>';
+                return;
+            }
+
+            container.innerHTML = state.conversations.map(function (c) {
+                var isActive = c.id === state.conversationId;
+                var date = new Date(c.updated_at || c.created_at);
+                var timeAgo = formatTimeAgo(date);
+
+                return '<div class="conv-item ' + (isActive ? 'active' : '') + '" data-conv-id="' + c.id + '">' +
+                    '<div class="conv-item-title">' + Helpers.escapeHtml(c.title || 'محادثة') + '</div>' +
+                    '<div class="conv-item-meta">🕐 ' + timeAgo + '</div>' +
+                    '<div class="conv-item-actions">' +
+                        '<button class="conv-item-action" data-action="archive" title="أرشفة">📦</button>' +
+                        '<button class="conv-item-action danger" data-action="delete" title="حذف">🗑️</button>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+
+            Helpers.$$('[data-conv-id]').forEach(function (item) {
+                item.addEventListener('click', function (e) {
+                    if (e.target.closest('[data-action]')) return;
+                    handleSwitchConversation(item.dataset.convId);
+                });
+            });
+
+            Helpers.$$('.conv-item-action').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var convId = btn.closest('[data-conv-id]').dataset.convId;
+                    var action = btn.dataset.action;
+                    if (action === 'archive') handleArchiveConversation(convId);
+                    else if (action === 'delete') handleDeleteConversation(convId);
+                });
+            });
+        }
+
+        function handleSwitchConversation(convId) {
+            if (convId === state.conversationId) return;
+
+            Agent.loadConversation(convId).then(function (messages) {
+                state.conversationId = convId;
+                state.messages = messages || [];
+                renderMessages();
+                renderConversationsList();
+                updateConversationHeader();
+
+                if (window.innerWidth <= 768) {
+                    $('#convSidebar').classList.remove('mobile-show');
+                }
+            }).catch(function (e) {
+                console.error(e);
+                Toast.error('مش قادرين نحمّل المحادثة');
+            });
+        }
+
+        function handleNewConversation() {
+            if (state.messages.length > 0) {
+                Modal.confirm('هتبدأ محادثة جديدة، متأكد؟', 'تأكيد', 'نعم', 'إلغاء').then(function (ok) {
+                    if (!ok) return;
+                    createNewConversation();
+                });
+            } else {
+                createNewConversation();
+            }
+        }
+
+        function createNewConversation() {
+            Agent.newConversation().then(function (convId) {
+                state.conversationId = convId;
+                state.messages = [];
+                renderMessages();
+                updateConversationHeader();
+                return loadConversationsList();
+            }).then(function () {
+                sendWelcome();
+                Toast.success('محادثة جديدة ✨');
+            }).catch(function (e) {
+                console.error(e);
+                Toast.error('حصل خطأ');
+            });
+        }
+
+        function handleArchiveConversation(convId) {
+            Storage.archiveConversation(convId).then(function (ok) {
+                if (ok) {
+                    Toast.success('تم الأرشفة');
+                    loadConversationsList();
+                }
+            });
+        }
+
+        function handleDeleteConversation(convId) {
+            Modal.confirm('هتحذف المحادثة وكل رسايلها؟', 'تأكيد', 'حذف', 'إلغاء').then(function (ok) {
+                if (!ok) return;
+
+                Storage.deleteConversation(convId).then(function (success) {
+                    if (!success) {
+                        Toast.error('مش قادرين نحذف');
+                        return;
+                    }
+                    Toast.success('تم الحذف');
+
+                    if (convId === state.conversationId) {
+                        createNewConversation();
+                    } else {
+                        loadConversationsList();
+                    }
+                });
+            });
+        }
+
+        function updateConversationHeader() {
+            var conv = state.conversations.find(function (c) { return c.id === state.conversationId; });
+            $('#chatTitle').textContent = (conv && conv.title) || 'محادثة جديدة';
+        }
+
+        // ============================================================
+        // MESSAGES
+        // ============================================================
+        function renderMessages() {
+            var container = $('#chatMessages');
+
+            if (state.messages.length === 0) {
+                container.innerHTML = '<div class="chat-messages-empty" id="chatEmpty">' +
+                    '<div class="chat-messages-empty-icon">🤝</div>' +
+                    '<div class="chat-messages-empty-title">أهلاً بك مع سند</div>' +
+                    '<div class="chat-messages-empty-desc">' +
+                        'سند مساعدك الشخصي الذكي. اسأله عن مهامك، اطلب منه ينظملك يومك، أو حتى يحفزك.' +
+                    '</div>' +
+                    '</div>';
+                return;
+            }
+
+            container.innerHTML = state.messages
+                .filter(function (m) { return m.role === 'user' || m.role === 'assistant'; })
+                .map(renderMessage).join('');
+
+            scrollToBottom();
+        }
+
+        function renderMessage(msg) {
+            var isUser = msg.role === 'user';
+            var time = msg.created_at ? formatMessageTime(new Date(msg.created_at)) : '';
+            var content = Helpers.escapeHtml(msg.content || '');
+            content = content.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+            var source = '';
+            var meta = msg.metadata || {};
+            if (!isUser && meta.source) {
+                var sourceLabels = {
+                    ai: '✨ Gemini',
+                    action: '⚡ تم التنفيذ',
+                    error: '⚠️ تعذر الاتصال'
+                };
+                if (sourceLabels[meta.source]) {
+                    source = '<span class="msg-source ' + meta.source + '">' + sourceLabels[meta.source] + '</span>';
+                }
+            }
+
+            // استخدم أفاتار الشخصية الحالية
+            var avatarEmoji = isUser ? '👤' : Config.getPersonalityInfo(Agent.getPersonality()).emoji;
+
+            return '<div class="msg ' + (isUser ? 'user' : 'assistant') + '">' +
+                '<div class="msg-avatar">' + avatarEmoji + '</div>' +
+                '<div>' +
+                    '<div class="msg-bubble">' + content + '</div>' +
+                    (time ? '<div class="msg-time">' + time + source + '</div>' : '') +
+                '</div>' +
+                '</div>';
+        }
+
+        function appendMessage(msg) {
+            var container = $('#chatMessages');
+            var empty = $('#chatEmpty');
+            if (empty) empty.remove();
+
+            var div = document.createElement('div');
+            div.innerHTML = renderMessage(msg);
+            container.appendChild(div.firstElementChild);
+            scrollToBottom();
+        }
+
+        function appendTyping() {
+            var container = $('#chatMessages');
+            var avatarEmoji = Config.getPersonalityInfo(Agent.getPersonality()).emoji;
+
+            var div = document.createElement('div');
+            div.id = 'typingIndicator';
+            div.className = 'msg assistant';
+            div.innerHTML = '<div class="msg-avatar">' + avatarEmoji + '</div>' +
+                '<div class="msg-bubble"><div class="msg-typing">' +
+                '<div class="msg-typing-dot"></div>' +
+                '<div class="msg-typing-dot"></div>' +
+                '<div class="msg-typing-dot"></div>' +
+                '</div></div>';
+            container.appendChild(div);
+            scrollToBottom();
+        }
+
+        function removeTyping() {
+            var el = document.getElementById('typingIndicator');
+            if (el) el.remove();
+        }
+
+        function scrollToBottom() {
+            var container = $('#chatMessages');
+            setTimeout(function () {
+                container.scrollTop = container.scrollHeight;
+            }, 50);
+        }
+
+        // ============================================================
+        // SEND MESSAGE
+        // ============================================================
+        function toggleVoiceInput() {
+            var voiceBtn = $('#voiceBtn');
+
+            if (state.voiceSessionActive && !state.voiceRecorder) return;
+            if (state.voiceRecorder && state.voiceRecorder.state === 'recording') {
+                stopVoiceCapture();
+                return;
+            }
+            if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                Toast.error('التسجيل الصوتي غير مدعوم في هذا المتصفح أو من هذا العنوان.');
+                return;
+            }
+            voiceBtn.classList.add('listening');
+            voiceBtn.setAttribute('aria-pressed', 'true');
+            state.voiceSessionActive = true;
+            state.isSending = true;
+            handleInputChange();
+            $('#chatInput').placeholder = 'اسمح باستخدام الميكروفون...';
+
+            navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                }
+            }).then(function (stream) {
+                state.micStream = stream;
+                startMediaRecorder(stream);
+            }).catch(function (error) {
+                voiceBtn.classList.remove('listening');
+                voiceBtn.setAttribute('aria-pressed', 'false');
+                state.voiceSessionActive = false;
+                state.isSending = false;
+                voiceBtn.title = 'تحدث مع سند';
+                voiceBtn.setAttribute('aria-label', 'تسجيل رسالة صوتية');
+                $('#chatInput').placeholder = 'اكتب رسالتك لسند...';
+                handleInputChange();
+                if (error && error.name === 'NotAllowedError') {
+                    Toast.error('اسمح لسند باستخدام الميكروفون من إعدادات المتصفح.');
+                } else if (error && error.name === 'NotFoundError') {
+                    Toast.error('لم يتم العثور على ميكروفون متصل بالجهاز.');
+                } else {
+                    Toast.error('تعذر تشغيل الميكروفون: ' + (error.message || 'خطأ غير معروف.'));
+                }
+            });
+        }
+
+        function startMediaRecorder(stream) {
+            var voiceBtn = $('#voiceBtn');
+            var preferredTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+            var mimeType = preferredTypes.find(function (type) {
+                return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(type);
+            }) || '';
+            var recorder;
+            try {
+                recorder = mimeType
+                    ? new MediaRecorder(stream, { mimeType: mimeType })
+                    : new MediaRecorder(stream);
+            } catch (error) {
+                stopMicrophoneStream();
+                voiceBtn.classList.remove('listening');
+                voiceBtn.setAttribute('aria-pressed', 'false');
+                voiceBtn.title = 'تحدث مع سند';
+                voiceBtn.setAttribute('aria-label', 'تسجيل رسالة صوتية');
+                state.voiceSessionActive = false;
+                state.isSending = false;
+                handleInputChange();
+                Toast.error('تعذر بدء تسجيل الصوت: ' + (error.message || 'صيغة التسجيل غير مدعومة.'));
+                return;
+            }
+
+            var failed = false;
+            var chunks = [];
+            state.voiceRecorder = recorder;
+            state.voiceUsed = true;
+            recorder.ondataavailable = function (event) {
+                if (event.data && event.data.size) chunks.push(event.data);
+            };
+            recorder.onerror = function (event) {
+                failed = true;
+                voiceBtn.classList.remove('listening');
+                voiceBtn.setAttribute('aria-pressed', 'false');
+                voiceBtn.setAttribute('aria-label', 'تسجيل رسالة صوتية');
+                Toast.error('فشل تسجيل الصوت: ' + ((event.error && event.error.message) || 'جرّب مرة أخرى.'));
+                if (recorder.state === 'recording') {
+                    try { recorder.stop(); } catch (error) {
+                        console.error('Could not stop failed voice recording:', error);
+                    }
+                }
+            };
+            recorder.onstop = function () {
+                if (state.voiceRecorder === recorder) state.voiceRecorder = null;
+                state.voiceSessionActive = false;
+                clearTimeout(state.voiceTimeout);
+                state.voiceTimeout = null;
+                voiceBtn.classList.remove('listening');
+                voiceBtn.setAttribute('aria-pressed', 'false');
+                voiceBtn.title = 'تحدث مع سند';
+                voiceBtn.setAttribute('aria-label', 'تسجيل رسالة صوتية');
+                $('#chatInput').placeholder = 'اكتب رسالتك لسند...';
+                stopMicrophoneStream();
+                if (failed) {
+                    state.isSending = false;
+                    handleInputChange();
+                    return;
+                }
+                var blob = new Blob(chunks, { type: recorder.mimeType || mimeType || 'audio/webm' });
+                if (!blob.size) {
+                    state.isSending = false;
+                    handleInputChange();
+                    Toast.error('التسجيل فارغ. تحدث بوضوح ثم حاول مرة أخرى.');
+                    return;
+                }
+                sendVoiceRecording(blob);
+            };
+
+            try {
+                recorder.start(250);
+                voiceBtn.title = 'اضغط لإيقاف التسجيل وإرسال طلبك';
+                voiceBtn.setAttribute('aria-label', 'إيقاف التسجيل وإرسال الرسالة');
+                $('#chatInput').placeholder = 'أتحدث الآن... اضغط الميكروفون للإيقاف والإرسال';
+                Toast.info('سند بيسمعك — اضغط الميكروفون لما تخلص.');
+                state.voiceTimeout = setTimeout(function () {
+                    if (state.voiceRecorder === recorder && recorder.state === 'recording') {
+                        Toast.info('وصل التسجيل للحد الأقصى، جارٍ إرساله.');
+                        stopVoiceCapture();
+                    }
+                }, 60000);
+            } catch (error) {
+                state.voiceRecorder = null;
+                state.voiceSessionActive = false;
+                voiceBtn.classList.remove('listening');
+                voiceBtn.setAttribute('aria-pressed', 'false');
+                voiceBtn.title = 'تحدث مع سند';
+                voiceBtn.setAttribute('aria-label', 'تسجيل رسالة صوتية');
+                stopMicrophoneStream();
+                state.isSending = false;
+                handleInputChange();
+                Toast.error('تعذر بدء التسجيل: ' + (error.message || 'خطأ غير معروف.'));
+            }
+        }
+
+        function stopVoiceCapture() {
+            if (state.voiceRecorder && state.voiceRecorder.state === 'recording') {
+                state.voiceRecorder.stop();
+            }
+        }
+
+        function stopMicrophoneStream() {
+            if (!state.micStream) return;
+            state.micStream.getTracks().forEach(function (track) { track.stop(); });
+            state.micStream = null;
+        }
+
+        function sendVoiceRecording(blob) {
+            var reader = new FileReader();
+            reader.onerror = function () {
+                state.isSending = false;
+                handleInputChange();
+                Toast.error('تعذر قراءة التسجيل الصوتي.');
+            };
+            reader.onload = function () {
+                var dataUrl = String(reader.result || '');
+                var comma = dataUrl.indexOf(',');
+                var base64 = comma >= 0 ? dataUrl.slice(comma + 1) : '';
+                if (!base64) {
+                    state.isSending = false;
+                    handleInputChange();
+                    Toast.error('تعذر تجهيز التسجيل');
+                    return;
+                }
+                appendTyping();
+                state.isSending = true;
+                $('#sendBtn').disabled = true;
+
+                var transcriptSent = false;
+                var payload = {
+                    messages: [
+                        { role: 'system', content: 'حوّل الكلام العربي في التسجيل إلى نص كما قاله المتحدث بالضبط، مع الحفاظ على أسماء المهام والعادات. أعد النص المنطوق فقط دون إجابة أو تنفيذ.' },
+                        { role: 'user', content: 'اكتب تفريغ هذا التسجيل الصوتي حرفيًا.' }
+                    ],
+                    transcribeOnly: true,
+                    audio: {
+                        mimeType: blob.type || 'audio/webm',
+                        data: base64
+                    }
+                };
+
+                fetchVoiceWithTimeout(Nezamko.AgentConfig.api.GEMINI_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }, Nezamko.AgentConfig.api.TIMEOUT_MS || 120000).then(function (response) {
+                    return response.json().catch(function () { return {}; }).then(function (data) {
+                        if (!response.ok) {
+                            var message = data.error;
+                            if (!message && response.status === 404) {
+                                message = 'خدمة سند غير موجودة على الاستضافة. تأكد من نشر server.py وإعداد Python في vercel.json.';
+                            } else if (!message && (response.status === 401 || response.status === 403)) {
+                                message = 'الاستضافة رفضت طلب الصوت. تحقق من حماية النشر في Vercel وافتح رابط الموقع المنشور نفسه.';
+                            } else if (!message) {
+                                message = 'خدمة الصوت أعادت خطأ HTTP ' + response.status + '. راجع سجلات وظيفة Vercel.';
+                            }
+                            throw new Error(message);
+                        }
+                        if (!data.response) throw new Error('مفيش رد صوتي من سند');
+                        return data.response;
+                    });
+                }).then(function (transcript) {
+                    removeTyping();
+                    $('#chatInput').value = transcript.trim();
+                    state.isSending = false;
+                    handleInputChange();
+                    if ($('#chatInput').value.trim()) {
+                        transcriptSent = true;
+                        handleSend();
+                    }
+                    else Toast.error('ما ظهرش كلام في التسجيل، جرّب تاني');
+                }).catch(function (error) {
+                    removeTyping();
+                    state.isSending = false;
+                    Toast.error(window.location.protocol === 'file:'
+                        ? 'أنت فاتح الصفحة كملف من الجهاز. افتح رابط الموقع المنشور على Vercel؛ لا تحتاج إلى localhost.'
+                        : error.message || 'تعذر فهم الرسالة الصوتية');
+                }).then(function () {
+                    if (!transcriptSent) {
+                        state.isSending = false;
+                        handleInputChange();
+                    }
+                    if (state.micStream) {
+                        state.micStream.getTracks().forEach(function (track) { track.stop(); });
+                        state.micStream = null;
+                    }
+                });
+            };
+            reader.readAsDataURL(blob);
+        }
+
+        function fetchVoiceWithTimeout(url, options, timeoutMs) {
+            return new Promise(function (resolve, reject) {
+                var controller = window.AbortController ? new AbortController() : null;
+                var timer = setTimeout(function () {
+                    if (controller) controller.abort();
+                    reject(new Error('انتهى وقت إرسال التسجيل الصوتي — جرّب تسجيل أقصر'));
+                }, timeoutMs);
+                if (controller) options.signal = controller.signal;
+                fetch(url, options).then(function (response) {
+                    clearTimeout(timer);
+                    resolve(response);
+                }).catch(function (error) {
+                    clearTimeout(timer);
+                    if (error && error.name === 'AbortError') {
+                        reject(new Error('انتهى وقت إرسال التسجيل الصوتي — جرّب تسجيل أقصر'));
+                        return;
+                    }
+                    reject(new Error('تعذر الوصول إلى خدمة سند. افتح رابط الموقع المنشور عبر HTTPS وتحقق من اتصال الإنترنت وإعدادات GEMINI_API_KEY في Vercel.'));
+                });
+            });
+        }
+
+        function speakAssistant(text) {
+            if (!state.voiceUsed || !('speechSynthesis' in window)) return;
+            if (!text) return;
+            window.speechSynthesis.cancel();
+            var utterance = new SpeechSynthesisUtterance(text.replace(/[*_#]/g, '').slice(0, 500));
+            utterance.lang = 'ar-EG';
+            utterance.rate = 1;
+            var voices = window.speechSynthesis.getVoices();
+            var arabicVoice = voices.find(function (voice) { return /^ar\b/i.test(voice.lang); });
+            if (arabicVoice) utterance.voice = arabicVoice;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function handleInputChange() {
+            var textarea = $('#chatInput');
+            var btn = $('#sendBtn');
+            var val = textarea.value.trim();
+
+            btn.disabled = !val || state.isSending;
+
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+        }
+
+        function handleSend() {
+            var textarea = $('#chatInput');
+            var text = textarea.value.trim();
+            if (!text || state.isSending) return;
+
+            state.isSending = true;
+            textarea.value = '';
+            textarea.style.height = '44px';
+            $('#sendBtn').disabled = true;
+
+            var tempUserMsg = {
+                role: 'user',
+                content: text,
+                created_at: new Date().toISOString()
+            };
+            state.messages.push(tempUserMsg);
+            appendMessage(tempUserMsg);
+
+            appendTyping();
+
+            Agent.sendMessage(text).then(function (result) {
+                removeTyping();
+
+                var assistantMsg = {
+                    role: 'assistant',
+                    content: result.response,
+                    created_at: new Date().toISOString(),
+                    metadata: {
+                        source: result.source,
+                        model: result.model
+                    }
+                };
+                state.messages.push(assistantMsg);
+                appendMessage(assistantMsg);
+                speakAssistant(assistantMsg.content);
+
+                updateUsageMeter();
+
+                if (result.model) {
+                    console.log('🤖 رد من:', result.model);
+                }
+
+                if (state.messages.length <= 3) {
+                    loadConversationsList().then(function () {
+                        updateConversationHeader();
+                    });
+                }
+            }).catch(function (e) {
+                console.error('Send error:', e);
+                removeTyping();
+                var errorMessage = e.message || 'تعذر توليد الرد من Gemini.';
+                if (e.executionResult) {
+                    errorMessage += ' راجع نتيجة الأمر في المنصة قبل إعادة إرساله لتجنب تكراره.';
+                }
+                Toast.error(errorMessage);
+            }).finally(function () {
+                state.isSending = false;
+                handleInputChange();
+                textarea.focus();
+            });
+        }
+
+        function sendWelcome() {
+            appendTyping();
+            return Agent.generateWelcome().then(function (welcome) {
+                removeTyping();
+                var msg = {
+                    role: 'assistant',
+                    content: welcome,
+                    created_at: new Date().toISOString(),
+                    metadata: { source: 'ai', model: Config.api.MODELS.default }
+                };
+                state.messages.push(msg);
+                appendMessage(msg);
+
+                return Storage.saveMessage({
+                    conversationId: state.conversationId,
+                    role: 'assistant',
+                    content: welcome,
+                    metadata: { type: 'welcome', source: 'ai', model: Config.api.MODELS.default }
+                }).then(function () {
+                    if (state.conversationId) {
+                        return Storage.updateConversationTitle(state.conversationId, 'الترحيب الأول');
+                    }
+                });
+            }).catch(function (error) {
+                removeTyping();
+                Toast.error(error.message || 'تعذر توليد رسالة الترحيب من Gemini.');
+            });
+        }
+
+        // ============================================================
+        // QUICK PROMPTS
+        // ============================================================
+        function renderQuickPrompts() {
+            var container = $('#quickPrompts');
+            var prompts = Config.quickPrompts || [];
+
+            container.innerHTML = prompts.map(function (p) {
+                return '<button class="quick-prompt" type="button" data-prompt="' + Helpers.escapeHtml(p.text) + '">' +
+                    '<span>' + p.icon + '</span>' +
+                    '<span>' + Helpers.escapeHtml(p.text) + '</span>' +
+                    '</button>';
+            }).join('');
+
+            Helpers.$$('.quick-prompt').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    $('#chatInput').value = btn.dataset.prompt;
+                    handleInputChange();
+                    handleSend();
+                });
+            });
+        }
+
+        // ============================================================
+        // USAGE METER
+        // ============================================================
+        function updateUsageMeter() {
+            var usage = Agent.getApiUsage();
+            var el = $('#usageMeter');
+            el.textContent = '💎 ' + usage.count + '/' + usage.limit;
+
+            el.classList.remove('warning', 'danger');
+            if (usage.percent >= 90) el.classList.add('danger');
+            else if (usage.percent >= 75) el.classList.add('warning');
+        }
+
+        // ============================================================
+        // STATS MODAL
+        // ============================================================
+        function openStatsModal() {
+            var stats = Storage.getStats();
+            var full = Agent.getFullUsage();
+
+            $('#statConversations').textContent = stats.conversationsCount;
+            $('#statMessages').textContent = stats.messagesCached;
+            $('#statCache').textContent = stats.insightsCount + stats.suggestionsCount;
+            $('#statTotalUsage').textContent = full.total;
+
+            $('#statInsights').textContent = stats.insightsCount;
+            $('#statSuggestions').textContent = stats.suggestionsCount;
+
+            var modelsContainer = $('#modelsStats');
+            var html = '';
+
+            Object.keys(full.models).forEach(function (modelName) {
+                var model = full.models[modelName];
+                var percent = model.limit > 0 ? Math.round((model.used / model.limit) * 100) : 0;
+
+                var barClass = '';
+                if (percent >= 90) barClass = 'danger';
+                else if (percent >= 75) barClass = 'warning';
+
+                var isDefault = modelName === Config.api.MODELS.default;
+
+                html += '<div class="model-row">' +
+                    '<div class="model-name" title="' + modelName + '">' +
+                        (isDefault ? '⭐ ' : '') + modelName +
+                    '</div>' +
+                    '<div class="model-usage">' + model.used + '/' + model.limit + '</div>' +
+                    '<div class="model-bar">' +
+                        '<div class="model-bar-fill ' + barClass + '" style="width: ' + percent + '%"></div>' +
+                    '</div>' +
+                    '</div>';
+            });
+
+            modelsContainer.innerHTML = html;
+
+            $('#statsModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeStatsModal() {
+            $('#statsModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function clearResponseCache() {
+            Modal.confirm('هتمسح الردود المحفوظة في الكاش، متأكد؟', 'مسح الكاش', 'امسح', 'إلغاء')
+                .then(function (ok) {
+                    if (!ok) return;
+                    Agent.clearCache();
+                    Toast.success('تم مسح الكاش ✅');
+                    openStatsModal();
+                });
+        }
+
+        // ============================================================
+        // BACKUP / EXPORT
+        // ============================================================
+        function exportBackup() {
+            Toast.info('جاري تحضير النسخة الاحتياطية...');
+
+            Storage.exportAllData().then(function (data) {
+                var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'nezamko-agent-backup-' + new Date().toISOString().split('T')[0] + '.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                Toast.success('تم تنزيل النسخة الاحتياطية 💾');
+            }).catch(function (e) {
+                console.error('Export error:', e);
+                Toast.error('حصل خطأ في التصدير');
+            });
+        }
+
+        // ============================================================
+        // PANELS
+        // ============================================================
+        function togglePanel(type) {
+            if (state.activePanel === type) {
+                closePanel();
+                return;
+            }
+            openPanel(type);
+        }
+
+        function openPanel(type) {
+            state.activePanel = type;
+            $('#sidePanel').classList.add('show');
+
+            if (type === 'insights') {
+                $('#sidePanelTitle').textContent = '💡 التحليلات';
+                $('#btnInsights').classList.add('active');
+                $('#btnSuggestions').classList.remove('active');
+                renderInsights();
+            } else if (type === 'suggestions') {
+                $('#sidePanelTitle').textContent = '⚡ الاقتراحات';
+                $('#btnSuggestions').classList.add('active');
+                $('#btnInsights').classList.remove('active');
+                renderSuggestions();
+            }
+        }
+
+        function closePanel() {
+            state.activePanel = null;
+            $('#sidePanel').classList.remove('show');
+            $('#btnInsights').classList.remove('active');
+            $('#btnSuggestions').classList.remove('active');
+        }
+
+        // ============================================================
+        // INSIGHTS
+        // ============================================================
+        function loadInsights() {
+            return Storage.loadInsights({ limit: 20 }).then(function (list) {
+                state.insights = list || [];
+                updateInsightsBadge();
+                if (state.activePanel === 'insights') renderInsights();
+            });
+        }
+
+        function updateInsightsBadge() {
+            var unread = state.insights.filter(function (i) { return !i.is_read; }).length;
+            var badge = $('#insightsBadge');
+            if (unread > 0) {
+                badge.textContent = unread > 99 ? '99+' : unread;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function renderInsights() {
+            var container = $('#sidePanelBody');
+
+            if (state.insights.length === 0) {
+                container.innerHTML = '<div class="conv-list-empty">' +
+                    '<div style="font-size:48px;margin-bottom:8px;opacity:0.6;">💡</div>' +
+                    '<div>مفيش تحليلات لسه</div>' +
+                    '<div style="font-size:11px;margin-top:4px;">هتظهر لما سند يلاحظ حاجة مفيدة</div>' +
+                    '</div>';
+                return;
+            }
+
+            container.innerHTML = state.insights.map(function (ins) {
+                var date = ins.created_at ? formatTimeAgo(new Date(ins.created_at)) : '';
+                return '<div class="insight-card ' + (!ins.is_read ? 'unread' : '') + '" data-severity="' + (ins.severity || 'info') + '" data-insight-id="' + ins.id + '">' +
+                    '<div class="insight-title">' +
+                        '<span class="dot"></span>' +
+                        Helpers.escapeHtml(ins.title) +
+                    '</div>' +
+                    '<div class="insight-content">' + Helpers.escapeHtml(ins.content) + '</div>' +
+                    '<div class="insight-meta">' +
+                        '<span>' + date + '</span>' +
+                        '<span>' + (ins.is_read ? '✓ مقروء' : 'جديد') + '</span>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+
+            Helpers.$$('[data-insight-id]').forEach(function (el) {
+                el.addEventListener('click', function () {
+                    var id = el.dataset.insightId;
+                    Storage.markInsightRead(id).then(function () {
+                        var ins = state.insights.find(function (i) { return i.id === id; });
+                        if (ins) ins.is_read = true;
+                        updateInsightsBadge();
+                        renderInsights();
+                    });
+                });
+            });
+        }
+
+        // ============================================================
+        // SUGGESTIONS
+        // ============================================================
+        function loadSuggestions() {
+            return Storage.loadSuggestions({ activeOnly: true, limit: 20 }).then(function (list) {
+                state.suggestions = list || [];
+                updateSuggestionsBadge();
+                if (state.activePanel === 'suggestions') renderSuggestions();
+            });
+        }
+
+        function updateSuggestionsBadge() {
+            var count = state.suggestions.length;
+            var badge = $('#suggestionsBadge');
+            if (count > 0) {
+                badge.textContent = count > 99 ? '99+' : count;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function renderSuggestions() {
+            var container = $('#sidePanelBody');
+
+            if (state.suggestions.length === 0) {
+                container.innerHTML = '<div class="conv-list-empty">' +
+                    '<div style="font-size:48px;margin-bottom:8px;opacity:0.6;">⚡</div>' +
+                    '<div>مفيش اقتراحات دلوقتي</div>' +
+                    '<div style="font-size:11px;margin-top:4px;">كمّل شغلك وهنقترحلك</div>' +
+                    '</div>';
+                return;
+            }
+
+            container.innerHTML = state.suggestions.map(function (sug) {
+                return '<div class="suggestion-card" data-priority="' + (sug.priority || 'medium') + '" data-sug-id="' + sug.id + '">' +
+                    '<div class="suggestion-body">' +
+                        '<div class="suggestion-title">' + Helpers.escapeHtml(sug.title) + '</div>' +
+                        (sug.description ? '<div class="suggestion-desc">' + Helpers.escapeHtml(sug.description) + '</div>' : '') +
+                        '<div class="suggestion-actions">' +
+                            (sug.action_url ? '<button class="btn btn-primary btn-sm" data-action="go">🚀 يلا</button>' : '') +
+                            '<button class="btn btn-ghost btn-sm" data-action="dismiss">تجاهل</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+
+            Helpers.$$('[data-sug-id]').forEach(function (card) {
+                var sugId = card.dataset.sugId;
+                var sug = state.suggestions.find(function (s) { return s.id === sugId; });
+                if (!sug) return;
+
+                var goBtn = card.querySelector('[data-action="go"]');
+                var dismissBtn = card.querySelector('[data-action="dismiss"]');
+
+                if (goBtn) {
+                    goBtn.addEventListener('click', function () {
+                        Storage.completeSuggestion(sugId).then(function () {
+                            if (sug.action_url) window.location.href = sug.action_url;
+                        });
+                    });
+                }
+
+                if (dismissBtn) {
+                    dismissBtn.addEventListener('click', function () {
+                        Storage.dismissSuggestion(sugId).then(function () {
+                            state.suggestions = state.suggestions.filter(function (s) { return s.id !== sugId; });
+                            updateSuggestionsBadge();
+                            renderSuggestions();
+                        });
+                    });
+                }
+            });
+        }
+
+        // ============================================================
+        // PERSONALITY MODAL — v2.0 (Categories + Search)
+        // ============================================================
+        function openPersonalityModal() {
+            state.activePersonaCategory = 'all';
+            state.personaSearchQuery = '';
+
+            var searchInput = $('#personalitySearch');
+            if (searchInput) searchInput.value = '';
+
+            renderPersonalityCategories();
+            renderPersonalityGrid();
+
+            $('#personalityModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePersonalityModal() {
+            $('#personalityModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function renderPersonalityCategories() {
+            var container = $('#personalityCategories');
+            var categories = Config.getCategories();
+            var current = Agent.getPersonality();
+
+            // احسب عدد الشخصيات لكل فئة
+            var counts = { all: Config.getPersonalitiesCount() };
+            categories.forEach(function (cat) {
+                counts[cat.key] = Config.getPersonalitiesByCategory(cat.key).length;
+            });
+
+            var html = '';
+
+            // زر "الكل"
+            html += '<button class="personality-cat-btn ' + (state.activePersonaCategory === 'all' ? 'active' : '') + '" data-cat="all" type="button">' +
+                '<span>🌟</span>' +
+                '<span>الكل</span>' +
+                '<span class="cat-count">' + counts.all + '</span>' +
+                '</button>';
+
+            // أزرار الفئات
+            categories.forEach(function (cat) {
+                var active = state.activePersonaCategory === cat.key;
+                html += '<button class="personality-cat-btn ' + (active ? 'active' : '') + '" data-cat="' + cat.key + '" type="button">' +
+                    '<span>' + cat.emoji + '</span>' +
+                    '<span>' + cat.name + '</span>' +
+                    '<span class="cat-count">' + (counts[cat.key] || 0) + '</span>' +
+                    '</button>';
+            });
+
+            container.innerHTML = html;
+
+            Helpers.$$('.personality-cat-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    state.activePersonaCategory = btn.dataset.cat;
+                    renderPersonalityCategories();
+                    renderPersonalityGrid();
+                });
+            });
+        }
+
+        function renderPersonalityGrid() {
+            var grid = $('#personalityGrid');
+            var current = Agent.getPersonality();
+
+            // اجمع الشخصيات حسب الفلتر
+            var personalities;
+
+            if (state.activePersonaCategory === 'all') {
+                personalities = Config.getAllPersonalities();
+            } else {
+                personalities = Config.getPersonalitiesByCategory(state.activePersonaCategory);
+            }
+
+            // ابحث لو فيه query
+            if (state.personaSearchQuery) {
+                var q = state.personaSearchQuery;
+                personalities = personalities.filter(function (p) {
+                    var inName = (p.name || '').toLowerCase().indexOf(q) !== -1;
+                    var inTagline = (p.tagline || '').toLowerCase().indexOf(q) !== -1;
+                    var inKey = (p.key || '').toLowerCase().indexOf(q) !== -1;
+                    return inName || inTagline || inKey;
+                });
+            }
+
+            if (personalities.length === 0) {
+                grid.innerHTML = '<div class="personality-empty">' +
+                    '<div class="personality-empty-icon">🔍</div>' +
+                    '<div>مفيش شخصيات مطابقة للبحث</div>' +
+                    '</div>';
+                return;
+            }
+
+            grid.innerHTML = personalities.map(function (p) {
+                var selected = p.key === current;
+                var cat = Config.persona.categories[p.category] || {};
+
+                // استخرج RGB من اللون عشان نستخدمه في rgba
+                var catColor = cat.color || '#6366F1';
+                var catRgb = hexToRgb(catColor);
+
+                // أمثلة (أول اتنين)
+                var examplesText = '';
+                if (p.examples && p.examples.length > 0) {
+                    var ex = p.examples.slice(0, 2).join(' | ');
+                    examplesText = '<div class="personality-examples">' + Helpers.escapeHtml(ex) + '</div>';
+                }
+
+                return '<div class="personality-option ' + (selected ? 'selected' : '') + '" data-persona="' + p.key + '">' +
+                    '<div class="personality-option-header">' +
+                        '<span class="personality-emoji">' + p.emoji + '</span>' +
+                        '<div class="personality-option-info">' +
+                            '<div class="personality-name">' + Helpers.escapeHtml(p.name) + '</div>' +
+                            '<span class="personality-cat-badge" style="--cat-color:' + catColor + '; --cat-rgb:' + catRgb + ';">' +
+                                (cat.emoji || '') + ' ' + (cat.name || 'عام') +
+                            '</span>' +
+                        '</div>' +
+                    '</div>' +
+                    (p.tagline ? '<div class="personality-tagline">' + Helpers.escapeHtml(p.tagline) + '</div>' : '') +
+                    examplesText +
+                    '</div>';
+            }).join('');
+
+            Helpers.$$('[data-persona]').forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    var key = opt.dataset.persona;
+                    Agent.setPersonality(key).then(function () {
+                        Helpers.$$('[data-persona]').forEach(function (o) { o.classList.remove('selected'); });
+                        opt.classList.add('selected');
+                        updatePersonalityUI();
+                        Toast.success('تم تغيير الشخصية ✅');
+                        setTimeout(closePersonalityModal, 400);
+                    });
+                });
+            });
+        }
+
+        function hexToRgb(hex) {
+            var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result
+                ? parseInt(result[1], 16) + ', ' + parseInt(result[2], 16) + ', ' + parseInt(result[3], 16)
+                : '99, 102, 241';
+        }
+
+        function updatePersonalityUI() {
+            var key = Agent.getPersonality();
+            var p = Config.getPersonalityInfo(key);
+
+            $('#agentAvatar').textContent = p.emoji;
+            $('#agentName').textContent = 'سند — ' + p.name;
+            $('#personalityLabel').textContent = p.emoji + ' ' + p.name;
+
+            // حدّث أفاتار الرسائل
+            var avatarEls = document.querySelectorAll('.msg.assistant .msg-avatar');
+            avatarEls.forEach(function (el) { el.textContent = p.emoji; });
+        }
+
+        // ============================================================
+        // AUTO MESSAGES
+        // ============================================================
+        function tryAutoMessages() {
+            Agent.maybeSendBriefing().then(function (sent) {
+                if (sent) {
+                    return Agent.loadConversation(state.conversationId).then(function (msgs) {
+                        state.messages = msgs || [];
+                        renderMessages();
+                    });
+                }
+                return Agent.maybeSendReviewReminder();
+            }).then(function (sentReview) {
+                if (sentReview) {
+                    return Agent.loadConversation(state.conversationId).then(function (msgs) {
+                        state.messages = msgs || [];
+                        renderMessages();
+                    });
+                }
+            }).catch(function (e) {
+                console.warn('tryAutoMessages:', e);
+            });
+
+            Agent.generateDailySuggestions().then(function (list) {
+                if (list && list.length > 0) {
+                    loadSuggestions();
+                }
+            }).catch(function (error) {
+                console.warn('تعذر إنشاء اقتراحات Gemini:', error);
+            });
+        }
+
+        // ============================================================
+        // HELPERS
+        // ============================================================
+        function formatMessageTime(date) {
+            return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+        }
+
+        function formatTimeAgo(date) {
+            var diff = Date.now() - date.getTime();
+            var min = Math.floor(diff / 60000);
+            var hours = Math.floor(diff / 3600000);
+            var days = Math.floor(diff / 86400000);
+
+            if (min < 1) return 'الآن';
+            if (min < 60) return 'منذ ' + min + ' دقيقة';
+            if (hours < 24) return 'منذ ' + hours + ' ساعة';
+            if (days < 7) return 'منذ ' + days + ' يوم';
+            return date.getDate() + '/' + (date.getMonth() + 1);
+        }
+
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>تخطيط اليوم - نظامكو</title>
+    <meta name="theme-color" content="#6366F1">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        .date-nav {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; padding: 12px 16px; background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px; margin-bottom: 20px; flex-wrap: wrap;
+        }
+        .date-nav-arrow {
+            width: 40px; height: 40px; border-radius: 10px;
+            background: var(--bg-secondary); border: 1px solid var(--border-color);
+            color: var(--text-secondary); display: flex;
+            align-items: center; justify-content: center;
+            cursor: pointer; font-size: 18px; transition: all 0.2s;
+        }
+        .date-nav-arrow:hover { background: var(--bg-tertiary); color: var(--primary); border-color: var(--primary); }
+        .date-nav-display {
+            padding: 8px 20px; background: var(--bg-secondary);
+            border-radius: 10px; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .today-badge {
+            font-size: 10px; font-weight: 700; padding: 2px 8px;
+            background: var(--primary); color: #FFFFFF; border-radius: 999px;
+        }
+
+        .stats-mini-row {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px; margin-bottom: 20px;
+        }
+        .stats-mini {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px; background: var(--bg-card);
+            border: 1px solid var(--border-color); border-radius: 12px;
+        }
+        .stats-mini-icon {
+            width: 42px; height: 42px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; flex-shrink: 0; color: #FFFFFF;
+            background: var(--mini-color, #6366F1);
+        }
+        .stats-mini-value { font-size: 20px; font-weight: 900; line-height: 1; }
+        .stats-mini-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+        .blocks-layout {
+            display: grid; grid-template-columns: 1fr 340px; gap: 20px;
+        }
+
+        .timeline-wrap {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 16px; position: relative;
+            max-height: calc(100vh - 260px); overflow-y: auto;
+        }
+        .timeline { position: relative; }
+        .hour-row {
+            position: relative; height: 70px;
+            display: grid; grid-template-columns: 70px 1fr;
+            border-bottom: 1px dashed var(--border-color);
+        }
+        .hour-row:last-child { border-bottom: none; }
+        .hour-row:hover { background: rgba(99, 102, 241, 0.02); }
+        .hour-label {
+            display: flex; align-items: flex-start; justify-content: center;
+            padding-top: 8px; font-family: 'JetBrains Mono', monospace;
+            font-size: 12px; font-weight: 600; color: var(--text-muted);
+            border-inline-end: 1px solid var(--border-color); direction: ltr;
+        }
+        .hour-slot { position: relative; }
+
+        .time-block {
+            position: absolute; inset-inline-start: 6px; inset-inline-end: 6px;
+            border-radius: 10px; padding: 8px 12px; cursor: pointer;
+            overflow: hidden; transition: all 0.2s; z-index: 2;
+            border-inline-start: 4px solid rgba(0,0,0,0.3);
+            display: flex; flex-direction: column; justify-content: center;
+            gap: 2px; color: #FFFFFF;
+        }
+        .time-block:hover { transform: scale(1.01); box-shadow: 0 6px 18px rgba(0,0,0,0.2); z-index: 5; }
+        .time-block.past { opacity: 0.55; }
+        .time-block.active {
+            box-shadow: 0 0 0 2px var(--primary), 0 6px 18px rgba(99,102,241,0.4);
+            z-index: 6;
+        }
+        .time-block-title { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .time-block-meta { font-size: 10px; opacity: 0.9; font-family: 'JetBrains Mono', monospace; direction: ltr; }
+
+        .now-line {
+            position: absolute; inset-inline-start: 70px; inset-inline-end: 0;
+            height: 2px; background: #EF4444; z-index: 10; pointer-events: none;
+        }
+        .now-line::before {
+            content: ''; position: absolute; inset-inline-start: -6px;
+            top: -4px; width: 10px; height: 10px;
+            border-radius: 50%; background: #EF4444;
+            box-shadow: 0 0 10px #EF4444; animation: pulse 2s infinite;
+        }
+
+        .side-panel { display: flex; flex-direction: column; gap: 16px; }
+        .side-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 16px;
+        }
+        .side-card-title {
+            font-size: 14px; font-weight: 700; display: flex;
+            align-items: center; gap: 8px;
+            margin-bottom: 12px; padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .current-block-card {
+            padding: 16px; border-radius: 14px;
+            background: var(--gradient-primary); color: #FFFFFF;
+            position: relative; overflow: hidden;
+        }
+        .current-block-card.idle {
+            background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary);
+        }
+        .current-block-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; opacity: 0.9; }
+        .current-block-title { font-size: 18px; font-weight: 900; margin: 8px 0; }
+        .current-block-time { font-family: 'JetBrains Mono', monospace; font-size: 14px; opacity: 0.9; direction: ltr; }
+        .current-block-progress {
+            margin-top: 12px; height: 4px;
+            background: rgba(255,255,255,0.25); border-radius: 999px; overflow: hidden;
+        }
+        .current-block-progress-fill {
+            height: 100%; background: #FFFFFF; border-radius: 999px; transition: width 1s linear;
+        }
+
+        .next-block-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px; background: var(--bg-secondary);
+            border-radius: 10px; margin-bottom: 8px;
+            border-inline-start: 3px solid var(--block-color, #6366F1);
+            cursor: pointer; transition: all 0.2s;
+        }
+        .next-block-item:hover { background: var(--bg-tertiary); transform: translateX(-3px); }
+        .next-block-time { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--text-muted); direction: ltr; }
+        .next-block-title { font-size: 13px; font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .preset-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .preset-chip {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 8px 12px; background: var(--bg-secondary);
+            border: 1px solid var(--border-color); border-radius: 999px;
+            font-family: inherit; font-size: 12px; font-weight: 600;
+            color: var(--text-secondary); cursor: pointer; transition: all 0.2s;
+        }
+        .preset-chip:hover {
+            background: var(--bg-tertiary); color: var(--text-primary);
+            border-color: var(--primary); transform: translateY(-1px);
+        }
+
+        .block-color-picker {
+            display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+        }
+        .block-color-option {
+            aspect-ratio: 1; border-radius: 8px;
+            border: 2px solid transparent; cursor: pointer; transition: all 0.2s;
+        }
+        .block-color-option:hover { transform: scale(1.1); }
+        .block-color-option.selected {
+            border-color: var(--text-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+
+        @media (max-width: 1024px) {
+            .blocks-layout { grid-template-columns: 1fr; }
+            .timeline-wrap { max-height: none; }
+        }
+        @media (max-width: 640px) {
+            .hour-row { height: 60px; grid-template-columns: 55px 1fr; }
+            .now-line { inset-inline-start: 55px; }
+            .block-color-picker { grid-template-columns: repeat(6, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <button class="sidebar-expand-btn" id="sidebarExpandBtn" type="button">☰</button>
+
+        <!-- SIDEBAR (ديناميكي) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">
+                    <div class="sidebar-logo-icon" title="نظامكو">ن</div>
+                    <span class="sidebar-logo-text">نظامكو</span>
+                </a>
+                <button class="sidebar-toggle" id="sidebarToggle" type="button">☰</button>
+            </div>
+            <!-- السايدبار بيتولد ديناميكيًا -->
+            <div class="sidebar-body"></div>
+            <div class="sidebar-footer">
+                <div class="sidebar-xp">
+                    <div class="sidebar-xp-header">
+                        <span class="sidebar-xp-level">المستوى <span data-user-level>1</span></span>
+                        <span><span data-user-xp>0</span> XP</span>
+                    </div>
+                    <div class="sidebar-xp-bar"><div class="sidebar-xp-fill" data-xp-fill style="width: 0%"></div></div>
+                </div>
+                <a href="profile.html" class="sidebar-user">
+                    <div class="avatar avatar-sm" data-user-avatar>؟</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" data-user-name>مستخدم</div>
+                        <div class="sidebar-user-role">عرض الملف</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <main class="main">
+            <header class="topbar">
+                <button class="topbar-menu-btn" id="mobileMenuBtn" type="button">☰</button>
+                <nav class="breadcrumb">
+                    <span class="breadcrumb-item">الرئيسية</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item active">تخطيط اليوم</span>
+                </nav>
+                <div class="topbar-actions">
+                    <button class="topbar-action" id="themeToggle" type="button">🌙</button>
+                    <button class="topbar-action" type="button" data-logout title="تسجيل خروج">🚪</button>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="page-header">
+                    <div class="page-header-info">
+                        <h1 class="page-title">
+                            <span class="icon">📅</span>
+                            <span>تخطيط اليوم</span>
+                        </h1>
+                        <p class="page-subtitle">خصص ساعات يومك لكل مهمة</p>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" id="newBlockBtn" type="button">➕ بلوك جديد</button>
+                    </div>
+                </div>
+
+                <div class="date-nav">
+                    <button class="date-nav-arrow" id="prevDay" type="button">→</button>
+                    <div style="display:flex;gap:12px;align-items:center;">
+                        <div class="date-nav-display">
+                            <span>📅</span>
+                            <span id="dateText">اليوم</span>
+                            <span class="today-badge hidden" id="todayBadge">النهاردة</span>
+                        </div>
+                        <button class="btn btn-ghost btn-sm" id="todayBtn" type="button">اليوم</button>
+                    </div>
+                    <button class="date-nav-arrow" id="nextDay" type="button">←</button>
+                </div>
+
+                <div class="stats-mini-row">
+                    <div class="stats-mini">
+                        <div class="stats-mini-icon" style="--mini-color:#6366F1;">📋</div>
+                        <div><div class="stats-mini-value" id="statTotal">0</div><div class="stats-mini-label">بلوكات مجدولة</div></div>
+                    </div>
+                    <div class="stats-mini">
+                        <div class="stats-mini-icon" style="--mini-color:#10B981;">⏱️</div>
+                        <div><div class="stats-mini-value" id="statHours">0h</div><div class="stats-mini-label">ساعات مخططة</div></div>
+                    </div>
+                    <div class="stats-mini">
+                        <div class="stats-mini-icon" style="--mini-color:#F59E0B;">🕐</div>
+                        <div><div class="stats-mini-value" id="statFree">0h</div><div class="stats-mini-label">ساعات فاضية</div></div>
+                    </div>
+                    <div class="stats-mini">
+                        <div class="stats-mini-icon" style="--mini-color:#EF4444;">⚡</div>
+                        <div><div class="stats-mini-value" id="statBusy">0%</div><div class="stats-mini-label">نسبة الانشغال</div></div>
+                    </div>
+                </div>
+
+                <div class="blocks-layout">
+                    <div class="timeline-wrap" id="timelineWrap" style="position:relative;">
+                        <div class="timeline" id="timeline"></div>
+                    </div>
+
+                    <aside class="side-panel">
+                        <div class="current-block-card idle" id="currentBlockCard">
+                            <div class="current-block-label">⏰ الوقت الحالي</div>
+                            <div class="current-block-title" id="currentBlockTitle">مفيش بلوك حالياً</div>
+                            <div class="current-block-time" id="currentBlockTime">--:-- - --:--</div>
+                            <div class="current-block-progress"><div class="current-block-progress-fill" id="currentBlockProgress" style="width:0%;"></div></div>
+                        </div>
+
+                        <div class="side-card">
+                            <div class="side-card-title">⏭️ البلوكات القادمة</div>
+                            <div id="nextBlocksList"><p style="text-align:center;color:var(--text-muted);font-size:13px;">مفيش بلوكات قادمة</p></div>
+                        </div>
+
+                        <div class="side-card">
+                            <div class="side-card-title">⚡ إضافة سريعة</div>
+                            <div class="preset-chips">
+                                <button class="preset-chip" data-preset="work-2h" type="button">💼 عمل (ساعتين)</button>
+                                <button class="preset-chip" data-preset="study-1h" type="button">📚 دراسة (ساعة)</button>
+                                <button class="preset-chip" data-preset="break-15m" type="button">☕ راحة (15 د)</button>
+                                <button class="preset-chip" data-preset="exercise-1h" type="button">🏋️ رياضة (ساعة)</button>
+                                <button class="preset-chip" data-preset="reading-30m" type="button">📖 قراءة (30 د)</button>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- BLOCK MODAL -->
+    <div class="modal-backdrop hidden" id="blockModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title" id="blockModalTitle">➕ بلوك جديد</h3>
+                <button class="modal-close" type="button" data-close-block-modal>✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="blockForm" autocomplete="off">
+                    <div class="form-group">
+                        <label class="form-label">عنوان البلوك <span class="required">*</span></label>
+                        <input type="text" class="input" id="blockTitle" placeholder="مثال: جلسة عمل عميق" maxlength="80">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">وقت البداية</label>
+                            <input type="time" class="input" id="blockStart" value="09:00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">وقت النهاية</label>
+                            <input type="time" class="input" id="blockEnd" value="10:00">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">اللون</label>
+                        <div class="block-color-picker" id="blockColorPicker"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">ربط بمهمة (اختياري)</label>
+                        <select class="select" id="blockTask">
+                            <option value="">— بدون ربط —</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">ملاحظات</label>
+                        <textarea class="textarea" id="blockNotes" rows="2" maxlength="200"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" type="button" data-close-block-modal>إلغاء</button>
+                <button class="btn btn-danger hidden" type="button" id="deleteBlockBtn">🗑️ حذف</button>
+                <button class="btn btn-primary" type="button" id="saveBlockBtn">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+    (function () {
+        'use strict';
+        if (!window.Nezamko) return;
+        var Auth = Nezamko.Auth, SB = Nezamko.SB, Toast = Nezamko.Toast;
+        var Helpers = Nezamko.Helpers, UI = Nezamko.UI, XP = Nezamko.XP, Modal = Nezamko.Modal;
+        if (!Auth.requireAuth()) return;
+        var $ = Helpers.$;
+
+        var COLORS = ['#6366F1', '#8B5CF6', '#EC4899', '#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#06B6D4', '#14B8A6', '#84CC16', '#F97316', '#DC2626'];
+        var PRESET_CONFIGS = {
+            'work-2h': { title: 'جلسة عمل', color: '#6366F1', duration: 120 },
+            'study-1h': { title: 'دراسة', color: '#8B5CF6', duration: 60 },
+            'break-15m': { title: 'استراحة', color: '#F59E0B', duration: 15 },
+            'exercise-1h': { title: 'رياضة', color: '#10B981', duration: 60 },
+            'reading-30m': { title: 'قراءة', color: '#06B6D4', duration: 30 }
+        };
+        var DAY_NAMES = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+        var HOUR_HEIGHT = 70;
+
+        var state = {
+            user: null, selectedDate: Helpers.todayISO(),
+            blocks: [], tasks: [], editingId: null,
+            selectedColor: '#6366F1', nowInterval: null
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            state.user = Auth.getUser();
+
+            // ⚠️ السايدبار الأول
+            UI.renderSidebar();
+
+            UI.renderUser();
+            UI.initThemeToggle('#themeToggle');
+            UI.highlightActiveLink();
+            UI.initLogout();
+            UI.initSidebar();   // ← الموحدة
+
+            buildColorPicker();
+            bindEvents();
+            loadTasks();
+            loadBlocks();
+            startTicker();
+        });
+
+        function buildColorPicker() {
+            $('#blockColorPicker').innerHTML = COLORS.map(function (c) {
+                return '<div class="block-color-option ' + (c === state.selectedColor ? 'selected' : '') + '" style="background: ' + c + ';" data-color="' + c + '"></div>';
+            }).join('');
+            Helpers.$$('#blockColorPicker .block-color-option').forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    Helpers.$$('#blockColorPicker .block-color-option').forEach(function (o) { o.classList.remove('selected'); });
+                    opt.classList.add('selected');
+                    state.selectedColor = opt.dataset.color;
+                });
+            });
+        }
+
+        function bindEvents() {
+            $('#newBlockBtn').addEventListener('click', function () { openBlockModal(); });
+            $('#prevDay').addEventListener('click', function () { changeDate(-1); });
+            $('#nextDay').addEventListener('click', function () { changeDate(1); });
+            $('#todayBtn').addEventListener('click', function () { state.selectedDate = Helpers.todayISO(); loadBlocks(); });
+            $('#saveBlockBtn').addEventListener('click', saveBlock);
+            $('#deleteBlockBtn').addEventListener('click', function () { if (state.editingId) deleteBlock(state.editingId); });
+            Helpers.$$('[data-close-block-modal]').forEach(function (b) { b.addEventListener('click', closeBlockModal); });
+            Helpers.$$('.preset-chip').forEach(function (chip) {
+                chip.addEventListener('click', function () { quickAddPreset(chip.dataset.preset); });
+            });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#blockModal').classList.contains('hidden')) closeBlockModal(); });
+        }
+
+        function changeDate(delta) {
+            var d = new Date(state.selectedDate + 'T00:00:00');
+            d.setDate(d.getDate() + delta);
+            state.selectedDate = d.toISOString().split('T')[0];
+            loadBlocks();
+        }
+
+        function updateDateDisplay() {
+            var d = new Date(state.selectedDate + 'T00:00:00');
+            var today = Helpers.todayISO();
+            var isToday = state.selectedDate === today;
+            var dayName = DAY_NAMES[d.getDay()];
+            var dateStr = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+            $('#dateText').textContent = dayName + ' • ' + dateStr;
+            $('#todayBadge').classList.toggle('hidden', !isToday);
+        }
+
+        function loadTasks() {
+            return SB.select('tasks', 'user_id=eq.' + state.user.id + '&status=neq.completed&status=neq.cancelled&order=priority.desc&limit=50')
+                .then(function (tasks) {
+                    state.tasks = tasks || [];
+                    var sel = $('#blockTask');
+                    sel.innerHTML = '<option value="">— بدون ربط —</option>' + state.tasks.map(function (t) {
+                        return '<option value="' + t.id + '">' + Helpers.escapeHtml(t.title) + '</option>';
+                    }).join('');
+                }).catch(function () {});
+        }
+
+        function loadBlocks() {
+            return SB.select('time_blocks', 'user_id=eq.' + state.user.id + '&block_date=eq.' + state.selectedDate + '&order=start_time.asc')
+                .then(function (blocks) {
+                    state.blocks = blocks || [];
+                    renderAll();
+                }).catch(function (e) {
+                    console.error(e);
+                    state.blocks = [];
+                    renderAll();
+                });
+        }
+
+        function renderAll() {
+            updateDateDisplay();
+            renderTimeline();
+            renderStats();
+            renderCurrentBlock();
+            renderNextBlocks();
+        }
+
+        function renderTimeline() {
+            var wrap = $('#timelineWrap');
+            var timeline = $('#timeline');
+            var oldOverlay = wrap.querySelector('.timeline-empty-overlay');
+            if (oldOverlay) oldOverlay.remove();
+
+            var isToday = state.selectedDate === Helpers.todayISO();
+            var now = new Date();
+            var nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+            var html = '';
+            for (var h = 0; h < 24; h++) {
+                html += '<div class="hour-row" data-hour="' + h + '"><div class="hour-label">' + String(h).padStart(2, '0') + ':00</div><div class="hour-slot" data-slot="' + h + '"></div></div>';
+            }
+            timeline.innerHTML = html;
+
+            state.blocks.forEach(function (b) { placeBlock(b); });
+
+            if (isToday) {
+                var nowLine = document.createElement('div');
+                nowLine.className = 'now-line';
+                nowLine.style.top = ((nowMinutes / 60) * HOUR_HEIGHT) + 'px';
+                nowLine.setAttribute('data-now-line', '1');
+                timeline.appendChild(nowLine);
+            }
+
+            if (state.blocks.length === 0) {
+                var empty = document.createElement('div');
+                empty.className = 'timeline-empty-overlay';
+                empty.style.cssText = 'position:absolute;inset:0;background:rgba(15,23,42,0.75);backdrop-filter:blur(4px);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;padding:24px;text-align:center;';
+                empty.innerHTML = '<div style="font-size:56px;margin-bottom:12px;opacity:0.7;">📅</div><h3 style="font-size:18px;font-weight:700;margin-bottom:8px;color:#FFF;">مفيش بلوكات مجدولة</h3><p style="color:rgba(255,255,255,0.7);margin-bottom:16px;">ابدأ خطط يومك بإضافة بلوك</p><button class="btn btn-primary" id="emptyNewBlock">➕ إضافة بلوك جديد</button>';
+                wrap.appendChild(empty);
+                empty.querySelector('#emptyNewBlock').addEventListener('click', function () { openBlockModal(); });
+            }
+        }
+
+        function placeBlock(block) {
+            var startMin = timeToMinutes(block.start_time);
+            var endMin = timeToMinutes(block.end_time);
+            var duration = endMin - startMin;
+            if (duration <= 0) duration = (24 * 60) - startMin + endMin;
+
+            var startHour = Math.floor(startMin / 60);
+            var offsetInHour = startMin % 60;
+            var targetSlot = document.querySelector('[data-slot="' + startHour + '"]');
+            if (!targetSlot) return;
+
+            var topPx = (offsetInHour / 60) * HOUR_HEIGHT;
+            var heightPx = (duration / 60) * HOUR_HEIGHT - 4;
+
+            var now = new Date();
+            var nowMin = now.getHours() * 60 + now.getMinutes();
+            var isToday = state.selectedDate === Helpers.todayISO();
+            var isPast = isToday && endMin < nowMin;
+            var isActive = isToday && nowMin >= startMin && nowMin < endMin;
+
+            var el = document.createElement('div');
+            el.className = 'time-block ' + (isPast ? 'past ' : '') + (isActive ? 'active ' : '') + (block.task_id ? 'task-linked' : '');
+            el.style.top = topPx + 'px';
+            el.style.height = Math.max(28, heightPx) + 'px';
+            el.style.background = block.color || '#6366F1';
+            el.setAttribute('data-block-id', block.id);
+            el.title = block.title + '\n' + block.start_time + ' - ' + block.end_time;
+            el.innerHTML = '<div class="time-block-title">' + Helpers.escapeHtml(block.title) + '</div><div class="time-block-meta">' + block.start_time.slice(0, 5) + ' - ' + block.end_time.slice(0, 5) + '</div>';
+            el.addEventListener('click', function () { openBlockModal(block.id); });
+            targetSlot.appendChild(el);
+        }
+
+        function renderStats() {
+            var total = state.blocks.length;
+            var totalMinutes = 0;
+            state.blocks.forEach(function (b) {
+                var s = timeToMinutes(b.start_time);
+                var e = timeToMinutes(b.end_time);
+                var d = e - s;
+                if (d <= 0) d = (24 * 60) - s + e;
+                totalMinutes += d;
+            });
+            var totalHours = Math.round((totalMinutes / 60) * 10) / 10;
+            var freeHours = Math.round((24 - totalMinutes / 60) * 10) / 10;
+            var busyPct = Math.min(100, Math.round((totalMinutes / (24 * 60)) * 100));
+
+            $('#statTotal').textContent = total;
+            $('#statHours').textContent = totalHours + 'h';
+            $('#statFree').textContent = Math.max(0, freeHours) + 'h';
+            $('#statBusy').textContent = busyPct + '%';
+        }
+
+        function renderCurrentBlock() {
+            var card = $('#currentBlockCard'), titleEl = $('#currentBlockTitle');
+            var timeEl = $('#currentBlockTime'), progEl = $('#currentBlockProgress');
+            var isToday = state.selectedDate === Helpers.todayISO();
+
+            if (!isToday) {
+                card.classList.add('idle');
+                titleEl.textContent = 'مش النهاردة';
+                timeEl.textContent = '--:-- - --:--';
+                progEl.style.width = '0%';
+                return;
+            }
+
+            var now = new Date();
+            var nowMin = now.getHours() * 60 + now.getMinutes();
+            var current = null;
+            for (var i = 0; i < state.blocks.length; i++) {
+                var b = state.blocks[i];
+                var s = timeToMinutes(b.start_time), e = timeToMinutes(b.end_time);
+                if (nowMin >= s && nowMin < e) { current = { block: b, start: s, end: e }; break; }
+            }
+
+            if (current) {
+                card.classList.remove('idle');
+                titleEl.textContent = current.block.title;
+                timeEl.textContent = current.block.start_time.slice(0, 5) + ' - ' + current.block.end_time.slice(0, 5);
+                var totalDur = current.end - current.start;
+                var elapsed = nowMin - current.start;
+                var pct = Math.min(100, Math.round((elapsed / totalDur) * 100));
+                progEl.style.width = pct + '%';
+            } else {
+                card.classList.add('idle');
+                titleEl.textContent = 'مفيش بلوك حالياً';
+                timeEl.textContent = '--:-- - --:--';
+                progEl.style.width = '0%';
+            }
+        }
+
+        function renderNextBlocks() {
+            var container = $('#nextBlocksList');
+            var isToday = state.selectedDate === Helpers.todayISO();
+            var now = new Date();
+            var nowMin = now.getHours() * 60 + now.getMinutes();
+
+            var upcoming = state.blocks.filter(function (b) {
+                var s = timeToMinutes(b.start_time);
+                if (isToday) return s > nowMin;
+                return true;
+            }).sort(function (a, b) { return timeToMinutes(a.start_time) - timeToMinutes(b.start_time); }).slice(0, 5);
+
+            if (upcoming.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-muted);font-size:13px;">مفيش بلوكات قادمة</p>';
+                return;
+            }
+
+            container.innerHTML = upcoming.map(function (b) {
+                return '<div class="next-block-item" style="--block-color:' + (b.color || '#6366F1') + ';" data-next="' + b.id + '"><div class="next-block-time">' + b.start_time.slice(0, 5) + '</div><div class="next-block-title">' + Helpers.escapeHtml(b.title) + '</div></div>';
+            }).join('');
+
+            Helpers.$$('[data-next]').forEach(function (el) {
+                el.addEventListener('click', function () { openBlockModal(el.dataset.next); });
+            });
+        }
+
+        function quickAddPreset(key) {
+            var preset = PRESET_CONFIGS[key];
+            if (!preset) return;
+            var now = new Date();
+            var startMin = now.getHours() * 60 + now.getMinutes();
+            startMin = Math.ceil(startMin / 15) * 15;
+            if (startMin + preset.duration > 24 * 60) startMin = 9 * 60;
+            var endMin = startMin + preset.duration;
+
+            SB.insert('time_blocks', {
+                user_id: state.user.id,
+                title: preset.title,
+                start_time: minutesToTime(startMin),
+                end_time: minutesToTime(endMin),
+                color: preset.color,
+                block_date: state.selectedDate,
+                task_id: null,
+                notes: null
+            }).then(function () {
+                Toast.success('تم إضافة "' + preset.title + '" ⚡');
+                loadBlocks();
+            }).catch(function () {
+                Toast.error('حصل خطأ');
+            });
+        }
+
+        function openBlockModal(id) {
+            state.editingId = id || null;
+            $('#blockForm').reset();
+
+            if (id) {
+                var block = state.blocks.find(function (b) { return b.id === id; });
+                if (!block) return;
+                $('#blockModalTitle').textContent = '✏️ تعديل البلوك';
+                $('#blockTitle').value = block.title || '';
+                $('#blockStart').value = block.start_time ? block.start_time.slice(0, 5) : '09:00';
+                $('#blockEnd').value = block.end_time ? block.end_time.slice(0, 5) : '10:00';
+                $('#blockTask').value = block.task_id || '';
+                $('#blockNotes').value = block.notes || '';
+                state.selectedColor = block.color || '#6366F1';
+                $('#deleteBlockBtn').classList.remove('hidden');
+            } else {
+                $('#blockModalTitle').textContent = '➕ بلوك جديد';
+                $('#blockStart').value = '09:00';
+                $('#blockEnd').value = '10:00';
+                state.selectedColor = '#6366F1';
+                $('#deleteBlockBtn').classList.add('hidden');
+            }
+
+            buildColorPicker();
+            $('#blockModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            setTimeout(function () { $('#blockTitle').focus(); }, 150);
+        }
+
+        function closeBlockModal() {
+            $('#blockModal').classList.add('hidden');
+            document.body.style.overflow = '';
+            state.editingId = null;
+        }
+
+        function saveBlock() {
+            var title = $('#blockTitle').value.trim();
+            if (!title) { Toast.error('اكتب عنوان'); return; }
+
+            var start = $('#blockStart').value, end = $('#blockEnd').value;
+            if (!start || !end) { Toast.error('اختار وقت'); return; }
+            if (timeToMinutes(end) <= timeToMinutes(start)) { Toast.error('وقت النهاية لازم بعد البداية'); return; }
+
+            var payload = {
+                user_id: state.user.id,
+                title: title,
+                start_time: start,
+                end_time: end,
+                color: state.selectedColor,
+                block_date: state.selectedDate,
+                task_id: $('#blockTask').value || null,
+                notes: $('#blockNotes').value.trim() || null
+            };
+
+            var btn = $('#saveBlockBtn');
+            btn.disabled = true;
+            btn.textContent = 'جاري الحفظ...';
+
+            var op = state.editingId ? SB.update('time_blocks', 'id=eq.' + state.editingId, payload) : SB.insert('time_blocks', payload);
+
+            op.then(function () {
+                Toast.success(state.editingId ? 'تم التحديث' : 'تم الإضافة 📅');
+                if (!state.editingId && XP) XP.reward('block_created');
+                closeBlockModal();
+                loadBlocks();
+            }).catch(function (e) {
+                console.error(e);
+                Toast.error('حصل خطأ');
+            }).finally(function () {
+                btn.disabled = false;
+                btn.textContent = 'حفظ';
+            });
+        }
+
+        function deleteBlock(id) {
+    var block = state.blocks.find(function (b) { return b.id === id; });
+    if (!block) return;
+    
+    // ✅ استخدم Nezamko.Modal مباشرة (مضمون)
+    Nezamko.Modal.confirm('هل تريد حذف "' + block.title + '"؟', 'تأكيد الحذف', 'حذف', 'إلغاء')
+        .then(function (ok) {
+            if (!ok) return;
+            
+            SB.remove('time_blocks', 'id=eq.' + id)
+                .then(function () {
+                    state.blocks = state.blocks.filter(function (b) { return b.id !== id; });
+                    closeBlockModal();
+                    renderAll();
+                    Toast.success('تم الحذف');
+                })
+                .catch(function (e) {
+                    console.error('Delete block error:', e);
+                    Toast.error('حصل خطأ');
+                });
+        });
+}
+
+        function startTicker() {
+            if (state.nowInterval) clearInterval(state.nowInterval);
+            state.nowInterval = setInterval(function () {
+                var isToday = state.selectedDate === Helpers.todayISO();
+                if (isToday) {
+                    var oldLine = document.querySelector('[data-now-line]');
+                    if (oldLine) {
+                        var now = new Date();
+                        var nowMin = now.getHours() * 60 + now.getMinutes();
+                        oldLine.style.top = ((nowMin / 60) * HOUR_HEIGHT) + 'px';
+                    }
+                    renderCurrentBlock();
+                    renderNextBlocks();
+                }
+            }, 60000);
+        }
+
+        function timeToMinutes(t) {
+            if (!t) return 0;
+            var p = String(t).split(':');
+            return parseInt(p[0]) * 60 + parseInt(p[1] || 0);
+        }
+
+        function minutesToTime(m) {
+            m = Math.max(0, Math.min(24 * 60 - 1, m));
+            return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+        }
+
+    })();
+    </script>
+</body>
+</html>

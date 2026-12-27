@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>المهام - نظامكو</title>
+    <meta name="description" content="إدارة المهام بذكاء - نظامكو">
+
+    <meta name="theme-color" content="#6366F1">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        /* ============================================
+           Tasks Page Styles
+           ============================================ */
+        .tasks-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+        }
+
+        .tasks-search {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .tasks-search .input {
+            padding-inline-start: 40px;
+            width: 100%;
+        }
+
+        .tasks-search .search-icon {
+            position: absolute;
+            inset-inline-start: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .tasks-filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            padding-inline-end: 32px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: left 8px center;
+            background-size: 16px;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 2px;
+            padding: 3px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        .view-toggle button {
+            padding: 6px 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+
+        .view-toggle button.active {
+            background: var(--bg-card);
+            color: var(--primary);
+        }
+
+        .tasks-count {
+            font-size: 13px;
+            color: var(--text-muted);
+            padding: 6px 12px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .tasks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 16px;
+        }
+
+        .tasks-grid.list-view {
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .task-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .task-card::before {
+            content: '';
+            position: absolute;
+            inset-inline-start: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--priority-color, #3B82F6);
+        }
+
+        .task-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            border-color: var(--border-light);
+        }
+
+        .task-card.completed { opacity: 0.6; }
+        .task-card.completed .task-card-title {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .task-card.priority-low { --priority-color: #64748B; }
+        .task-card.priority-medium { --priority-color: #3B82F6; }
+        .task-card.priority-high { --priority-color: #F59E0B; }
+        .task-card.priority-urgent { --priority-color: #EF4444; }
+
+        .task-card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .task-card-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border-light);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            background: var(--bg-input);
+            font-size: 14px;
+            color: transparent;
+            margin-top: 2px;
+        }
+
+        .task-card-checkbox:hover { border-color: var(--primary); }
+        .task-card-checkbox.checked {
+            background: var(--gradient-primary);
+            border-color: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .task-card-title-wrap { flex: 1; min-width: 0; }
+
+        .task-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .task-card-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .task-card-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .task-card-badges .badge {
+            font-size: 10px;
+            padding: 3px 8px;
+        }
+
+        .task-card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-color);
+            font-size: 12px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        .task-card-actions {
+            display: flex;
+            gap: 4px;
+            margin-inline-start: auto;
+        }
+
+        .task-card-action {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .task-card-action:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .task-card-action.danger:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: #EF4444;
+        }
+
+        .tasks-grid.list-view .task-card {
+            flex-direction: row;
+            align-items: center;
+            padding: 12px 16px;
+            gap: 16px;
+        }
+
+        .tasks-grid.list-view .task-card-header {
+            flex: 1;
+            align-items: center;
+        }
+
+        .tasks-grid.list-view .task-card-badges,
+        .tasks-grid.list-view .task-card-meta {
+            display: none;
+        }
+
+        .tasks-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 64px 24px;
+            background: var(--bg-card);
+            border: 2px dashed var(--border-color);
+            border-radius: 14px;
+        }
+
+        .tasks-empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.7;
+        }
+
+        .tasks-empty-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .tasks-empty-desc {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .priority-picker {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .priority-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 8px;
+            background: var(--bg-secondary);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .priority-option:hover { background: var(--bg-tertiary); }
+
+        .priority-option.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .priority-option .p-icon { font-size: 18px; }
+
+        .priority-option[data-priority="low"].selected {
+            border-color: #64748B; background: rgba(100, 116, 139, 0.1); color: #64748B;
+        }
+        .priority-option[data-priority="medium"].selected {
+            border-color: #3B82F6; background: rgba(59, 130, 246, 0.1); color: #3B82F6;
+        }
+        .priority-option[data-priority="high"].selected {
+            border-color: #F59E0B; background: rgba(245, 158, 11, 0.1); color: #F59E0B;
+        }
+        .priority-option[data-priority="urgent"].selected {
+            border-color: #EF4444; background: rgba(239, 68, 68, 0.1); color: #EF4444;
+        }
+
+        .frog-toggle {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), transparent);
+            border: 1.5px solid rgba(16, 185, 129, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .frog-toggle input { display: none; }
+        .frog-toggle .frog-emoji { font-size: 24px; }
+        .frog-toggle .frog-info { flex: 1; }
+        .frog-toggle .frog-title { font-size: 14px; font-weight: 700; }
+        .frog-toggle .frog-desc { font-size: 11px; color: var(--text-muted); }
+        .frog-toggle .frog-check {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border-light);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: var(--bg-input);
+        }
+
+        .frog-toggle input:checked ~ .frog-check {
+            background: var(--success);
+            border-color: var(--success);
+            color: #FFFFFF;
+            font-size: 13px;
+        }
+
+        .frog-toggle input:checked ~ .frog-check::after { content: '✓'; }
+
+        @media (max-width: 768px) {
+            .tasks-toolbar { flex-direction: column; align-items: stretch; }
+            .tasks-grid { grid-template-columns: 1fr; }
+            .priority-picker { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+        <button class="sidebar-expand-btn" id="sidebarExpandBtn" type="button">☰</button>
+
+        <!-- SIDEBAR (ديناميكي) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">
+                    <div class="sidebar-logo-icon" title="نظامكو">ن</div>
+                    <span class="sidebar-logo-text">نظامكو</span>
+                </a>
+                <button class="sidebar-toggle" id="sidebarToggle" type="button">☰</button>
+            </div>
+
+            <!-- السايدبار بيتولد ديناميكيًا -->
+            <div class="sidebar-body"></div>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-xp">
+                    <div class="sidebar-xp-header">
+                        <span class="sidebar-xp-level">المستوى <span data-user-level>1</span></span>
+                        <span><span data-user-xp>0</span> XP</span>
+                    </div>
+                    <div class="sidebar-xp-bar">
+                        <div class="sidebar-xp-fill" data-xp-fill style="width: 0%"></div>
+                    </div>
+                </div>
+                <a href="profile.html" class="sidebar-user">
+                    <div class="avatar avatar-sm" data-user-avatar>؟</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" data-user-name>مستخدم</div>
+                        <div class="sidebar-user-role">عرض الملف</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- MAIN -->
+        <main class="main">
+            <header class="topbar">
+                <button class="topbar-menu-btn" id="mobileMenuBtn" type="button">☰</button>
+                <nav class="breadcrumb">
+                    <span class="breadcrumb-item">الرئيسية</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item active">المهام</span>
+                </nav>
+                <div class="topbar-actions">
+                    <button class="topbar-action" id="themeToggle" type="button">🌙</button>
+                    <button class="topbar-action" type="button" data-logout title="تسجيل خروج">🚪</button>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="page-header">
+                    <div class="page-header-info">
+                        <h1 class="page-title">
+                            <span class="icon">✅</span>
+                            <span>المهام</span>
+                        </h1>
+                        <p class="page-subtitle">أدر مهامك بذكاء، رتّبها، وأنجزها خطوة بخطوة</p>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" id="newTaskBtn" type="button">➕ مهمة جديدة</button>
+                    </div>
+                </div>
+
+                <div class="tasks-toolbar">
+                    <div class="tasks-search">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" class="input" id="searchInput" placeholder="ابحث في المهام...">
+                    </div>
+
+                    <div class="tasks-filters">
+                        <select class="filter-select" id="statusFilter">
+                            <option value="all">كل الحالات</option>
+                            <option value="pending">معلّقة</option>
+                            <option value="in_progress">جارية</option>
+                            <option value="completed">مكتملة</option>
+                        </select>
+
+                        <select class="filter-select" id="priorityFilter">
+                            <option value="all">كل الأولويات</option>
+                            <option value="urgent">عاجلة</option>
+                            <option value="high">عالية</option>
+                            <option value="medium">متوسطة</option>
+                            <option value="low">منخفضة</option>
+                        </select>
+
+                        <select class="filter-select" id="sortFilter">
+                            <option value="created-desc">الأحدث</option>
+                            <option value="due-asc">الأقرب موعداً</option>
+                            <option value="priority-desc">الأعلى أولوية</option>
+                        </select>
+                    </div>
+
+                    <div class="view-toggle" id="viewToggle">
+                        <button class="active" data-view="grid" type="button">▦</button>
+                        <button data-view="list" type="button">☰</button>
+                    </div>
+
+                    <span class="tasks-count" id="tasksCount">0 مهمة</span>
+                </div>
+
+                <div class="tasks-grid" id="tasksGrid">
+                    <div class="tasks-empty">
+                        <div class="tasks-empty-icon">⏳</div>
+                        <h3 class="tasks-empty-title">جاري التحميل...</h3>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- TASK MODAL -->
+    <div class="modal-backdrop hidden" id="taskModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title" id="taskModalTitle">➕ مهمة جديدة</h3>
+                <button class="modal-close" type="button" data-close-task-modal>✕</button>
+            </div>
+
+            <div class="modal-body">
+                <form id="taskForm" autocomplete="off">
+                    <div class="form-group">
+                        <label class="form-label">عنوان المهمة <span class="required">*</span></label>
+                        <input type="text" class="input" id="taskTitle" placeholder="مثال: إعداد تقرير المشروع" maxlength="200">
+                        <span class="form-error" id="taskTitleError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الوصف (اختياري)</label>
+                        <textarea class="textarea" id="taskDescription" placeholder="تفاصيل إضافية..." rows="3" maxlength="500"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الأولوية</label>
+                        <div class="priority-picker" id="priorityPicker">
+                            <div class="priority-option" data-priority="low">
+                                <span class="p-icon">🟢</span>
+                                <span>منخفضة</span>
+                            </div>
+                            <div class="priority-option selected" data-priority="medium">
+                                <span class="p-icon">🔵</span>
+                                <span>متوسطة</span>
+                            </div>
+                            <div class="priority-option" data-priority="high">
+                                <span class="p-icon">🟠</span>
+                                <span>عالية</span>
+                            </div>
+                            <div class="priority-option" data-priority="urgent">
+                                <span class="p-icon">🔴</span>
+                                <span>عاجلة</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">التصنيف</label>
+                            <select class="select" id="taskCategory">
+                                <option value="general">عام</option>
+                                <option value="work">عمل</option>
+                                <option value="study">دراسة</option>
+                                <option value="personal">شخصي</option>
+                                <option value="health">صحة</option>
+                                <option value="finance">مالي</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">تاريخ الاستحقاق</label>
+                            <input type="date" class="input" id="taskDueDate">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الوقت المقدّر (بالدقائق)</label>
+                        <input type="number" class="input" id="taskEstimated" placeholder="60" min="0" max="1440">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="frog-toggle">
+                            <input type="checkbox" id="taskFrog">
+                            <span class="frog-emoji">🐸</span>
+                            <span class="frog-info">
+                                <span class="frog-title">أكل الضفدع</span>
+                                <span class="frog-desc">أهم مهمة لازم تبدأ يومك بيها</span>
+                            </span>
+                            <span class="frog-check"></span>
+                        </label>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-ghost" type="button" data-close-task-modal>إلغاء</button>
+                <button class="btn btn-primary" type="button" id="saveTaskBtn">حفظ المهمة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+    <script>
+    /* ============================================================
+       Tasks Page Logic
+       ============================================================ */
+    (function () {
+        'use strict';
+
+        if (!window.Nezamko) {
+            console.error('❌ Nezamko مش موجود');
+            return;
+        }
+
+        var Auth = Nezamko.Auth;
+        var SB = Nezamko.SB;
+        var Toast = Nezamko.Toast;
+        var Helpers = Nezamko.Helpers;
+        var UI = Nezamko.UI;
+        var XP = Nezamko.XP;
+        var Motivation = Nezamko.Motivation;
+        var Modal = Nezamko.Modal;
+
+        if (!Auth.requireAuth()) return;
+
+        var $ = Helpers.$;
+
+        var state = {
+            user: null,
+            tasks: [],
+            filteredTasks: [],
+            view: 'grid',
+            editingId: null,
+            selectedPriority: 'medium'
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            state.user = Auth.getUser();
+
+            // ⚠️ السايدبار الأول
+            UI.renderSidebar();
+
+            UI.renderUser();
+            UI.initThemeToggle('#themeToggle');
+            UI.highlightActiveLink();
+            UI.initLogout();
+            UI.initSidebar();   // ← الموحدة من app.js
+
+            bindEvents();
+            loadTasks();
+        });
+
+        function bindEvents() {
+            $('#newTaskBtn').addEventListener('click', function () { openTaskModal(); });
+
+            $('#searchInput').addEventListener('input', Helpers.debounce(applyFilters, 250));
+            $('#statusFilter').addEventListener('change', applyFilters);
+            $('#priorityFilter').addEventListener('change', applyFilters);
+            $('#sortFilter').addEventListener('change', applyFilters);
+
+            Helpers.$$('#viewToggle button').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    Helpers.$$('#viewToggle button').forEach(function (b) { b.classList.remove('active'); });
+                    btn.classList.add('active');
+                    state.view = btn.dataset.view;
+                    renderTasks();
+                });
+            });
+
+            Helpers.$$('#priorityPicker .priority-option').forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    Helpers.$$('#priorityPicker .priority-option').forEach(function (o) { o.classList.remove('selected'); });
+                    opt.classList.add('selected');
+                    state.selectedPriority = opt.dataset.priority;
+                });
+            });
+
+            $('#saveTaskBtn').addEventListener('click', saveTask);
+
+            Helpers.$$('[data-close-task-modal]').forEach(function (btn) {
+                btn.addEventListener('click', closeTaskModal);
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !$('#taskModal').classList.contains('hidden')) closeTaskModal();
+            });
+        }
+
+        function loadTasks() {
+            return SB.select('tasks', 'user_id=eq.' + state.user.id + '&order=created_at.desc')
+                .then(function (tasks) {
+                    state.tasks = tasks || [];
+                    updateTaskBadge();
+                    applyFilters();
+                }).catch(function (e) {
+                    console.error(e);
+                    Toast.error('مش قادرين نجيب المهام');
+                });
+        }
+
+        function updateTaskBadge() {
+            var pending = state.tasks.filter(function (t) { return t.status !== 'completed' && t.status !== 'cancelled'; }).length;
+            Helpers.$$('[data-tasks-badge]').forEach(function (el) {
+                el.textContent = pending;
+                el.style.display = pending > 0 ? '' : 'none';
+            });
+        }
+
+        function applyFilters() {
+            var search = $('#searchInput').value.trim().toLowerCase();
+            var status = $('#statusFilter').value;
+            var priority = $('#priorityFilter').value;
+            var sort = $('#sortFilter').value;
+
+            var list = state.tasks.slice();
+
+            if (search) {
+                list = list.filter(function (t) {
+                    return (t.title || '').toLowerCase().indexOf(search) !== -1 ||
+                           (t.description || '').toLowerCase().indexOf(search) !== -1;
+                });
+            }
+
+            if (status !== 'all') {
+                list = list.filter(function (t) { return t.status === status; });
+            }
+
+            if (priority !== 'all') {
+                list = list.filter(function (t) { return t.priority === priority; });
+            }
+
+            var priorityOrder = { urgent: 4, high: 3, medium: 2, low: 1 };
+
+            if (sort === 'due-asc') {
+                list.sort(function (a, b) {
+                    if (!a.due_date) return 1;
+                    if (!b.due_date) return -1;
+                    return new Date(a.due_date) - new Date(b.due_date);
+                });
+            } else if (sort === 'priority-desc') {
+                list.sort(function (a, b) {
+                    return (priorityOrder[b.priority] || 0) - (priorityOrder[a.priority] || 0);
+                });
+            } else {
+                list.sort(function (a, b) {
+                    return new Date(b.created_at) - new Date(a.created_at);
+                });
+            }
+
+            state.filteredTasks = list;
+            renderTasks();
+            updateCount();
+        }
+
+        function updateCount() {
+            var c = state.filteredTasks.length;
+            $('#tasksCount').textContent = c + ' ' + (c === 1 ? 'مهمة' : 'مهام');
+        }
+
+        function renderTasks() {
+            var grid = $('#tasksGrid');
+            grid.classList.toggle('list-view', state.view === 'list');
+
+            if (state.filteredTasks.length === 0) {
+                if (state.tasks.length === 0) {
+                    grid.innerHTML = '<div class="tasks-empty"><div class="tasks-empty-icon">📭</div><h3 class="tasks-empty-title">مفيش مهام لسه</h3><p class="tasks-empty-desc">ابدأ بإضافة أول مهمة</p><button class="btn btn-primary" onclick="document.getElementById(\'newTaskBtn\').click()">➕ إضافة مهمة جديدة</button></div>';
+                } else {
+                    grid.innerHTML = '<div class="tasks-empty"><div class="tasks-empty-icon">🔍</div><h3 class="tasks-empty-title">مفيش نتايج</h3><p class="tasks-empty-desc">جرّب تغيّر الفلتر</p></div>';
+                }
+                return;
+            }
+
+            grid.innerHTML = state.filteredTasks.map(renderTaskCard).join('');
+            bindCardActions();
+        }
+
+        function renderTaskCard(task) {
+            var isDone = task.status === 'completed';
+            var priorityMap = {
+                low: { label: 'منخفضة', icon: '🟢', class: 'badge-priority-low' },
+                medium: { label: 'متوسطة', icon: '🔵', class: 'badge-priority-medium' },
+                high: { label: 'عالية', icon: '🟠', class: 'badge-priority-high' },
+                urgent: { label: 'عاجلة', icon: '🔴', class: 'badge-priority-urgent' }
+            };
+            var p = priorityMap[task.priority] || priorityMap.medium;
+
+            var badges = '<span class="badge ' + p.class + '">' + p.icon + ' ' + p.label + '</span>';
+            if (task.is_frog) badges += '<span class="badge badge-success">🐸 Frog</span>';
+            if (task.category && task.category !== 'general') {
+                badges += '<span class="badge badge-neutral">📁 ' + Helpers.escapeHtml(task.category) + '</span>';
+            }
+
+            var dueMeta = '';
+            if (task.due_date) {
+                var isOverdue = !isDone && new Date(task.due_date) < new Date();
+                dueMeta = '<span style="' + (isOverdue ? 'color:#EF4444;' : '') + '">📅 ' + Helpers.formatDateShort(task.due_date) + (isOverdue ? ' ⚠️' : '') + '</span>';
+            }
+
+            return '<div class="task-card priority-' + task.priority + ' ' + (isDone ? 'completed' : '') + '" data-task-id="' + task.id + '">' +
+                '<div class="task-card-header">' +
+                '<div class="task-card-checkbox ' + (isDone ? 'checked' : '') + '" data-task-toggle>' + (isDone ? '✓' : '') + '</div>' +
+                '<div class="task-card-title-wrap">' +
+                '<div class="task-card-title">' + Helpers.escapeHtml(task.title) + '</div>' +
+                (task.description ? '<div class="task-card-desc">' + Helpers.escapeHtml(task.description) + '</div>' : '') +
+                '</div>' +
+                '</div>' +
+                '<div class="task-card-badges">' + badges + '</div>' +
+                '<div class="task-card-meta">' +
+                (dueMeta ? dueMeta : '<span></span>') +
+                '<div class="task-card-actions">' +
+                '<button class="task-card-action" data-action="edit" title="تعديل">✏️</button>' +
+                '<button class="task-card-action danger" data-action="delete" title="حذف">🗑️</button>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+        }
+
+        function bindCardActions() {
+            Helpers.$$('[data-task-toggle]').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var id = btn.closest('[data-task-id]').dataset.taskId;
+                    var task = state.tasks.find(function (t) { return t.id === id; });
+                    if (!task) return;
+                    toggleComplete(id, task.status === 'completed' ? 'pending' : 'completed');
+                });
+            });
+
+            Helpers.$$('.task-card-action').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var action = btn.dataset.action;
+                    var id = btn.closest('[data-task-id]').dataset.taskId;
+                    if (action === 'edit') openTaskModal(id);
+                    else if (action === 'delete') deleteTask(id);
+                });
+            });
+
+            Helpers.$$('.task-card').forEach(function (card) {
+                card.addEventListener('click', function (e) {
+                    if (e.target.closest('button')) return;
+                    openTaskModal(card.dataset.taskId);
+                });
+            });
+        }
+
+        function toggleComplete(id, newStatus) {
+            var patch = { status: newStatus };
+            if (newStatus === 'completed') patch.completed_at = new Date().toISOString();
+            else patch.completed_at = null;
+
+            return SB.update('tasks', 'id=eq.' + id, patch).then(function () {
+                var task = state.tasks.find(function (t) { return t.id === id; });
+                if (task) {
+                    task.status = newStatus;
+                    task.completed_at = patch.completed_at;
+                }
+
+                if (newStatus === 'completed') {
+                    if (XP) XP.reward('task_completed');
+                    if (Motivation) Motivation.celebrate(Motivation.random('taskComplete'));
+                }
+
+                updateTaskBadge();
+                applyFilters();
+            }).catch(function (e) {
+                console.error(e);
+                Toast.error('حصل خطأ');
+            });
+        }
+
+        function deleteTask(id) {
+            var task = state.tasks.find(function (t) { return t.id === id; });
+            if (!task) return;
+
+            Modal.confirm('هل تريد حذف "' + task.title + '"؟', 'تأكيد الحذف', 'حذف', 'إلغاء').then(function (ok) {
+                if (!ok) return;
+
+                SB.remove('tasks', 'id=eq.' + id).then(function () {
+                    state.tasks = state.tasks.filter(function (t) { return t.id !== id; });
+                    updateTaskBadge();
+                    applyFilters();
+                    Toast.success('تم حذف المهمة');
+                }).catch(function (e) {
+                    console.error(e);
+                    Toast.error('مش قادرين نحذف');
+                });
+            });
+        }
+
+        function openTaskModal(id) {
+            state.editingId = id || null;
+
+            $('#taskForm').reset();
+            $('#taskTitleError').textContent = '';
+
+            if (id) {
+                var task = state.tasks.find(function (t) { return t.id === id; });
+                if (!task) return;
+
+                $('#taskModalTitle').textContent = '✏️ تعديل المهمة';
+                $('#taskTitle').value = task.title || '';
+                $('#taskDescription').value = task.description || '';
+                $('#taskCategory').value = task.category || 'general';
+                $('#taskDueDate').value = task.due_date ? task.due_date.split('T')[0] : '';
+                $('#taskEstimated').value = task.estimated_minutes || '';
+                $('#taskFrog').checked = !!task.is_frog;
+
+                state.selectedPriority = task.priority || 'medium';
+                Helpers.$$('#priorityPicker .priority-option').forEach(function (o) {
+                    o.classList.toggle('selected', o.dataset.priority === state.selectedPriority);
+                });
+            } else {
+                $('#taskModalTitle').textContent = '➕ مهمة جديدة';
+                state.selectedPriority = 'medium';
+                Helpers.$$('#priorityPicker .priority-option').forEach(function (o) {
+                    o.classList.toggle('selected', o.dataset.priority === 'medium');
+                });
+            }
+
+            $('#taskModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            setTimeout(function () { $('#taskTitle').focus(); }, 150);
+        }
+
+        function closeTaskModal() {
+            $('#taskModal').classList.add('hidden');
+            document.body.style.overflow = '';
+            state.editingId = null;
+        }
+
+        function saveTask() {
+            var title = $('#taskTitle').value.trim();
+            if (!title) {
+                $('#taskTitleError').textContent = 'لازم تكتب عنوان';
+                $('#taskTitle').focus();
+                return;
+            }
+
+            var payload = {
+                user_id: state.user.id,
+                title: title,
+                description: $('#taskDescription').value.trim() || null,
+                priority: state.selectedPriority,
+                category: $('#taskCategory').value,
+                due_date: $('#taskDueDate').value ? new Date($('#taskDueDate').value).toISOString() : null,
+                estimated_minutes: parseInt($('#taskEstimated').value) || 0,
+                is_frog: $('#taskFrog').checked
+            };
+
+            var btn = $('#saveTaskBtn');
+            btn.disabled = true;
+            btn.textContent = 'جاري الحفظ...';
+
+            var op = state.editingId
+                ? SB.update('tasks', 'id=eq.' + state.editingId, payload)
+                : SB.insert('tasks', payload);
+
+            op.then(function () {
+                Toast.success(state.editingId ? 'تم تحديث المهمة' : 'تم إضافة المهمة 🎉');
+                closeTaskModal();
+                loadTasks();
+            }).catch(function (e) {
+                console.error(e);
+                Toast.error('حصل خطأ، حاول تاني');
+            }).finally(function () {
+                btn.disabled = false;
+                btn.textContent = 'حفظ المهمة';
+            });
+        }
+
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>الإعدادات - نظامكو</title>
+    <meta name="description" content="الملف الشخصي والإعدادات - نظامكو">
+    <meta name="theme-color" content="#6366F1">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        /* ============================================
+           Profile Page Styles
+           ============================================ */
+
+        .profile-hero {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 28px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.08));
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-radius: 20px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-hero::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            inset-inline-start: -80px;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.25), transparent 70%);
+            pointer-events: none;
+        }
+
+        .profile-avatar-lg {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            font-weight: 900;
+            color: #FFFFFF;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+            border: 4px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.4);
+            overflow: hidden;
+        }
+
+        .profile-avatar-lg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-hero-content {
+            flex: 1;
+            min-width: 240px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .profile-name {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .profile-email {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .profile-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .profile-meta-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .profile-stat {
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .profile-stat::before {
+            content: '';
+            position: absolute;
+            inset-inline-start: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--stat-color, #6366F1);
+        }
+
+        .profile-stat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+
+        .profile-stat-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .profile-stat-value {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--text-primary);
+            line-height: 1;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .profile-stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 20px;
+        }
+
+        .settings-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .settings-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .settings-section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .settings-section-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .avatar-upload {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            font-weight: 900;
+            color: #FFFFFF;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 3px solid var(--border-color);
+        }
+
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-upload-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .setting-row:first-child {
+            padding-top: 0;
+        }
+
+        .setting-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .setting-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .setting-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: var(--bg-tertiary);
+            border-radius: 999px;
+            transition: 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            height: 20px;
+            width: 20px;
+            inset-inline-start: 2px;
+            bottom: 2px;
+            background: #FFFFFF;
+            border-radius: 50%;
+            transition: 0.3s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: var(--gradient-primary);
+            border-color: transparent;
+        }
+
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(-22px);
+        }
+
+        .danger-zone {
+            background: rgba(239, 68, 68, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .danger-zone-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #EF4444;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .danger-action {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px dashed rgba(239, 68, 68, 0.2);
+            flex-wrap: wrap;
+        }
+
+        .danger-action:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .danger-action-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .danger-action-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .danger-action-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .side-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .side-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .xp-progress-card {
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(139, 92, 246, 0.06));
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-radius: 14px;
+        }
+
+        .xp-progress-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .xp-level-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .xp-level-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 900;
+            color: #FFFFFF;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .xp-level-info {
+            line-height: 1.2;
+        }
+
+        .xp-level-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .xp-level-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .xp-progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .xp-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366F1, #8B5CF6, #A855F7);
+            border-radius: 999px;
+            transition: width 1s ease;
+        }
+
+        .xp-progress-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s;
+        }
+
+        .quick-link:hover {
+            background: var(--bg-tertiary);
+            transform: translateX(-3px);
+        }
+
+        .quick-link:last-child {
+            margin-bottom: 0;
+        }
+
+        .quick-link-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: var(--link-color, #6366F1);
+            color: #FFFFFF;
+            flex-shrink: 0;
+        }
+
+        .quick-link-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .quick-link-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .quick-link-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .quick-link-arrow {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border-color);
+            font-size: 13px;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: var(--text-primary);
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        @media (max-width: 1024px) {
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .profile-hero {
+                padding: 16px;
+                text-align: center;
+                flex-direction: column;
+            }
+
+            .profile-avatar-lg {
+                width: 80px;
+                height: 80px;
+                font-size: 34px;
+            }
+
+            .profile-meta-row {
+                justify-content: center;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .avatar-upload {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+        <button class="sidebar-expand-btn" id="sidebarExpandBtn" type="button">☰</button>
+
+        <!-- SIDEBAR (ديناميكي) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">
+                    <div class="sidebar-logo-icon" title="نظامكو">ن</div>
+                    <span class="sidebar-logo-text">نظامكو</span>
+                </a>
+                <button class="sidebar-toggle" id="sidebarToggle" type="button">☰</button>
+            </div>
+            <!-- السايدبار بيتولد ديناميكيًا -->
+            <div class="sidebar-body"></div>
+            <div class="sidebar-footer">
+                <div class="sidebar-xp">
+                    <div class="sidebar-xp-header">
+                        <span class="sidebar-xp-level">المستوى <span data-user-level>1</span></span>
+                        <span><span data-user-xp>0</span> XP</span>
+                    </div>
+                    <div class="sidebar-xp-bar"><div class="sidebar-xp-fill" data-xp-fill style="width: 0%"></div></div>
+                </div>
+                <a href="profile.html" class="sidebar-user">
+                    <div class="avatar avatar-sm" data-user-avatar>؟</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" data-user-name>مستخدم</div>
+                        <div class="sidebar-user-role">عرض الملف</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- MAIN -->
+        <main class="main">
+            <header class="topbar">
+                <button class="topbar-menu-btn" id="mobileMenuBtn" type="button">☰</button>
+                <nav class="breadcrumb">
+                    <span class="breadcrumb-item">الرئيسية</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item">شخصي</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item active">الإعدادات</span>
+                </nav>
+                <div class="topbar-actions">
+                    <button class="topbar-action" id="themeToggle" type="button">🌙</button>
+                    <button class="topbar-action" type="button" data-logout title="تسجيل خروج">🚪</button>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <div class="page-header">
+                    <div class="page-header-info">
+                        <h1 class="page-title">
+                            <span class="icon">⚙️</span>
+                            <span>الإعدادات</span>
+                        </h1>
+                        <p class="page-subtitle">عدّل ملفك الشخصي وضبط إعدادات النظام</p>
+                    </div>
+                </div>
+
+                <!-- Profile Hero -->
+                <div class="profile-hero">
+                    <div class="profile-avatar-lg" id="heroAvatar">؟</div>
+                    <div class="profile-hero-content">
+                        <div class="profile-name" id="heroName">مستخدم</div>
+                        <div class="profile-email" id="heroEmail">—</div>
+                        <div class="profile-meta-row">
+                            <span class="profile-meta-badge">🏅 المستوى <span id="heroLevel">1</span></span>
+                            <span class="profile-meta-badge">💎 <span id="heroXP">0</span> XP</span>
+                            <span class="profile-meta-badge">🔥 <span id="heroStreak">0</span> يوم</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Stats -->
+                <div class="profile-stats">
+                    <div class="profile-stat" style="--stat-color:#10B981;">
+                        <div class="profile-stat-icon">✅</div>
+                        <div class="profile-stat-value" id="statTasks">0</div>
+                        <div class="profile-stat-label">مهام مكتملة</div>
+                    </div>
+                    <div class="profile-stat" style="--stat-color:#F59E0B;">
+                        <div class="profile-stat-icon">💪</div>
+                        <div class="profile-stat-value" id="statHabits">0</div>
+                        <div class="profile-stat-label">عادات</div>
+                    </div>
+                    <div class="profile-stat" style="--stat-color:#8B5CF6;">
+                        <div class="profile-stat-icon">🎯</div>
+                        <div class="profile-stat-value" id="statGoals">0</div>
+                        <div class="profile-stat-label">أهداف</div>
+                    </div>
+                    <div class="profile-stat" style="--stat-color:#3B82F6;">
+                        <div class="profile-stat-icon">📝</div>
+                        <div class="profile-stat-value" id="statJournal">0</div>
+                        <div class="profile-stat-label">إدخالات اليوميات</div>
+                    </div>
+                    <div class="profile-stat" style="--stat-color:#EC4899;">
+                        <div class="profile-stat-icon">🏆</div>
+                        <div class="profile-stat-value" id="statAchievements">0</div>
+                        <div class="profile-stat-label">إنجازات</div>
+                    </div>
+                </div>
+
+                <!-- Layout -->
+                <div class="profile-layout">
+
+                    <!-- Main Column -->
+                    <div>
+
+                        <!-- Profile Info -->
+                        <div class="settings-section">
+                            <div class="settings-section-header">
+                                <div>
+                                    <div class="settings-section-title">👤 الملف الشخصي</div>
+                                    <div class="settings-section-desc">عدّل بياناتك الأساسية</div>
+                                </div>
+                            </div>
+
+                            <div class="avatar-upload" style="margin-bottom:20px;">
+                                <div class="avatar-preview" id="avatarPreview">؟</div>
+                                <div class="avatar-upload-info">
+                                    <div style="font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:4px;">الصورة الشخصية</div>
+                                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">JPG أو PNG — أقصى حجم 2 ميجا</div>
+                                    <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+                                    <button class="btn btn-secondary btn-sm" type="button" id="uploadAvatarBtn">📤 رفع صورة</button>
+                                    <button class="btn btn-ghost btn-sm" type="button" id="removeAvatarBtn" style="margin-inline-start:8px;">🗑️ إزالة</button>
+                                </div>
+                            </div>
+
+                            <form id="profileForm" autocomplete="off">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">الاسم الكامل</label>
+                                        <input type="text" class="input" id="inputName" placeholder="اسمك" maxlength="80">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">البريد الإلكتروني</label>
+                                        <input type="email" class="input" id="inputEmail" placeholder="email@example.com" disabled>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">رقم الهاتف (اختياري)</label>
+                                        <input type="tel" class="input" id="inputPhone" placeholder="+20 1XX XXX XXXX" maxlength="20">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">المدينة (اختياري)</label>
+                                        <input type="text" class="input" id="inputCity" placeholder="القاهرة" maxlength="50">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">نبذة عنك (اختياري)</label>
+                                    <textarea class="textarea" id="inputBio" placeholder="اكتب حاجة عن نفسك..." rows="3" maxlength="300"></textarea>
+                                </div>
+
+                                <button class="btn btn-primary" type="button" id="saveProfileBtn">
+                                    💾 حفظ التعديلات
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Preferences -->
+                        <div class="settings-section">
+                            <div class="settings-section-header">
+                                <div>
+                                    <div class="settings-section-title">🎨 التفضيلات</div>
+                                    <div class="settings-section-desc">عدّل شكل التطبيق وسلوكه</div>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-title">الوضع الداكن 🌙</div>
+                                    <div class="setting-desc">استخدم ثيم داكن مريح للعين</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="settingDarkMode">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-title">الإشعارات 🔔</div>
+                                    <div class="setting-desc">استقبل تذكيرات بالمهام والعادات</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="settingNotifications" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-title">أصوات التنبيه 🔊</div>
+                                    <div class="setting-desc">شغّل صوت لما يخلص المؤقت</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="settingSounds" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-title">الاحتفالات 🎉</div>
+                                    <div class="setting-desc">عرض احتفالات بصرية عند إنجاز حاجة</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="settingCelebrations" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Change Password -->
+                        <div class="settings-section">
+                            <div class="settings-section-header">
+                                <div>
+                                    <div class="settings-section-title">🔐 كلمة السر</div>
+                                    <div class="settings-section-desc">عدّل كلمة السر الخاصة بك</div>
+                                </div>
+                            </div>
+
+                            <form id="passwordForm" autocomplete="off">
+                                <div class="form-group">
+                                    <label class="form-label">كلمة السر الحالية</label>
+                                    <input type="password" class="input" id="currentPassword" placeholder="••••••••" minlength="6">
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">كلمة السر الجديدة</label>
+                                        <input type="password" class="input" id="newPassword" placeholder="••••••••" minlength="6">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">تأكيد كلمة السر</label>
+                                        <input type="password" class="input" id="confirmPassword" placeholder="••••••••" minlength="6">
+                                    </div>
+                                </div>
+
+                                <span class="form-error" id="passwordError"></span>
+
+                                <button class="btn btn-primary" type="button" id="changePasswordBtn" style="margin-top:12px;">
+                                    🔑 تغيير كلمة السر
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Data Export -->
+                        <div class="settings-section">
+                            <div class="settings-section-header">
+                                <div>
+                                    <div class="settings-section-title">📦 بياناتي</div>
+                                    <div class="settings-section-desc">تحميل أو حذف بياناتك</div>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-title">تحميل كل البيانات (JSON)</div>
+                                    <div class="setting-desc">احصل على نسخة من كل بياناتك: مهام، عادات، يوميات، إلخ.</div>
+                                </div>
+                                <button class="btn btn-secondary btn-sm" type="button" id="exportDataBtn">
+                                    📥 تحميل
+                                </button>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-title">تصدير المهام (CSV)</div>
+                                    <div class="setting-desc">صدّر كل مهامك في ملف Excel/CSV</div>
+                                </div>
+                                <button class="btn btn-secondary btn-sm" type="button" id="exportTasksBtn">
+                                    📊 تصدير
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Danger Zone -->
+                        <div class="danger-zone">
+                            <div class="danger-zone-title">⚠️ منطقة الخطر</div>
+
+                            <div class="danger-action">
+                                <div class="danger-action-info">
+                                    <div class="danger-action-title">تسجيل الخروج من كل الأجهزة</div>
+                                    <div class="danger-action-desc">هيتم تسجيل خروجك من أي جهاز تاني</div>
+                                </div>
+                                <button class="btn btn-danger btn-sm" type="button" id="logoutAllBtn">
+                                    🚪 خروج من الكل
+                                </button>
+                            </div>
+
+                            <div class="danger-action">
+                                <div class="danger-action-info">
+                                    <div class="danger-action-title">حذف الحساب نهائياً</div>
+                                    <div class="danger-action-desc">هيتم حذف كل بياناتك ولا يمكن التراجع</div>
+                                </div>
+                                <button class="btn btn-danger btn-sm" type="button" id="deleteAccountBtn">
+                                    🗑️ حذف الحساب
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Side Panel -->
+                    <aside class="side-panel">
+
+                        <!-- XP Card -->
+                        <div class="xp-progress-card">
+                            <div class="xp-progress-header">
+                                <div class="xp-level-badge">
+                                    <div class="xp-level-icon" id="xpLevelIcon">1</div>
+                                    <div class="xp-level-info">
+                                        <div class="xp-level-title">المستوى</div>
+                                        <div class="xp-level-name" id="xpLevelName">مبتدئ 🌱</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="xp-progress-bar">
+                                <div class="xp-progress-fill" id="xpProgressFill" style="width:0%"></div>
+                            </div>
+                            <div class="xp-progress-meta">
+                                <span id="xpCurrent">0 XP</span>
+                                <span id="xpRemaining">100 XP للمستوى الجاي</span>
+                            </div>
+                        </div>
+
+                        <!-- Quick Links -->
+                        <div class="side-card">
+                            <div class="side-card-title">🔗 روابط سريعة</div>
+
+                            <a href="tasks.html" class="quick-link">
+                                <div class="quick-link-icon" style="--link-color:#10B981;">✅</div>
+                                <div class="quick-link-body">
+                                    <div class="quick-link-title">المهام</div>
+                                    <div class="quick-link-desc">شوف كل مهامك</div>
+                                </div>
+                                <div class="quick-link-arrow">←</div>
+                            </a>
+
+                            <a href="habits.html" class="quick-link">
+                                <div class="quick-link-icon" style="--link-color:#F59E0B;">💪</div>
+                                <div class="quick-link-body">
+                                    <div class="quick-link-title">العادات</div>
+                                    <div class="quick-link-desc">تابع عاداتك اليومية</div>
+                                </div>
+                                <div class="quick-link-arrow">←</div>
+                            </a>
+
+                            <a href="goals.html" class="quick-link">
+                                <div class="quick-link-icon" style="--link-color:#8B5CF6;">🎯</div>
+                                <div class="quick-link-body">
+                                    <div class="quick-link-title">الأهداف</div>
+                                    <div class="quick-link-desc">راجع أهدافك</div>
+                                </div>
+                                <div class="quick-link-arrow">←</div>
+                            </a>
+
+                            <a href="achievements.html" class="quick-link">
+                                <div class="quick-link-icon" style="--link-color:#EC4899;">🏆</div>
+                                <div class="quick-link-body">
+                                    <div class="quick-link-title">الإنجازات</div>
+                                    <div class="quick-link-desc">شوف شاراتك</div>
+                                </div>
+                                <div class="quick-link-arrow">←</div>
+                            </a>
+
+                            <a href="stats.html" class="quick-link">
+                                <div class="quick-link-icon" style="--link-color:#3B82F6;">📊</div>
+                                <div class="quick-link-body">
+                                    <div class="quick-link-title">الإحصائيات</div>
+                                    <div class="quick-link-desc">تحليل إنتاجيتك</div>
+                                </div>
+                                <div class="quick-link-arrow">←</div>
+                            </a>
+                        </div>
+
+                        <!-- Account Info -->
+                        <div class="side-card">
+                            <div class="side-card-title">📋 معلومات الحساب</div>
+
+                            <div class="info-row">
+                                <span class="info-label">تاريخ التسجيل</span>
+                                <span class="info-value" id="infoJoined">—</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">آخر دخول</span>
+                                <span class="info-value" id="infoLastSeen">—</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">معرّف المستخدم</span>
+                                <span class="info-value" id="infoUserId" style="font-size:10px;">—</span>
+                            </div>
+                        </div>
+
+                    </aside>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+    (function () {
+        'use strict';
+        if (!window.Nezamko) return;
+
+        var Auth = Nezamko.Auth, SB = Nezamko.SB, Toast = Nezamko.Toast;
+        var Helpers = Nezamko.Helpers, UI = Nezamko.UI, XP = Nezamko.XP, Modal = Nezamko.Modal;
+        var Theme = Nezamko.Theme;
+        if (!Auth.requireAuth()) return;
+        var $ = Helpers.$;
+
+        var LEVEL_NAMES = [
+            'مبتدئ 🌱', 'متعلّم 📖', 'منتج 💼', 'محترف ⭐', 'خبير 🔥',
+            'أسطورة 👑', 'بطل 🏆', 'عبقري 🧠', 'أسطوري 💎', 'لا يُقهر ⚡'
+        ];
+
+        var state = {
+            user: null,
+            avatarUrl: null
+        };
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function () {
+            state.user = Auth.getUser();
+
+            // ⚠️ السايدبار الأول
+            UI.renderSidebar();
+
+            UI.renderUser();
+            UI.initThemeToggle('#themeToggle');
+            UI.highlightActiveLink();
+            UI.initLogout();
+            UI.initSidebar();
+
+            bindEvents();
+            refreshUserFromDB().then(function() {
+                renderProfile();
+                loadStats();
+                loadPreferences();
+            });
+        });
+
+        // ============================================================
+        // REFRESH USER FROM DB (يجيب أحدث نسخة)
+        // ============================================================
+        function refreshUserFromDB() {
+            if (!state.user || !state.user.id) return Promise.resolve();
+            return SB.select('users', 'id=eq.' + state.user.id + '&select=*&limit=1')
+                .then(function (users) {
+                    if (users && users[0]) {
+                        var safeUser = Object.assign({}, users[0]);
+                        delete safeUser.password_hash;
+                        Auth.setUser(safeUser);
+                        state.user = safeUser;
+                    }
+                }).catch(function (e) {
+                    console.warn('refreshUserFromDB error:', e);
+                });
+        }
+
+        // ============================================================
+        // BIND EVENTS
+        // ============================================================
+        function bindEvents() {
+            $('#saveProfileBtn').addEventListener('click', saveProfile);
+
+            $('#uploadAvatarBtn').addEventListener('click', function () { $('#avatarInput').click(); });
+            $('#avatarInput').addEventListener('change', handleAvatarUpload);
+            $('#removeAvatarBtn').addEventListener('click', removeAvatar);
+
+            $('#settingDarkMode').addEventListener('change', function (e) {
+                if (e.target.checked) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('nezamko_theme', 'dark');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                    localStorage.setItem('nezamko_theme', 'light');
+                }
+            });
+
+            $('#settingNotifications').addEventListener('change', function (e) {
+                localStorage.setItem('nezamko_notifications', e.target.checked ? '1' : '0');
+                Toast.success(e.target.checked ? 'الإشعارات مفعّلة' : 'الإشعارات متوقفة');
+            });
+
+            $('#settingSounds').addEventListener('change', function (e) {
+                localStorage.setItem('nezamko_sounds', e.target.checked ? '1' : '0');
+            });
+
+            $('#settingCelebrations').addEventListener('change', function (e) {
+                localStorage.setItem('nezamko_celebrations', e.target.checked ? '1' : '0');
+            });
+
+            $('#changePasswordBtn').addEventListener('click', changePassword);
+
+            $('#exportDataBtn').addEventListener('click', exportData);
+            $('#exportTasksBtn').addEventListener('click', exportTasks);
+
+            $('#logoutAllBtn').addEventListener('click', logoutAll);
+            $('#deleteAccountBtn').addEventListener('click', deleteAccount);
+        }
+
+        // ============================================================
+        // RENDER PROFILE
+        // ============================================================
+        function renderProfile() {
+            var user = state.user;
+            if (!user) return;
+
+            var name = user.full_name || user.username || 'مستخدم';
+            var email = user.email || '—';
+            var initial = (name.charAt(0) || '؟').toUpperCase();
+
+            // Hero
+            $('#heroName').textContent = name;
+            $('#heroEmail').textContent = email;
+            $('#heroLevel').textContent = user.level || 1;
+            $('#heroXP').textContent = user.xp || 0;
+
+            // Avatar
+            var avatarHTML = initial;
+            if (user.avatar_url) {
+                avatarHTML = '<img src="' + user.avatar_url + '" alt="avatar">';
+                state.avatarUrl = user.avatar_url;
+            }
+            $('#heroAvatar').innerHTML = avatarHTML;
+            $('#avatarPreview').innerHTML = avatarHTML;
+
+            // Form — استخدم full_name بدل name
+            $('#inputName').value = user.full_name || '';
+            $('#inputEmail').value = user.email || '';
+            $('#inputPhone').value = user.phone || '';
+            $('#inputCity').value = user.city || '';
+            $('#inputBio').value = user.bio || '';
+
+            // Info
+            $('#infoUserId').textContent = (user.id || '').slice(0, 8) + '...';
+            if (user.created_at) {
+                var d = new Date(user.created_at);
+                $('#infoJoined').textContent = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+            }
+            $('#infoLastSeen').textContent = 'الآن';
+
+            // XP Card
+            var prog = XP && XP.progress ? XP.progress(user.xp || 0) : { level: 1, percent: 0, remaining: 100 };
+            $('#xpLevelIcon').textContent = prog.level;
+            $('#xpLevelName').textContent = LEVEL_NAMES[Math.min((prog.level || 1) - 1, LEVEL_NAMES.length - 1)];
+            $('#xpProgressFill').style.width = (prog.percent || 0) + '%';
+            $('#xpCurrent').textContent = (user.xp || 0) + ' XP';
+            $('#xpRemaining').textContent = (prog.remaining || 100) + ' XP للمستوى الجاي';
+        }
+
+        // ============================================================
+        // LOAD STATS
+        // ============================================================
+        function loadStats() {
+            var userId = state.user.id;
+
+            Promise.all([
+                SB.select('tasks', 'user_id=eq.' + userId + '&status=eq.completed&select=id'),
+                SB.select('habits', 'user_id=eq.' + userId + '&select=id'),
+                SB.select('goals', 'user_id=eq.' + userId + '&select=id'),
+                SB.select('journal', 'user_id=eq.' + userId + '&select=id'),
+                SB.select('user_achievements', 'user_id=eq.' + userId + '&select=id'),
+                SB.select('daily_reviews', 'user_id=eq.' + userId + '&select=review_date')
+            ]).then(function (results) {
+                $('#statTasks').textContent = (results[0] || []).length;
+                $('#statHabits').textContent = (results[1] || []).length;
+                $('#statGoals').textContent = (results[2] || []).length;
+                $('#statJournal').textContent = (results[3] || []).length;
+                $('#statAchievements').textContent = (results[4] || []).length;
+
+                var streak = calculateStreak(results[5] || []);
+                $('#heroStreak').textContent = streak;
+            }).catch(function (e) {
+                console.error('Load stats error:', e);
+            });
+        }
+
+        function calculateStreak(reviews) {
+            if (reviews.length === 0) return 0;
+            var daysSet = {};
+            reviews.forEach(function (r) { daysSet[r.review_date] = true; });
+            var days = Object.keys(daysSet).sort().reverse();
+            if (days.length === 0) return 0;
+
+            var today = Helpers.todayISO();
+            var yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+            if (days[0] !== today && days[0] !== yesterday) return 0;
+
+            var streak = 1;
+            for (var i = 1; i < days.length; i++) {
+                var prev = new Date(days[i - 1]);
+                var curr = new Date(days[i]);
+                var diff = Math.round((prev - curr) / 86400000);
+                if (diff === 1) streak++;
+                else break;
+            }
+            return streak;
+        }
+
+        // ============================================================
+        // LOAD PREFERENCES
+        // ============================================================
+        function loadPreferences() {
+            var darkMode = document.documentElement.getAttribute('data-theme') === 'dark';
+            $('#settingDarkMode').checked = darkMode;
+            $('#settingNotifications').checked = localStorage.getItem('nezamko_notifications') !== '0';
+            $('#settingSounds').checked = localStorage.getItem('nezamko_sounds') !== '0';
+            $('#settingCelebrations').checked = localStorage.getItem('nezamko_celebrations') !== '0';
+        }
+
+        // ============================================================
+        // SAVE PROFILE (full_name بدل name)
+        // ============================================================
+        function saveProfile() {
+            var name = $('#inputName').value.trim();
+            if (!name) {
+                Toast.error('اكتب اسمك');
+                return;
+            }
+
+            var payload = {
+                full_name: name,   // ✅ الحقل الصح
+                phone: $('#inputPhone').value.trim() || null,
+                city: $('#inputCity').value.trim() || null,
+                bio: $('#inputBio').value.trim() || null,
+                updated_at: new Date().toISOString()
+            };
+
+            var btn = $('#saveProfileBtn');
+            btn.disabled = true;
+            btn.textContent = 'جاري الحفظ...';
+
+            SB.update('users', 'id=eq.' + state.user.id, payload).then(function () {
+                Toast.success('تم حفظ التعديلات ✅');
+
+                // حدّث المستخدم في الذاكرة و localStorage
+                var user = Auth.getUser();
+                Object.keys(payload).forEach(function (k) { user[k] = payload[k]; });
+                Auth.setUser(user);
+                state.user = user;
+
+                renderProfile();
+                UI.renderUser();
+            }).catch(function (e) {
+                console.error('Save profile error:', e);
+                Toast.error('حصل خطأ، حاول مرة أخرى');
+            }).finally(function () {
+                btn.disabled = false;
+                btn.textContent = '💾 حفظ التعديلات';
+            });
+        }
+
+        // ============================================================
+        // AVATAR
+        // ============================================================
+        function handleAvatarUpload(e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            if (file.size > 2 * 1024 * 1024) {
+                Toast.error('حجم الصورة أكبر من 2 ميجا');
+                return;
+            }
+
+            if (!file.type.startsWith('image/')) {
+                Toast.error('الملف لازم يكون صورة');
+                return;
+            }
+
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                var dataUrl = ev.target.result;
+                state.avatarUrl = dataUrl;
+
+                $('#avatarPreview').innerHTML = '<img src="' + dataUrl + '" alt="avatar">';
+                $('#heroAvatar').innerHTML = '<img src="' + dataUrl + '" alt="avatar">';
+
+                SB.update('users', 'id=eq.' + state.user.id, { avatar_url: dataUrl }).then(function () {
+                    Toast.success('تم رفع الصورة ✅');
+                    var user = Auth.getUser();
+                    user.avatar_url = dataUrl;
+                    Auth.setUser(user);
+                    UI.renderUser();
+                }).catch(function (err) {
+                    console.error('Upload avatar error:', err);
+                    Toast.error('مش قادرين نرفع الصورة');
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeAvatar() {
+            Modal.confirm('هتشيل الصورة الشخصية، متأكد؟', 'تأكيد', 'إزالة', 'إلغاء').then(function (ok) {
+                if (!ok) return;
+                SB.update('users', 'id=eq.' + state.user.id, { avatar_url: null }).then(function () {
+                    var user = Auth.getUser();
+                    user.avatar_url = null;
+                    Auth.setUser(user);
+                    state.user = user;
+                    state.avatarUrl = null;
+                    renderProfile();
+                    UI.renderUser();
+                    Toast.success('تم إزالة الصورة');
+                }).catch(function (e) {
+                    console.error(e);
+                    Toast.error('حصل خطأ');
+                });
+            });
+        }
+
+        // ============================================================
+        // CHANGE PASSWORD (نظام مخصص — hashPassword + password_hash)
+        // ============================================================
+        function changePassword() {
+            var currentPw = $('#currentPassword').value;
+            var newPw = $('#newPassword').value;
+            var confirmPw = $('#confirmPassword').value;
+
+            $('#passwordError').textContent = '';
+
+            if (!currentPw || !newPw || !confirmPw) {
+                $('#passwordError').textContent = 'املأ كل الحقول';
+                return;
+            }
+            if (newPw.length < 6) {
+                $('#passwordError').textContent = 'كلمة السر الجديدة لازم 6 حروف على الأقل';
+                return;
+            }
+            if (newPw !== confirmPw) {
+                $('#passwordError').textContent = 'كلمة السر الجديدة مش متطابقة';
+                return;
+            }
+            if (newPw === currentPw) {
+                $('#passwordError').textContent = 'كلمة السر الجديدة نفس القديمة';
+                return;
+            }
+
+            var btn = $('#changePasswordBtn');
+            btn.disabled = true;
+            btn.textContent = 'جاري التحقق...';
+
+            // 1) شفّر الباسورد الحالي وقارنه باللي في القاعدة
+            Auth.hashPassword(currentPw).then(function (currentHash) {
+                return SB.select('users', 'id=eq.' + state.user.id + '&select=password_hash&limit=1')
+                    .then(function (users) {
+                        if (!users || !users[0]) throw new Error('المستخدم مش موجود');
+                        if (users[0].password_hash !== currentHash) {
+                            throw new Error('كلمة السر الحالية غلط');
+                        }
+                        return currentHash;
+                    });
+            }).then(function () {
+                // 2) شفّر الجديدة
+                btn.textContent = 'جاري التحديث...';
+                return Auth.hashPassword(newPw);
+            }).then(function (newHash) {
+                // 3) حدّث القاعدة
+                return SB.update('users', 'id=eq.' + state.user.id, {
+                    password_hash: newHash,
+                    updated_at: new Date().toISOString()
+                });
+            }).then(function () {
+                Toast.success('تم تغيير كلمة السر ✅');
+                $('#passwordForm').reset();
+            }).catch(function (e) {
+                console.error('Change password error:', e);
+                $('#passwordError').textContent = e.message || 'حصل خطأ';
+            }).finally(function () {
+                btn.disabled = false;
+                btn.textContent = '🔑 تغيير كلمة السر';
+            });
+        }
+
+        // ============================================================
+        // EXPORT DATA
+        // ============================================================
+        function exportData() {
+            Toast.info('جاري تحضير البيانات...');
+
+            var userId = state.user.id;
+            Promise.all([
+                SB.select('tasks', 'user_id=eq.' + userId),
+                SB.select('habits', 'user_id=eq.' + userId),
+                SB.select('goals', 'user_id=eq.' + userId),
+                SB.select('journal', 'user_id=eq.' + userId),
+                SB.select('daily_reviews', 'user_id=eq.' + userId),
+                SB.select('routines', 'user_id=eq.' + userId),
+                SB.select('time_blocks', 'user_id=eq.' + userId),
+                SB.select('distractions', 'user_id=eq.' + userId),
+                SB.select('focus_sessions', 'user_id=eq.' + userId),
+                SB.select('user_achievements', 'user_id=eq.' + userId)
+            ]).then(function (results) {
+                var exportData = {
+                    exported_at: new Date().toISOString(),
+                    user: {
+                        id: state.user.id,
+                        name: state.user.full_name || state.user.username,
+                        email: state.user.email,
+                        xp: state.user.xp,
+                        level: state.user.level
+                    },
+                    tasks: results[0] || [],
+                    habits: results[1] || [],
+                    goals: results[2] || [],
+                    journal: results[3] || [],
+                    daily_reviews: results[4] || [],
+                    routines: results[5] || [],
+                    time_blocks: results[6] || [],
+                    distractions: results[7] || [],
+                    focus_sessions: results[8] || [],
+                    user_achievements: results[9] || []
+                };
+
+                var blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'nezamko-backup-' + new Date().toISOString().split('T')[0] + '.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                Toast.success('تم تحميل البيانات ✅');
+            }).catch(function (e) {
+                console.error('Export error:', e);
+                Toast.error('حصل خطأ أثناء التصدير');
+            });
+        }
+
+        // ============================================================
+        // EXPORT TASKS CSV
+        // ============================================================
+        function exportTasks() {
+            SB.select('tasks', 'user_id=eq.' + state.user.id).then(function (tasks) {
+                if (!tasks || tasks.length === 0) {
+                    Toast.info('مفيش مهام للتصدير');
+                    return;
+                }
+
+                var headers = ['العنوان', 'الوصف', 'الأولوية', 'الحالة', 'تاريخ الإنشاء', 'تاريخ الاستحقاق'];
+                var rows = tasks.map(function (t) {
+                    return [
+                        t.title || '',
+                        (t.description || '').replace(/[\n\r,]/g, ' '),
+                        t.priority || '',
+                        t.status || '',
+                        t.created_at || '',
+                        t.due_date || ''
+                    ];
+                });
+
+                var csv = '\uFEFF' + [headers].concat(rows).map(function (r) {
+                    return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+                }).join('\n');
+
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'tasks-' + new Date().toISOString().split('T')[0] + '.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                Toast.success('تم تصدير ' + tasks.length + ' مهمة');
+            }).catch(function (e) {
+                console.error('Export tasks error:', e);
+                Toast.error('حصل خطأ');
+            });
+        }
+
+        // ============================================================
+        // DANGER ZONE
+        // ============================================================
+        function logoutAll() {
+            Modal.confirm('هيتم تسجيل خروجك من كل الأجهزة، متأكد؟', 'تأكيد', 'خروج من الكل', 'إلغاء').then(function (ok) {
+                if (!ok) return;
+
+                // امسح كل جلسات المستخدم من القاعدة
+                SB.remove('sessions', 'user_id=eq.' + state.user.id)
+                    .then(function () {
+                        Toast.success('تم تسجيل الخروج من كل الأجهزة');
+                        setTimeout(function () {
+                            Auth.logout();
+                            window.location.href = 'login.html';
+                        }, 1000);
+                    }).catch(function (e) {
+                        console.error('Logout all error:', e);
+                        // حتى لو فشل، اطلع من الجهاز الحالي
+                        Auth.logout();
+                        window.location.href = 'login.html';
+                    });
+            });
+        }
+
+        function deleteAccount() {
+            Modal.confirm(
+                'هيتم حذف حسابك وكل بياناتك نهائياً. مش هيبقى فيه رجوع. متأكد؟',
+                '⚠️ تحذير',
+                'احذف الحساب',
+                'إلغاء'
+            ).then(function (ok) {
+                if (!ok) return;
+
+                Modal.confirm(
+                    'متأكد 100%؟ الحذف نهائي.',
+                    'تأكيد نهائي',
+                    'احذف نهائي',
+                    'رجوع'
+                ).then(function (confirmed) {
+                    if (!confirmed) return;
+
+                    Toast.info('جاري حذف الحساب...');
+
+                    // Soft delete: نغير الإيميل و username عشان يبقى مجاني للاستخدام تاني
+                    var ts = Date.now();
+                    SB.update('users', 'id=eq.' + state.user.id, {
+                        deleted_at: new Date().toISOString(),
+                        email: 'deleted_' + ts + '_' + state.user.id + '@nezamko.local',
+                        username: 'deleted_' + ts + '_' + (state.user.username || 'user')
+                    }).then(function () {
+                        Toast.success('تم حذف الحساب');
+                        setTimeout(function () {
+                            Auth.logout();
+                            window.location.href = 'login.html';
+                        }, 1500);
+                    }).catch(function (e) {
+                        console.error('Delete account error:', e);
+                        Toast.error('حصل خطأ. تواصل مع الدعم');
+                    });
+                });
+            });
+        }
+
+    })();
+    </script>
+</body>
+</html>

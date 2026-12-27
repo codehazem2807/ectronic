@@ -1,123 +1,1311 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1220">
-  <title>نظام التعرف على لوحات السيارات</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0A1628" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)">
+
+    <!-- ===== Primary SEO ===== -->
+    <title>نظامكو | منصة عربية ذكية لإدارة المهام والوقت والعادات والأهداف مع مساعد تنفيذي</title>
+    <meta name="description" content="نظامكو منصة عربية ذكية لإدارة المهام والوقت والعادات والأهداف والمراجعات اليومية، مع مساعد تنفيذي شخصي (سند) يحوّل خطتك إلى إنجاز حقيقي. ابدأ مجاناً.">
+    <meta name="keywords" content="إدارة المهام, تنظيم الوقت, تتبع العادات, أهداف, إنتاجية, مساعد ذكي, نظامكو, تطبيق عربي">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="نظامكو">
+    <link rel="canonical" href="https://nezamko.app/">
+    <link rel="alternate" hreflang="ar" href="https://nezamko.app/">
+    <link rel="alternate" hreflang="x-default" href="https://nezamko.app/">
+
+    <!-- ===== Open Graph ===== -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+    <meta property="og:site_name" content="نظامكو">
+    <meta property="og:title" content="نظامكو | حوّل وقتك إلى إنجازات حقيقية">
+    <meta property="og:description" content="نظام متكامل لإدارة المهام والعادات والأهداف مع مساعد تنفيذي شخصي. ابدأ مجاناً.">
+    <meta property="og:url" content="https://nezamko.app/">
+    <meta property="og:image" content="https://nezamko.app/og-cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="معاينة لوحة تحكم نظامكو">
+
+    <!-- ===== Twitter ===== -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="نظامكو | حوّل وقتك إلى إنجازات حقيقية">
+    <meta name="twitter:description" content="نظام متكامل لإدارة المهام والعادات والأهداف مع مساعد تنفيذي شخصي.">
+    <meta name="twitter:image" content="https://nezamko.app/og-cover.png">
+
+    <!-- ===== Icons / Manifest ===== -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <!-- ===== Fonts ===== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- ===== JSON-LD Structured Data ===== -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://nezamko.app/#organization",
+          "name": "نظامكو",
+          "url": "https://nezamko.app/",
+          "logo": "https://nezamko.app/icon-192.png",
+          "sameAs": []
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://nezamko.app/#website",
+          "url": "https://nezamko.app/",
+          "name": "نظامكو",
+          "inLanguage": "ar",
+          "publisher": { "@id": "https://nezamko.app/#organization" }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "نظامكو",
+          "applicationCategory": "ProductivityApplication",
+          "operatingSystem": "Web, Android, iOS",
+          "inLanguage": "ar",
+          "description": "منصة عربية ذكية لإدارة المهام والوقت والعادات والأهداف مع مساعد تنفيذي شخصي.",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "4.8",
+            "ratingCount": "127"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "ما هو نظامكو؟",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "نظامكو منصة عربية ذكية تجمع المهام والعادات والأهداف والمراجعات اليومية في نظام واحد، مع مساعد تنفيذي شخصي اسمه سند."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "هل يمكنني البدء مجاناً؟",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "نعم، يمكنك إنشاء حساب مجاني والبدء في تنظيم يومك فوراً دون الحاجة إلى بطاقة دفع."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "كيف يساعدني مساعد سند؟",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "يمكنك أن تطلب من سند إضافة أو إكمال المهام، أو بناء خطة يومية، أو متابعة أسبوعية، مباشرة من المحادثة."
+              }
+            }
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://nezamko.app/" }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <style>
+        /* ===================== Design Tokens ===================== */
+        :root {
+            /* Brand palette — professional navy + teal */
+            --navy-950: #060D18;
+            --navy-900: #0A1628;
+            --navy-800: #0F1F36;
+            --navy-700: #162B47;
+            --navy-600: #1E3A5C;
+
+            --teal-400: #2DD4BF;
+            --teal-500: #14B8A6;
+            --teal-600: #0D9488;
+            --cyan-400: #22D3EE;
+            --cyan-500: #06B6D4;
+
+            --amber-400: #FBBF24;
+            --amber-500: #F59E0B;
+
+            --ink: var(--navy-950);
+            --surface: var(--navy-900);
+            --surface-2: var(--navy-800);
+            --surface-3: var(--navy-700);
+            --line: rgba(148, 197, 214, 0.14);
+            --line-strong: rgba(148, 197, 214, 0.28);
+
+            --text: #F1F7FA;
+            --text-soft: #C9D8E2;
+            --muted: #93AAB9;
+
+            --primary: var(--teal-400);
+            --primary-strong: var(--teal-500);
+            --accent: var(--cyan-400);
+            --highlight: var(--amber-400);
+
+            --grad-brand: linear-gradient(135deg, var(--cyan-400) 0%, var(--teal-400) 55%, var(--teal-600) 100%);
+            --grad-text: linear-gradient(135deg, var(--cyan-400), var(--teal-400));
+
+            --radius-sm: 10px;
+            --radius: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 26px;
+
+            --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.18);
+            --shadow: 0 18px 45px rgba(0, 0, 0, 0.30);
+            --shadow-lg: 0 35px 90px rgba(0, 0, 0, 0.42);
+            --shadow-glow: 0 12px 36px rgba(20, 184, 166, 0.25);
+
+            --container: 1180px;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --dur: 260ms;
+        }
+
+        /* Light theme (auto) */
+        @media (prefers-color-scheme: light) {
+            :root {
+                --ink: #F4F8FC;
+                --surface: #FFFFFF;
+                --surface-2: #F7FAFD;
+                --surface-3: #EDF3F8;
+                --line: rgba(15, 31, 54, 0.10);
+                --line-strong: rgba(15, 31, 54, 0.20);
+                --text: #0A1628;
+                --text-soft: #24384F;
+                --muted: #4F6478;
+                --shadow-sm: 0 6px 18px rgba(10, 22, 40, 0.08);
+                --shadow: 0 18px 45px rgba(10, 22, 40, 0.12);
+                --shadow-lg: 0 35px 90px rgba(10, 22, 40, 0.18);
+            }
+        }
+
+        /* ===================== Reset ===================== */
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 85% 8%, rgba(34, 211, 238, 0.14), transparent 30rem),
+                radial-gradient(circle at 5% 70%, rgba(20, 184, 166, 0.12), transparent 26rem),
+                radial-gradient(circle at 50% 110%, rgba(251, 191, 36, 0.06), transparent 34rem),
+                var(--ink);
+            background-attachment: fixed;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; }
+        img, svg { max-width: 100%; display: block; }
+        :focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 3px;
+            border-radius: 6px;
+        }
+
+        /* ===================== Scroll Progress ===================== */
+        .scroll-progress {
+            position: fixed;
+            inset-inline: 0;
+            top: 0;
+            height: 3px;
+            z-index: 100;
+            background: transparent;
+            pointer-events: none;
+        }
+        .scroll-progress__bar {
+            height: 100%;
+            width: 0%;
+            background: var(--grad-brand);
+            box-shadow: 0 0 12px rgba(45, 212, 191, 0.6);
+            transition: width 80ms linear;
+        }
+
+        /* ===================== Skip Link ===================== */
+        .skip-link {
+            position: absolute;
+            inset-inline-start: 12px;
+            top: -60px;
+            z-index: 200;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            background: var(--primary);
+            color: #04151A;
+            font-weight: 800;
+            transition: top var(--dur) var(--ease);
+        }
+        .skip-link:focus { top: 12px; }
+
+        /* ===================== Navigation ===================== */
+        .nav {
+            position: fixed;
+            top: 16px;
+            inset-inline: 20px;
+            z-index: 50;
+            max-width: var(--container);
+            height: 68px;
+            margin-inline: auto;
+            padding: 8px 10px 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            background: color-mix(in srgb, var(--surface) 82%, transparent);
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+        }
+        .nav.is-scrolled {
+            box-shadow: var(--shadow);
+            border-color: var(--line-strong);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            flex: 0 0 auto;
+        }
+        .brand-mark {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: var(--grad-brand);
+            color: #04151A;
+            font-size: 21px;
+            font-weight: 900;
+            box-shadow: var(--shadow-glow);
+            transition: transform var(--dur) var(--ease);
+        }
+        .brand:hover .brand-mark { transform: rotate(-6deg) scale(1.05); }
+
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+        .nav-link {
+            min-height: 42px;
+            padding: 0 14px;
+            display: inline-flex;
+            align-items: center;
+            border-radius: 11px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 700;
+            transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+        }
+        .nav-link:hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
+
+        /* Hamburger */
+        .nav-toggle {
+            display: none;
+            width: 44px;
+            height: 44px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-toggle svg { width: 22px; height: 22px; }
+
+        /* Mobile menu */
+        .mobile-menu {
+            position: fixed;
+            top: 92px;
+            inset-inline: 20px;
+            z-index: 49;
+            display: grid;
+            gap: 6px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            background: color-mix(in srgb, var(--surface) 96%, transparent);
+            backdrop-filter: blur(18px);
+            box-shadow: var(--shadow);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility var(--dur);
+        }
+        .mobile-menu.is-open { opacity: 1; visibility: visible; transform: translateY(0); }
+        .mobile-menu a {
+            display: flex;
+            align-items: center;
+            min-height: 48px;
+            padding: 0 14px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            color: var(--text-soft);
+        }
+        .mobile-menu a:hover { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--text); }
+        .mobile-menu .btn { width: 100%; }
+
+        /* ===================== Buttons ===================== */
+        .btn {
+            min-height: 46px;
+            padding: 0 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 0;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+            transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+            white-space: nowrap;
+        }
+        .btn-primary {
+            color: #04151A;
+            background: var(--grad-brand);
+            box-shadow: var(--shadow-glow);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 18px 44px rgba(20, 184, 166, 0.35); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-ghost {
+            color: var(--text);
+            border: 1px solid var(--line-strong);
+            background: color-mix(in srgb, var(--surface) 70%, transparent);
+        }
+        .btn-ghost:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .btn-lg { min-height: 52px; padding: 0 28px; font-size: 16px; }
+
+        /* ===================== Layout ===================== */
+        .container { max-width: var(--container); margin-inline: auto; padding-inline: 24px; }
+
+        /* ===================== Hero ===================== */
+        .hero {
+            min-height: 780px;
+            max-width: var(--container);
+            margin-inline: auto;
+            padding: 150px 24px 88px;
+            display: grid;
+            grid-template-columns: 0.92fr 1.08fr;
+            align-items: center;
+            gap: 58px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 34px;
+            padding: 0 14px;
+            border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+            border-radius: 999px;
+            color: var(--primary);
+            background: color-mix(in srgb, var(--primary) 10%, transparent);
+            font-size: 13px;
+            font-weight: 800;
+            backdrop-filter: blur(8px);
+        }
+
+        h1 {
+            max-width: 660px;
+            margin: 18px 0;
+            font-size: clamp(44px, 6vw, 76px);
+            line-height: 1.08;
+            letter-spacing: -2.5px;
+            font-weight: 900;
+        }
+        h1 .grad {
+            background: var(--grad-text);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        .hero-copy {
+            max-width: 590px;
+            color: var(--muted);
+            font-size: 18px;
+            line-height: 1.9;
+        }
+        .hero-actions { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+
+        .trust {
+            display: flex;
+            gap: 24px;
+            margin-top: 34px;
+            color: var(--muted);
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+        .trust strong { display: block; color: var(--text); font-size: 20px; font-weight: 800; }
+
+        /* ===================== Product Stage ===================== */
+        .product-stage {
+            position: relative;
+            min-height: 520px;
+            perspective: 1400px;
+        }
+        .dashboard-preview {
+            position: absolute;
+            inset: 48px 0 20px 18px;
+            border: 1px solid var(--line-strong);
+            border-radius: var(--radius-lg);
+            background: var(--surface);
+            box-shadow: var(--shadow-lg);
+            transform: rotateY(-4deg) rotateX(2deg);
+            transform-style: preserve-3d;
+            transition: transform 600ms var(--ease);
+            overflow: hidden;
+            will-change: transform;
+        }
+        .dashboard-preview::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.06), transparent 40%);
+            pointer-events: none;
+            z-index: 2;
+        }
+        .preview-top {
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            border-bottom: 1px solid var(--line);
+        }
+        .dots { display: flex; gap: 6px; }
+        .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--navy-600); }
+        .dots i:nth-child(1) { background: #F87171; opacity: 0.7; }
+        .dots i:nth-child(2) { background: var(--amber-400); opacity: 0.7; }
+        .dots i:nth-child(3) { background: var(--teal-400); opacity: 0.7; }
+        .preview-user {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--grad-brand);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+        }
+        .preview-body { display: grid; grid-template-columns: 112px 1fr; height: calc(100% - 52px); }
+        .preview-side {
+            border-inline-end: 1px solid var(--line);
+            padding: 14px 10px;
+            background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+        }
+        .preview-nav {
+            height: 34px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: color-mix(in srgb, var(--text) 5%, transparent);
+            transition: background var(--dur) var(--ease);
+        }
+        .preview-nav.active { background: var(--grad-brand); }
+        .preview-main { padding: 16px; }
+        .preview-title {
+            width: 42%;
+            height: 18px;
+            border-radius: 6px;
+            background: var(--text);
+            opacity: 0.85;
+            margin-bottom: 14px;
+        }
+        .preview-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .preview-stat {
+            height: 78px;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            background: color-mix(in srgb, var(--text) 3%, transparent);
+        }
+        .preview-stat b { display: block; margin-top: 6px; font-size: 20px; direction: ltr; text-align: right; }
+        .preview-stat i {
+            display: block;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: color-mix(in srgb, var(--primary) 16%, transparent);
+        }
+        .preview-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 8px; margin-top: 10px; }
+        .preview-chart, .preview-tasks {
+            height: 225px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            background: color-mix(in srgb, var(--text) 2%, transparent);
+            padding: 12px;
+        }
+        .chart-bars {
+            height: 155px;
+            display: flex;
+            align-items: end;
+            gap: 8px;
+            margin-top: 18px;
+            direction: ltr;
+        }
+        .chart-bars i {
+            flex: 1;
+            border-radius: 5px 5px 2px 2px;
+            background: linear-gradient(180deg, var(--teal-400), rgba(20, 184, 166, 0.12));
+            transform-origin: bottom;
+            animation: growBar 900ms var(--ease) both;
+        }
+        .chart-bars i:nth-child(1) { animation-delay: 100ms; }
+        .chart-bars i:nth-child(2) { animation-delay: 180ms; }
+        .chart-bars i:nth-child(3) { animation-delay: 260ms; }
+        .chart-bars i:nth-child(4) { animation-delay: 340ms; }
+        .chart-bars i:nth-child(5) { animation-delay: 420ms; }
+        .chart-bars i:nth-child(6) { animation-delay: 500ms; }
+        .chart-bars i:nth-child(7) { animation-delay: 580ms; }
+        @keyframes growBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+        .task-line {
+            height: 34px;
+            margin-top: 9px;
+            border-radius: 8px;
+            background: color-mix(in srgb, var(--text) 4%, transparent);
+            position: relative;
+        }
+        .task-line::before {
+            content: "";
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            inset-inline-start: 10px;
+            top: 13px;
+            background: var(--primary);
+        }
+
+        /* Floating cards */
+        .float-card {
+            position: absolute;
+            z-index: 3;
+            border: 1px solid var(--line-strong);
+            border-radius: var(--radius);
+            background: color-mix(in srgb, var(--surface) 94%, transparent);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .float-success {
+            top: 12px;
+            inset-inline-end: -10px;
+            width: 205px;
+            padding: 14px;
+            animation: floatY 5s ease-in-out infinite;
+        }
+        .float-success strong { display: block; font-size: 22px; margin-top: 4px; color: var(--primary); direction: ltr; text-align: right; }
+        .float-success .label { color: var(--muted); font-size: 12px; }
+
+        .float-agent {
+            bottom: 0;
+            inset-inline-start: -16px;
+            width: 255px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: floatY 6s ease-in-out infinite reverse;
+        }
+        .agent-avatar {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            border-radius: 12px;
+            background: var(--grad-brand);
+            color: #04151A;
+            font-weight: 900;
+            font-size: 14px;
+            box-shadow: var(--shadow-glow);
+        }
+        .agent-copy strong { display: block; font-size: 13px; }
+        .agent-copy span { color: var(--muted); font-size: 11px; }
+
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* ===================== Sections ===================== */
+        .section { max-width: var(--container); margin-inline: auto; padding: 92px 24px; }
+        .section-head { max-width: 650px; margin-bottom: 36px; }
+        .section-kicker {
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+        }
+        h2 {
+            margin: 8px 0 12px;
+            font-size: clamp(32px, 5vw, 52px);
+            line-height: 1.2;
+            letter-spacing: -1.5px;
+            font-weight: 900;
+        }
+        .section-head p { color: var(--muted); line-height: 1.8; font-size: 16px; }
+
+        /* ===================== Features ===================== */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 16px;
+        }
+        .feature {
+            position: relative;
+            min-height: 220px;
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            background: linear-gradient(145deg, color-mix(in srgb, var(--text) 4%, transparent), color-mix(in srgb, var(--text) 1%, transparent));
+            overflow: hidden;
+            transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+        }
+        .feature::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 60%);
+            opacity: 0;
+            transition: opacity var(--dur) var(--ease);
+            pointer-events: none;
+        }
+        .feature:hover {
+            transform: translateY(-4px);
+            border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+            box-shadow: var(--shadow);
+        }
+        .feature:hover::after { opacity: 1; }
+
+        .feature-large { grid-column: span 7; }
+        .feature-small { grid-column: span 5; }
+        .feature-third { grid-column: span 4; }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: color-mix(in srgb, var(--primary) 14%, transparent);
+            color: var(--primary);
+            font-size: 22px;
+            position: relative;
+            z-index: 1;
+        }
+        .feature h3 { margin: 16px 0 8px; font-size: 19px; position: relative; z-index: 1; }
+        .feature p { color: var(--muted); line-height: 1.75; font-size: 14px; position: relative; z-index: 1; }
+
+        /* ===================== Success Strip ===================== */
+        .success-strip {
+            border-block: 1px solid var(--line);
+            background: color-mix(in srgb, var(--text) 2%, transparent);
+        }
+        .success-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+        .success-item {
+            min-height: 160px;
+            padding: 22px;
+            border-inline-start: 1px solid var(--line);
+            transition: background var(--dur) var(--ease);
+        }
+        .success-item:first-child { border-inline-start: 0; }
+        .success-item:hover { background: color-mix(in srgb, var(--primary) 6%, transparent); }
+        .success-item strong {
+            display: block;
+            font-size: 42px;
+            color: var(--primary);
+            direction: ltr;
+            text-align: right;
+            font-weight: 900;
+            line-height: 1.1;
+        }
+        .success-item span { color: var(--muted); font-size: 14px; }
+
+        /* ===================== FAQ ===================== */
+        .faq { display: grid; gap: 12px; max-width: 820px; }
+        .faq-item {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: color-mix(in srgb, var(--text) 2%, transparent);
+            overflow: hidden;
+            transition: border-color var(--dur) var(--ease);
+        }
+        .faq-item[open] { border-color: color-mix(in srgb, var(--primary) 40%, transparent); }
+        .faq-item summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 18px 20px;
+            font-weight: 800;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .faq-item summary::-webkit-details-marker { display: none; }
+        .faq-item summary::after {
+            content: "+";
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+            transition: transform var(--dur) var(--ease);
+        }
+        .faq-item[open] summary::after { transform: rotate(45deg); }
+        .faq-item p {
+            margin: 0;
+            padding: 0 20px 20px;
+            color: var(--muted);
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        /* ===================== CTA ===================== */
+        .cta {
+            margin: 70px auto 100px;
+            padding: 64px 36px;
+            max-width: 1132px;
+            border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+            border-radius: var(--radius-xl);
+            text-align: center;
+            background:
+                radial-gradient(circle at 50% 130%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 50%),
+                linear-gradient(135deg, color-mix(in srgb, var(--cyan-400) 8%, transparent), color-mix(in srgb, var(--teal-400) 8%, transparent));
+            box-shadow: var(--shadow);
+        }
+        .cta h2 { margin-bottom: 14px; }
+        .cta p { color: var(--muted); margin-bottom: 28px; font-size: 16px; }
+
+        /* ===================== Footer ===================== */
+        .footer {
+            border-top: 1px solid var(--line);
+            padding: 40px 24px;
+            background: color-mix(in srgb, var(--surface) 60%, transparent);
+        }
+        .footer-inner {
+            max-width: var(--container);
+            margin-inline: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+        .footer-links a { color: var(--muted); font-size: 14px; font-weight: 600; transition: color var(--dur) var(--ease); }
+        .footer-links a:hover { color: var(--primary); }
+        .footer-copy { color: var(--muted); font-size: 13px; }
+
+        /* ===================== Reveal Animation ===================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 700ms var(--ease), transform 700ms var(--ease);
+            transition-delay: var(--reveal-delay, 0ms);
+        }
+        .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+        /* ===================== Responsive ===================== */
+        @media (max-width: 960px) {
+            .nav { inset-inline: 12px; }
+            .nav-link { display: none; }
+            .nav-actions .btn-ghost { display: none; }
+            .nav-toggle { display: inline-flex; }
+            .hero { grid-template-columns: 1fr; padding-top: 140px; gap: 40px; }
+            .product-stage { min-height: 430px; }
+            .dashboard-preview { inset-inline: 0; }
+            .feature-large, .feature-small, .feature-third { grid-column: span 6; }
+            .success-grid { grid-template-columns: repeat(2, 1fr); }
+            .success-item:nth-child(3) { border-inline-start: 0; }
+            .success-item { border-bottom: 1px solid var(--line); }
+        }
+
+        @media (max-width: 620px) {
+            .nav { height: 62px; top: 12px; }
+            .mobile-menu { top: 82px; }
+            .brand span:last-child { display: none; }
+            .hero { padding-inline: 16px; min-height: auto; padding-bottom: 60px; }
+            h1 { letter-spacing: -1.5px; font-size: clamp(36px, 10vw, 48px); }
+            .hero-copy { font-size: 16px; }
+            .trust { gap: 14px; }
+            .trust strong { font-size: 17px; }
+            .product-stage { min-height: 340px; }
+            .dashboard-preview { inset: 28px 0 10px; transform: none; }
+            .preview-body { grid-template-columns: 58px 1fr; }
+            .preview-side { padding-inline: 6px; }
+            .preview-main { padding: 10px; }
+            .preview-grid { grid-template-columns: 1fr; }
+            .preview-tasks { display: none; }
+            .preview-chart { height: 190px; }
+            .float-success { width: 170px; inset-inline-end: 5px; }
+            .float-agent { width: 215px; inset-inline-start: 5px; }
+            .section { padding-inline: 16px; padding-block: 64px; }
+            .feature-large, .feature-small, .feature-third { grid-column: span 12; }
+            .success-grid { grid-template-columns: 1fr 1fr; }
+            .success-item { border-inline-start: 0; border-bottom: 1px solid var(--line); }
+            .success-item strong { font-size: 34px; }
+            .cta { margin-inline: 16px; padding-inline: 20px; padding-block: 44px; }
+            .footer-inner { flex-direction: column; text-align: center; }
+        }
+
+        /* ===================== Reduced Motion ===================== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+                scroll-behavior: auto !important;
+            }
+            .reveal { opacity: 1; transform: none; }
+        }
+    </style>
 </head>
 <body>
-  <main id="login-section" class="auth-page">
-    <section class="auth-card" aria-labelledby="login-title">
-      <div class="brand-mark">لوحة</div>
-      <h1 id="login-title">نظام التعرف على لوحات السيارات</h1>
-      <p class="auth-subtitle">سجّل دخولك لمتابعة المركبات والسجلات</p>
-      <form id="auth-form">
-        <label for="auth-email">البريد الإلكتروني</label>
-        <input id="auth-email" type="email" placeholder="name@example.com" autocomplete="email" required>
-        <label for="auth-password">كلمة المرور</label>
-        <input id="auth-password" type="password" placeholder="••••••••" autocomplete="current-password" minlength="6" required>
-        <button id="login-btn" class="primary-btn" type="submit">تسجيل الدخول</button>
-      </form>
-      <button id="signup-btn" class="text-btn" type="button">إنشاء حساب جديد</button>
-      <div id="auth-error" class="alert" role="alert" aria-live="polite"></div>
-    </section>
-  </main>
+    <a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a>
 
-  <main id="main-section" class="app-shell" hidden>
-    <aside class="sidebar">
-      <div class="sidebar-brand"><span class="brand-mark small">لوحة</span><strong>نظام اللوحات</strong></div>
-      <nav aria-label="التنقل الرئيسي">
-        <button class="nav-item active" data-view="camera-view">الكاميرا والسجلات</button>
-        <button id="admin-panel-btn" class="nav-item" data-view="admin-panel" hidden>إدارة المستخدمين</button>
-        <button id="companies-panel-btn" class="nav-item" data-view="companies-panel" hidden>الشركات</button>
-      </nav>
-      <div class="sidebar-user">
-        <span id="user-email"></span>
-        <button id="logout-btn" class="danger-outline" type="button">تسجيل خروج</button>
-      </div>
-    </aside>
+    <!-- Scroll Progress -->
+    <div class="scroll-progress" aria-hidden="true">
+        <div class="scroll-progress__bar" id="scrollBar"></div>
+    </div>
 
-    <section class="workspace">
-      <header class="topbar">
-        <div>
-          <p class="eyebrow">لوحة المراقبة</p>
-          <h2 id="page-title">الكاميرا والسجلات</h2>
+    <!-- ===================== Navigation ===================== -->
+    <header>
+        <nav class="nav" id="mainNav" aria-label="التنقل الرئيسي">
+            <a class="brand" href="#top" aria-label="نظامكو — الصفحة الرئيسية">
+                <span class="brand-mark" aria-hidden="true">ن</span>
+                <span>نظامكو</span>
+            </a>
+
+            <div class="nav-actions">
+                <a class="nav-link" href="#features">المنصة</a>
+                <a class="nav-link" href="#results">النتائج</a>
+                <a class="nav-link" href="#faq">الأسئلة</a>
+                <a class="btn btn-ghost" id="navLogin" href="login.html">تسجيل الدخول</a>
+                <a class="btn btn-primary" id="navStart" href="register.html">ابدأ مجاناً</a>
+                <button class="nav-toggle" id="navToggle" type="button"
+                        aria-label="فتح القائمة" aria-expanded="false" aria-controls="mobileMenu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 7h16M4 12h16M4 17h16"/>
+                    </svg>
+                </button>
+            </div>
+        </nav>
+
+        <div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="قائمة التنقل">
+            <a href="#features">المنصة</a>
+            <a href="#results">النتائج</a>
+            <a href="#faq">الأسئلة الشائعة</a>
+            <a href="login.html" id="mobileLogin">تسجيل الدخول</a>
+            <a class="btn btn-primary" href="register.html" id="mobileStart">ابدأ مجاناً</a>
         </div>
-        <div id="connection-status" class="connection-status"><span></span> متصل</div>
-      </header>
+    </header>
 
-      <div id="camera-view" class="view">
-        <section class="camera-card">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">المصدر المباشر</p>
-              <h3>الكاميرا</h3>
+    <!-- ===================== Main ===================== -->
+    <main id="main">
+        <section class="hero" id="top" aria-labelledby="heroTitle">
+            <div class="reveal">
+                <div class="eyebrow">✨ نظام تنفيذ، وليس مجرد تقويم</div>
+                <h1 id="heroTitle">حوّل وقتك إلى <span class="grad">إنجازات حقيقية</span></h1>
+                <p class="hero-copy">
+                    نظّم مهامك وعاداتك وأهدافك في نظام واحد ذكي. سند، مساعدك التنفيذي،
+                    يفهم يومك وينفّذ طلباتك ويقودك للخطوة التالية.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary btn-lg" href="register.html">ابدأ رحلتك مجاناً</a>
+                    <a class="btn btn-ghost btn-lg" href="#features">اكتشف المنصة</a>
+                </div>
+                <div class="trust">
+                    <div><strong>1 نظام</strong>منظّم لكل يومك</div>
+                    <div><strong>سند AI</strong>مساعد تنفيذي</div>
+                    <div><strong>تحليل</strong>اتخاذ قرار أوضح</div>
+                </div>
             </div>
-            <div class="camera-controls">
-              <select id="camera-select" aria-label="اختر الكاميرا">
-                <option value="">الكاميرا الافتراضية</option>
-              </select>
-              <button id="start-camera" class="primary-btn" type="button">تشغيل الكاميرا</button>
-              <button id="stop-camera" class="danger-btn" type="button" hidden>إيقاف</button>
-              <button id="capture-btn" class="secondary-btn" type="button" hidden>التقاط وتحليل</button>
+
+            <div class="product-stage reveal" style="--reveal-delay:120ms" aria-label="معاينة منصة نظامكو" role="img">
+                <div class="dashboard-preview" id="dashboardPreview">
+                    <div class="preview-top">
+                        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                        <div class="preview-user" aria-hidden="true"></div>
+                    </div>
+                    <div class="preview-body">
+                        <div class="preview-side">
+                            <div class="preview-nav active"></div>
+                            <div class="preview-nav"></div>
+                            <div class="preview-nav"></div>
+                            <div class="preview-nav"></div>
+                        </div>
+                        <div class="preview-main">
+                            <div class="preview-title"></div>
+                            <div class="preview-stats">
+                                <div class="preview-stat"><i></i><b>86%</b></div>
+                                <div class="preview-stat"><i></i><b>12</b></div>
+                                <div class="preview-stat"><i></i><b>7</b></div>
+                            </div>
+                            <div class="preview-grid">
+                                <div class="preview-chart">
+                                    <div class="chart-bars" aria-hidden="true">
+                                        <i style="height:45%"></i><i style="height:62%"></i><i style="height:48%"></i>
+                                        <i style="height:78%"></i><i style="height:68%"></i><i style="height:92%"></i>
+                                        <i style="height:84%"></i>
+                                    </div>
+                                </div>
+                                <div class="preview-tasks">
+                                    <div class="task-line"></div><div class="task-line"></div>
+                                    <div class="task-line"></div><div class="task-line"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="float-card float-success">
+                    <span class="label">تقدم اليوم</span>
+                    <strong>86% ✓</strong>
+                </div>
+
+                <div class="float-card float-agent">
+                    <div class="agent-avatar" aria-hidden="true">سند</div>
+                    <div class="agent-copy">
+                        <strong>تم إنجاز المهمة بنجاح</strong>
+                        <span>والخطوة التالية جاهزة لك</span>
+                    </div>
+                </div>
             </div>
-          </div>
-          <div class="video-frame">
-            <video id="video" autoplay muted playsinline></video>
-            <div id="video-placeholder" class="video-placeholder">
-              <div class="camera-icon">CAM</div>
-              <p>شغّل الكاميرا لبدء المراقبة</p>
-            </div>
-          </div>
-          <canvas id="canvas" hidden></canvas>
-          <p id="status-text" class="status-text" role="status" aria-live="polite">الحالة: في الانتظار</p>
         </section>
 
-        <section id="records-section" class="records-card">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">بيانات النظام</p>
-              <h3>سجلات التعرف</h3>
+        <!-- ===================== Features ===================== -->
+        <section class="section" id="features" aria-labelledby="featuresTitle">
+            <div class="section-head reveal">
+                <div class="section-kicker">كل أدواتك في مكان واحد</div>
+                <h2 id="featuresTitle">نظام متكامل يقودك للفعل</h2>
+                <p>نظامكو لا يعرض بياناتك فقط؛ يربط المهام والعادات والأهداف والتذكرات بالمساعد التنفيذي حتى تصبح الخطة قابلة للتنفيذ فعلاً.</p>
             </div>
-            <button id="refresh-records" class="secondary-btn" type="button">تحديث</button>
-          </div>
-          <ul id="records-list" class="records-list">
-            <li class="empty-state">لا توجد سجلات بعد</li>
-          </ul>
+
+            <div class="features">
+                <article class="feature feature-large reveal" style="--reveal-delay:0ms">
+                    <div class="feature-icon" aria-hidden="true">✓</div>
+                    <h3>مهام بوضوح أولويات</h3>
+                    <p>خطّط يومك، حدّد الأولويات، وابدأ المهمة الأهم بوقت واضح بدون فوضى أو تعدد أدوات.</p>
+                </article>
+
+                <article class="feature feature-small reveal" style="--reveal-delay:80ms">
+                    <div class="feature-icon" aria-hidden="true">🤝</div>
+                    <h3>سند ينفّذ معك</h3>
+                    <p>اطلب إضافة أو إكمال أو حذف العناصر، وصنع خطة يومية أو متابعة أسبوعية من المحادثة مباشرة.</p>
+                </article>
+
+                <article class="feature feature-third reveal" style="--reveal-delay:160ms">
+                    <div class="feature-icon" aria-hidden="true">🌱</div>
+                    <h3>عوّد نفسك للاستمرارية</h3>
+                    <p>تابع العادات والسلاسل واستمرارية التقدم بصرياً.</p>
+                </article>
+
+                <article class="feature feature-third reveal" style="--reveal-delay:240ms">
+                    <div class="feature-icon" aria-hidden="true">🎯</div>
+                    <h3>حوّل الأهداف لخطوات</h3>
+                    <p>قسّم الأهداف البعيدة وأشرف على النسب والمراحل بوضوح.</p>
+                </article>
+
+                <article class="feature feature-third reveal" style="--reveal-delay:320ms">
+                    <div class="feature-icon" aria-hidden="true">⏱️</div>
+                    <h3>ركّز بلا تشتيت</h3>
+                    <p>استخدم المؤقت والتوقيت اليومي والمراجعات لتحسين وقتك فعلياً.</p>
+                </article>
+            </div>
         </section>
-      </div>
 
-      <section id="admin-panel" class="admin-card" hidden>
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">إدارة النظام</p>
-            <h3>المستخدمون</h3>
-          </div>
-          <button id="create-user-btn" class="primary-btn" type="button">+ مستخدم جديد</button>
+        <!-- ===================== Results ===================== -->
+        <section class="success-strip" id="results" aria-labelledby="resultsTitle">
+            <div class="section" style="padding-block:48px">
+                <h2 id="resultsTitle" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">نتائج المستخدمين</h2>
+                <div class="success-grid">
+                    <div class="success-item reveal">
+                        <strong data-count="12" data-suffix="+">+١٢</strong>
+                        <span>مهمة منفّذة في الأسبوع</span>
+                    </div>
+                    <div class="success-item reveal" style="--reveal-delay:80ms">
+                        <strong data-count="86" data-suffix="٪">٨٦٪</strong>
+                        <span>نسبة تركيز يومية موثقة</span>
+                    </div>
+                    <div class="success-item reveal" style="--reveal-delay:160ms">
+                        <strong data-count="7" data-suffix=" أيام">٧ أيام</strong>
+                        <span>سلسلة إنتاجية مستمرة</span>
+                    </div>
+                    <div class="success-item reveal" style="--reveal-delay:240ms">
+                        <strong data-count="1" data-suffix=" هدف">١ هدف</strong>
+                        <span>أقرب لأن يصبح واقعاً</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== FAQ ===================== -->
+        <section class="section" id="faq" aria-labelledby="faqTitle">
+            <div class="section-head reveal">
+                <div class="section-kicker">أسئلة شائعة</div>
+                <h2 id="faqTitle">كل ما تحتاج معرفته</h2>
+                <p>إجابات سريعة عن نظامكو ومساعد سند وطريقة البدء.</p>
+            </div>
+
+            <div class="faq">
+                <details class="faq-item reveal" open>
+                    <summary>ما هو نظامكو؟</summary>
+                    <p>نظامكو منصة عربية ذكية تجمع المهام والعادات والأهداف والمراجعات اليومية في نظام واحد، مع مساعد تنفيذي شخصي اسمه سند.</p>
+                </details>
+                <details class="faq-item reveal" style="--reveal-delay:80ms">
+                    <summary>هل يمكنني البدء مجاناً؟</summary>
+                    <p>نعم، يمكنك إنشاء حساب مجاني والبدء في تنظيم يومك فوراً دون الحاجة إلى بطاقة دفع.</p>
+                </details>
+                <details class="faq-item reveal" style="--reveal-delay:160ms">
+                    <summary>كيف يساعدني مساعد سند؟</summary>
+                    <p>يمكنك أن تطلب من سند إضافة أو إكمال المهام، أو بناء خطة يومية، أو متابعة أسبوعية، مباشرة من المحادثة.</p>
+                </details>
+            </div>
+        </section>
+
+        <!-- ===================== CTA ===================== -->
+        <section class="cta reveal" aria-labelledby="ctaTitle">
+            <h2 id="ctaTitle">ابدأ يومك بصورة أوضح</h2>
+            <p>أنشئ حسابك، واسمح لنظامكو بتجميع خطتك وتنفيذ أول خطواتك.</p>
+            <a class="btn btn-primary btn-lg" href="register.html">أنشئ حسابك مجاناً</a>
+        </section>
+    </main>
+
+    <!-- ===================== Footer ===================== -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <a class="brand" href="#top" aria-label="نظامكو">
+                <span class="brand-mark" aria-hidden="true">ن</span>
+                <span>نظامكو</span>
+            </a>
+            <nav class="footer-links" aria-label="روابط التذييل">
+                <a href="#features">المنصة</a>
+                <a href="#results">النتائج</a>
+                <a href="#faq">الأسئلة</a>
+                <a href="login.html">تسجيل الدخول</a>
+            </nav>
+            <p class="footer-copy">© <span id="year"></span> نظامكو — جميع الحقوق محفوظة</p>
         </div>
-        <div id="users-list" class="users-list"></div>
-      </section>
+    </footer>
 
-      <section id="companies-panel" class="admin-card" hidden>
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">إدارة المؤسسات</p>
-            <h3>الشركات</h3>
-          </div>
-          <button id="create-company-btn" class="primary-btn" type="button">+ شركة جديدة</button>
-        </div>
-        <div id="companies-list" class="users-list"></div>
-      </section>
-    </section>
-  </main>
+    <script>
+    (function () {
+        'use strict';
 
-  <div id="modal-container"></div>
-  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+        var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
-  <script type="module" src="app.js"></script>
+        /* ============================================================
+           1) Session-aware navigation
+        ============================================================ */
+        function getSession() {
+            try {
+                var raw = localStorage.getItem('nezamko_session');
+                if (!raw) return null;
+                var session = JSON.parse(raw);
+                if (!session || !session.token || !session.user_id) return null;
+                if (session.expires_at && Date.now() >= new Date(session.expires_at).getTime()) {
+                    localStorage.removeItem('nezamko_session');
+                    localStorage.removeItem('nezamko_user');
+                    return null;
+                }
+                return session;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        if (window.location.hash === '#logout') {
+            localStorage.removeItem('nezamko_session');
+            localStorage.removeItem('nezamko_user');
+            history.replaceState(null, '', window.location.pathname);
+        }
+
+        if (getSession()) {
+            var navLogin = document.getElementById('navLogin');
+            var navStart = document.getElementById('navStart');
+            var mobileLogin = document.getElementById('mobileLogin');
+            var mobileStart = document.getElementById('mobileStart');
+
+            if (navLogin) { navLogin.textContent = 'لوحة التحكم'; navLogin.href = 'dashboard.html'; }
+            if (navStart) { navStart.textContent = 'ابدأ يومك'; navStart.href = 'dashboard.html'; }
+            if (mobileLogin) { mobileLogin.textContent = 'لوحة التحكم'; mobileLogin.href = 'dashboard.html'; }
+            if (mobileStart) { mobileStart.textContent = 'ابدأ يومك'; mobileStart.href = 'dashboard.html'; }
+        }
+
+        /* ============================================================
+           2) Scroll progress + navbar state
+        ============================================================ */
+        var scrollBar = document.getElementById('scrollBar');
+        var nav = document.getElementById('mainNav');
+        var ticking = false;
+
+        function onScroll() {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(function () {
+                var doc = document.documentElement;
+                var scrollTop = doc.scrollTop || document.body.scrollTop;
+                var scrollHeight = (doc.scrollHeight - doc.clientHeight) || 1;
+                var progress = Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100));
+                if (scrollBar) scrollBar.style.width = progress + '%';
+                if (nav) nav.classList.toggle('is-scrolled', scrollTop > 8);
+                ticking = false;
+            });
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        /* ============================================================
+           3) Mobile menu
+        ============================================================ */
+        var navToggle = document.getElementById('navToggle');
+        var mobileMenu = document.getElementById('mobileMenu');
+
+        function setMenu(open) {
+            if (!mobileMenu || !navToggle) return;
+            mobileMenu.classList.toggle('is-open', open);
+            navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            navToggle.setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
+        }
+
+        if (navToggle) {
+            navToggle.addEventListener('click', function () {
+                var isOpen = mobileMenu.classList.contains('is-open');
+                setMenu(!isOpen);
+            });
+        }
+        if (mobileMenu) {
+            mobileMenu.querySelectorAll('a').forEach(function (a) {
+                a.addEventListener('click', function () { setMenu(false); });
+            });
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') setMenu(false);
+        });
+        document.addEventListener('click', function (e) {
+            if (!mobileMenu || !navToggle) return;
+            if (!mobileMenu.classList.contains('is-open')) return;
+            if (mobileMenu.contains(e.target) || navToggle.contains(e.target)) return;
+            setMenu(false);
+        });
+
+        /* ============================================================
+           4) Reveal on scroll (IntersectionObserver)
+        ============================================================ */
+        var reveals = document.querySelectorAll('.reveal');
+        if (prefersReduced || !('IntersectionObserver' in window)) {
+            reveals.forEach(function (el) { el.classList.add('is-visible'); });
+        } else {
+            var revealObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+            reveals.forEach(function (el) { revealObserver.observe(el); });
+        }
+
+        /* ============================================================
+           5) Count-up numbers
+        ============================================================ */
+        function toArabicDigits(n) {
+            return String(n).replace(/[0-9]/g, function (d) {
+                return '٠١٢٣٤٥٦٧٨٩'[d];
+            });
+        }
+
+        var counters = document.querySelectorAll('[data-count]');
+        if (counters.length) {
+            var runCounter = function (el) {
+                var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+                var suffix = el.getAttribute('data-suffix') || '';
+                if (prefersReduced) {
+                    el.textContent = toArabicDigits(target) + suffix;
+                    return;
+                }
+                var duration = 1200;
+                var start = performance.now();
+                function step(now) {
+                    var t = Math.min(1, (now - start) / duration);
+                    var eased = 1 - Math.pow(1 - t, 3);
+                    var value = Math.round(target * eased);
+                    el.textContent = toArabicDigits(value) + suffix;
+                    if (t < 1) requestAnimationFrame(step);
+                }
+                requestAnimationFrame(step);
+            };
+
+            if (!('IntersectionObserver' in window)) {
+                counters.forEach(runCounter);
+            } else {
+                var counterObserver = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            runCounter(entry.target);
+                            counterObserver.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.5 });
+                counters.forEach(function (el) { counterObserver.observe(el); });
+            }
+        }
+
+        /* ============================================================
+           6) 3D Tilt on dashboard preview (desktop only)
+        ============================================================ */
+        var preview = document.getElementById('dashboardPreview');
+        var stage = preview ? preview.parentElement : null;
+        var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        if (preview && stage && canHover && !prefersReduced) {
+            var maxTilt = 6;
+            stage.addEventListener('mousemove', function (e) {
+                var rect = stage.getBoundingClientRect();
+                var relX = (e.clientX - rect.left) / rect.width - 0.5;
+                var relY = (e.clientY - rect.top) / rect.height - 0.5;
+                var rotY = relX * maxTilt * 2;
+                var rotX = -relY * maxTilt * 2;
+                preview.style.transform =
+                    'rotateY(' + (rotY - 2) + 'deg) rotateX(' + (rotX + 1) + 'deg) translateZ(0)';
+            });
+            stage.addEventListener('mouseleave', function () {
+                preview.style.transform = '';
+            });
+        }
+
+        /* ============================================================
+           7) Footer year
+        ============================================================ */
+        var yearEl = document.getElementById('year');
+        if (yearEl) yearEl.textContent = new Date().getFullYear();
+    })();
+    </script>
 </body>
 </html>

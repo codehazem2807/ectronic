@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>الأهداف - نظامكو</title>
+    <meta name="description" content="حدد أهدافك وحققها خطوة بخطوة - نظامكو">
+
+    <meta name="theme-color" content="#6366F1">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        /* Goals page styles */
+        .goals-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            margin-bottom: 24px;
+            width: fit-content;
+            flex-wrap: wrap;
+        }
+
+        .goals-tab {
+            padding: 8px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .goals-tab:hover { color: var(--text-primary); background: var(--bg-secondary); }
+
+        .goals-tab.active {
+            background: var(--gradient-primary);
+            color: #FFFFFF;
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.3);
+        }
+
+        .goals-tab .tab-count {
+            font-size: 11px;
+            padding: 2px 7px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .goals-tab:not(.active) .tab-count {
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+        }
+
+        .goals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 16px;
+        }
+
+        .goal-card {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .goal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            inset-inline-start: 0;
+            right: 0;
+            height: 4px;
+            background: var(--goal-color, #10B981);
+        }
+
+        .goal-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            border-color: var(--border-light);
+        }
+
+        .goal-card.completed {
+            opacity: 0.75;
+        }
+
+        .goal-card.completed::after {
+            content: '✓ مكتمل';
+            position: absolute;
+            top: 14px;
+            inset-inline-end: 14px;
+            padding: 4px 10px;
+            background: var(--gradient-success);
+            color: #FFFFFF;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 999px;
+        }
+
+        .goal-card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .goal-icon-wrap {
+            width: 54px;
+            height: 54px;
+            border-radius: 12px;
+            background: var(--goal-color, #10B981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+            color: #FFFFFF;
+        }
+
+        .goal-info { flex: 1; min-width: 0; }
+
+        .goal-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            line-height: 1.35;
+        }
+
+        .goal-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .goal-type-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        .goal-type-badge.short_term {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10B981;
+        }
+
+        .goal-type-badge.long_term {
+            background: rgba(99, 102, 241, 0.15);
+            color: #6366F1;
+        }
+
+        .goal-progress {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .goal-progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .goal-progress-percent {
+            color: var(--goal-color, #10B981);
+            font-weight: 900;
+        }
+
+        .goal-progress-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-tertiary);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .goal-progress-fill {
+            height: 100%;
+            background: var(--goal-color, #10B981);
+            border-radius: 999px;
+            transition: width 0.4s;
+        }
+
+        .goal-milestones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .milestone-dot {
+            width: 24px;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--bg-tertiary);
+        }
+
+        .milestone-dot.done { background: var(--goal-color, #10B981); }
+
+        .goal-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-color);
+            font-size: 12px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        .goal-actions {
+            display: flex;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .goal-actions .btn { flex: 1; }
+        .goal-actions .btn-icon-only { flex: 0 0 auto; padding: 8px 12px; }
+
+        /* Type Toggle */
+        .type-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .type-option {
+            padding: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            background: var(--bg-secondary);
+        }
+
+        .type-option.selected.short_term {
+            border-color: #10B981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .type-option.selected.long_term {
+            border-color: #6366F1;
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .type-option .type-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+        .type-option .type-title { font-size: 14px; font-weight: 700; }
+        .type-option .type-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+        /* Icon + Color Picker */
+        .icon-picker, .color-picker {
+            display: grid;
+            gap: 8px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .icon-picker { grid-template-columns: repeat(8, 1fr); }
+        .color-picker { grid-template-columns: repeat(8, 1fr); }
+
+        .icon-option, .color-option {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            background: var(--bg-tertiary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+
+        .icon-option:hover, .color-option:hover { transform: scale(1.1); }
+
+        .icon-option.selected, .color-option.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Progress Slider */
+        .progress-slider-wrap {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+        }
+
+        .progress-slider {
+            flex: 1;
+            height: 8px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--bg-tertiary);
+            border-radius: 999px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .progress-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            cursor: pointer;
+            border: 2px solid var(--bg-card);
+        }
+
+        .progress-value-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--primary);
+            min-width: 70px;
+            text-align: center;
+        }
+
+        /* Milestones List */
+        .milestones-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .milestone-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        .milestone-item.done { opacity: 0.6; }
+
+        .milestone-checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border-light);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            background: var(--bg-input);
+            font-size: 13px;
+            color: transparent;
+        }
+
+        .milestone-checkbox.checked {
+            background: var(--gradient-success);
+            border-color: var(--success);
+            color: #FFFFFF;
+        }
+
+        .milestone-text {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .milestone-item.done .milestone-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .milestone-remove {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .milestone-remove:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: #EF4444;
+        }
+
+        .add-milestone-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .add-milestone-row input { flex: 1; }
+
+        /* Empty */
+        .goals-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 64px 24px;
+            background: var(--bg-card);
+            border: 2px dashed var(--border-color);
+            border-radius: 14px;
+        }
+
+        .goals-empty-icon { font-size: 64px; margin-bottom: 16px; opacity: 0.7; }
+        .goals-empty-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+        .goals-empty-desc { color: var(--text-muted); margin-bottom: 20px; }
+
+        /* Stats */
+        .goals-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .goal-stat-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+        }
+
+        .goal-stat-card-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #FFFFFF;
+            flex-shrink: 0;
+        }
+
+        .goal-stat-card-value {
+            font-size: 28px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .goal-stat-card-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 640px) {
+            .goals-grid { grid-template-columns: 1fr; }
+            .icon-picker, .color-picker { grid-template-columns: repeat(6, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+        <button class="sidebar-expand-btn" id="sidebarExpandBtn" type="button">☰</button>
+
+        <!-- SIDEBAR (ديناميكي) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">
+                    <div class="sidebar-logo-icon" title="نظامكو">ن</div>
+                    <span class="sidebar-logo-text">نظامكو</span>
+                </a>
+                <button class="sidebar-toggle" id="sidebarToggle" type="button">☰</button>
+            </div>
+
+            <!-- السايدبار بيتولد ديناميكيًا -->
+            <div class="sidebar-body"></div>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-xp">
+                    <div class="sidebar-xp-header">
+                        <span class="sidebar-xp-level">المستوى <span data-user-level>1</span></span>
+                        <span><span data-user-xp>0</span> XP</span>
+                    </div>
+                    <div class="sidebar-xp-bar">
+                        <div class="sidebar-xp-fill" data-xp-fill style="width: 0%"></div>
+                    </div>
+                </div>
+                <a href="profile.html" class="sidebar-user">
+                    <div class="avatar avatar-sm" data-user-avatar>؟</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" data-user-name>مستخدم</div>
+                        <div class="sidebar-user-role">عرض الملف</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- MAIN -->
+        <main class="main">
+            <header class="topbar">
+                <button class="topbar-menu-btn" id="mobileMenuBtn" type="button">☰</button>
+                <nav class="breadcrumb">
+                    <span class="breadcrumb-item">الرئيسية</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item active">الأهداف</span>
+                </nav>
+                <div class="topbar-actions">
+                    <button class="topbar-action" id="themeToggle" type="button">🌙</button>
+                    <button class="topbar-action" type="button" data-logout title="تسجيل خروج">🚪</button>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="page-header">
+                    <div class="page-header-info">
+                        <h1 class="page-title">
+                            <span class="icon">🎯</span>
+                            <span>الأهداف</span>
+                        </h1>
+                        <p class="page-subtitle">حدد أهدافك، قسّمها لخطوات، وحققها واحدة واحدة</p>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" id="newGoalBtn" type="button">➕ هدف جديد</button>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="goals-stats">
+                    <div class="goal-stat-card">
+                        <div class="goal-stat-card-icon">🎯</div>
+                        <div>
+                            <div class="goal-stat-card-value" id="statActive">0</div>
+                            <div class="goal-stat-card-label">أهداف نشطة</div>
+                        </div>
+                    </div>
+                    <div class="goal-stat-card">
+                        <div class="goal-stat-card-icon" style="background: var(--gradient-success);">✓</div>
+                        <div>
+                            <div class="goal-stat-card-value" id="statCompleted">0</div>
+                            <div class="goal-stat-card-label">مكتملة</div>
+                        </div>
+                    </div>
+                    <div class="goal-stat-card">
+                        <div class="goal-stat-card-icon" style="background: var(--gradient-warning);">📈</div>
+                        <div>
+                            <div class="goal-stat-card-value" id="statAvg">0%</div>
+                            <div class="goal-stat-card-label">متوسط التقدم</div>
+                        </div>
+                    </div>
+                    <div class="goal-stat-card">
+                        <div class="goal-stat-card-icon" style="background: var(--gradient-danger);">⏰</div>
+                        <div>
+                            <div class="goal-stat-card-value" id="statDueSoon">0</div>
+                            <div class="goal-stat-card-label">قريبة الاستحقاق</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="goals-tabs">
+                    <button class="goals-tab active" data-filter="all" type="button">
+                        🎯 الكل <span class="tab-count" id="tabCountAll">0</span>
+                    </button>
+                    <button class="goals-tab" data-filter="short_term" type="button">
+                        ⚡ قصيرة المدى <span class="tab-count" id="tabCountShort">0</span>
+                    </button>
+                    <button class="goals-tab" data-filter="long_term" type="button">
+                        🏔️ طويلة المدى <span class="tab-count" id="tabCountLong">0</span>
+                    </button>
+                    <button class="goals-tab" data-filter="completed" type="button">
+                        ✅ مكتملة <span class="tab-count" id="tabCountCompleted">0</span>
+                    </button>
+                </div>
+
+                <div class="goals-grid" id="goalsGrid">
+                    <div class="goals-empty">
+                        <div class="goals-empty-icon">⏳</div>
+                        <h3 class="goals-empty-title">جاري التحميل...</h3>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- GOAL MODAL -->
+    <div class="modal-backdrop hidden" id="goalModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title" id="goalModalTitle">➕ هدف جديد</h3>
+                <button class="modal-close" type="button" data-close-goal-modal>✕</button>
+            </div>
+
+            <div class="modal-body">
+                <form id="goalForm" autocomplete="off">
+                    <div class="form-group">
+                        <label class="form-label">نوع الهدف</label>
+                        <div class="type-toggle" id="typeToggle">
+                            <div class="type-option selected short_term" data-type="short_term">
+                                <span class="type-icon">⚡</span>
+                                <div class="type-title">قصير المدى</div>
+                                <div class="type-desc">أيام أو أسابيع</div>
+                            </div>
+                            <div class="type-option" data-type="long_term">
+                                <span class="type-icon">🏔️</span>
+                                <div class="type-title">طويل المدى</div>
+                                <div class="type-desc">شهور أو سنين</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">عنوان الهدف <span class="required">*</span></label>
+                        <input type="text" class="input" id="goalTitle" placeholder="مثال: أتعلم JavaScript" maxlength="120">
+                        <span class="form-error" id="goalTitleError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الوصف (اختياري)</label>
+                        <textarea class="textarea" id="goalDescription" placeholder="ليه الهدف ده مهم؟" rows="3" maxlength="500"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الأيقونة</label>
+                        <div class="icon-picker" id="iconPicker"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">اللون</label>
+                        <div class="color-picker" id="colorPicker"></div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">التصنيف</label>
+                            <select class="select" id="goalCategory">
+                                <option value="personal">شخصي</option>
+                                <option value="career">مهني</option>
+                                <option value="health">صحة</option>
+                                <option value="education">تعليم</option>
+                                <option value="finance">مالي</option>
+                                <option value="creative">إبداعي</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">التاريخ المستهدف</label>
+                            <input type="date" class="input" id="goalTargetDate">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">التقدم الحالي</label>
+                        <div class="progress-slider-wrap">
+                            <input type="range" class="progress-slider" id="goalProgress" min="0" max="100" value="0">
+                            <span class="progress-value-display" id="goalProgressValue">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">المراحل (Milestones)</label>
+                        <div class="milestones-list" id="milestonesList"></div>
+                        <div class="add-milestone-row">
+                            <input type="text" class="input" id="newMilestoneInput" placeholder="أضف مرحلة...">
+                            <button type="button" class="btn btn-secondary" id="addMilestoneBtn">➕</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-ghost" type="button" data-close-goal-modal>إلغاء</button>
+                <button class="btn btn-primary" type="button" id="saveGoalBtn">حفظ الهدف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+    <script>
+    /* ============================================================
+       Goals Page Logic
+       ============================================================ */
+    (function () {
+        'use strict';
+
+        if (!window.Nezamko) return;
+
+        var Auth = Nezamko.Auth;
+        var SB = Nezamko.SB;
+        var Toast = Nezamko.Toast;
+        var Helpers = Nezamko.Helpers;
+        var UI = Nezamko.UI;
+        var XP = Nezamko.XP;
+        var Motivation = Nezamko.Motivation;
+        var Modal = Nezamko.Modal;
+
+        if (!Auth.requireAuth()) return;
+
+        var $ = Helpers.$;
+
+        var ICONS = ['🎯', '🚀', '💪', '📚', '🏆', '💼', '💰', '🎨', '❤️', '🧠', '🏃', '🌍', '🎓', '💡', '🔥', '⭐'];
+        var COLORS = ['#6366F1', '#8B5CF6', '#EC4899', '#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#06B6D4', '#14B8A6', '#84CC16', '#F97316', '#DC2626'];
+
+        var CATEGORY_LABELS = {
+            personal: 'شخصي',
+            career: 'مهني',
+            health: 'صحة',
+            education: 'تعليم',
+            finance: 'مالي',
+            creative: 'إبداعي'
+        };
+
+        var state = {
+            user: null,
+            goals: [],
+            filter: 'all',
+            editingId: null,
+            selectedType: 'short_term',
+            selectedIcon: '🎯',
+            selectedColor: '#10B981',
+            milestones: [],
+            progressValue: 0
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            state.user = Auth.getUser();
+
+            // ⚠️ السايدبار الأول
+            UI.renderSidebar();
+
+            UI.renderUser();
+            UI.initThemeToggle('#themeToggle');
+            UI.highlightActiveLink();
+            UI.initLogout();
+            UI.initSidebar();   // ← الموحدة
+
+            buildIconPicker();
+            buildColorPicker();
+            bindEvents();
+            loadGoals();
+        });
+
+        // Pickers
+        function buildIconPicker() {
+            var picker = $('#iconPicker');
+            picker.innerHTML = ICONS.map(function (icon) {
+                return '<div class="icon-option ' + (icon === state.selectedIcon ? 'selected' : '') + '" data-icon="' + icon + '">' + icon + '</div>';
+            }).join('');
+
+            Helpers.$$('#iconPicker .icon-option').forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    Helpers.$$('#iconPicker .icon-option').forEach(function (o) { o.classList.remove('selected'); });
+                    opt.classList.add('selected');
+                    state.selectedIcon = opt.dataset.icon;
+                });
+            });
+        }
+
+        function buildColorPicker() {
+            var picker = $('#colorPicker');
+            picker.innerHTML = COLORS.map(function (c) {
+                return '<div class="color-option ' + (c === state.selectedColor ? 'selected' : '') + '" style="background: ' + c + ';" data-color="' + c + '"></div>';
+            }).join('');
+
+            Helpers.$$('#colorPicker .color-option').forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    Helpers.$$('#colorPicker .color-option').forEach(function (o) { o.classList.remove('selected'); });
+                    opt.classList.add('selected');
+                    state.selectedColor = opt.dataset.color;
+                });
+            });
+        }
+
+        // Bind
+        function bindEvents() {
+            $('#newGoalBtn').addEventListener('click', function () { openGoalModal(); });
+
+            Helpers.$$('.goals-tab').forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    Helpers.$$('.goals-tab').forEach(function (t) { t.classList.remove('active'); });
+                    tab.classList.add('active');
+                    state.filter = tab.dataset.filter;
+                    renderGoals();
+                });
+            });
+
+            Helpers.$$('#typeToggle .type-option').forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    Helpers.$$('#typeToggle .type-option').forEach(function (o) { o.classList.remove('selected'); });
+                    opt.classList.add('selected');
+                    state.selectedType = opt.dataset.type;
+                });
+            });
+
+            $('#goalProgress').addEventListener('input', function (e) {
+                state.progressValue = parseInt(e.target.value);
+                $('#goalProgressValue').textContent = state.progressValue + '%';
+            });
+
+            $('#addMilestoneBtn').addEventListener('click', addMilestoneFromInput);
+            $('#newMilestoneInput').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addMilestoneFromInput();
+                }
+            });
+
+            $('#saveGoalBtn').addEventListener('click', saveGoal);
+
+            Helpers.$$('[data-close-goal-modal]').forEach(function (btn) {
+                btn.addEventListener('click', closeGoalModal);
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !$('#goalModal').classList.contains('hidden')) closeGoalModal();
+            });
+        }
+
+        // Load
+        function loadGoals() {
+            return SB.select('goals', 'user_id=eq.' + state.user.id + '&order=status.asc,created_at.desc')
+                .then(function (goals) {
+                    state.goals = goals || [];
+                    updateStats();
+                    updateTabCounts();
+                    renderGoals();
+                }).catch(function (e) {
+                    console.error(e);
+                    Toast.error('مش قادرين نجيب الأهداف');
+                });
+        }
+
+        function updateStats() {
+            var active = state.goals.filter(function (g) { return g.status === 'active'; });
+            var completed = state.goals.filter(function (g) { return g.status === 'completed'; }).length;
+            var avgProgress = active.length > 0
+                ? Math.round(active.reduce(function (s, g) { return s + (g.progress || 0); }, 0) / active.length)
+                : 0;
+
+            var weekFromNow = Date.now() + 7 * 24 * 60 * 60 * 1000;
+            var dueSoon = active.filter(function (g) {
+                if (!g.target_date) return false;
+                var t = new Date(g.target_date).getTime();
+                return t >= Date.now() && t <= weekFromNow;
+            }).length;
+
+            $('#statActive').textContent = active.length;
+            $('#statCompleted').textContent = completed;
+            $('#statAvg').textContent = avgProgress + '%';
+            $('#statDueSoon').textContent = dueSoon;
+        }
+
+        function updateTabCounts() {
+            var short = state.goals.filter(function (g) { return g.type === 'short_term'; }).length;
+            var long = state.goals.filter(function (g) { return g.type === 'long_term'; }).length;
+            var completed = state.goals.filter(function (g) { return g.status === 'completed'; }).length;
+            $('#tabCountAll').textContent = state.goals.length;
+            $('#tabCountShort').textContent = short;
+            $('#tabCountLong').textContent = long;
+            $('#tabCountCompleted').textContent = completed;
+        }
+
+        function renderGoals() {
+            var list = state.goals;
+            if (state.filter === 'short_term') list = list.filter(function (g) { return g.type === 'short_term' && g.status !== 'completed'; });
+            else if (state.filter === 'long_term') list = list.filter(function (g) { return g.type === 'long_term' && g.status !== 'completed'; });
+            else if (state.filter === 'completed') list = list.filter(function (g) { return g.status === 'completed'; });
+            else list = list.filter(function (g) { return g.status !== 'completed'; });
+
+            var grid = $('#goalsGrid');
+
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="goals-empty"><div class="goals-empty-icon">🎯</div><h3 class="goals-empty-title">مفيش أهداف</h3><p class="goals-empty-desc">حدد هدفك الأول، وقسّمه لخطوات صغيرة</p><button class="btn btn-primary" onclick="document.getElementById(\'newGoalBtn\').click()">➕ إضافة هدف جديد</button></div>';
+                return;
+            }
+
+            grid.innerHTML = list.map(renderGoalCard).join('');
+            bindCardActions();
+        }
+
+        function renderGoalCard(goal) {
+            var type = goal.type || 'short_term';
+            var icon = goal.icon || '🎯';
+            var color = goal.color || '#10B981';
+            var progress = goal.progress || 0;
+            var milestones = Array.isArray(goal.milestones) ? goal.milestones : [];
+            var doneMilestones = milestones.filter(function (m) { return m.done; }).length;
+
+            var isCompleted = goal.status === 'completed';
+
+            var dueMeta = '';
+            if (goal.target_date) {
+                var daysLeft = Math.ceil((new Date(goal.target_date).getTime() - Date.now()) / (24*60*60*1000));
+                if (isCompleted) {
+                    dueMeta = '<span>📅 ' + Helpers.formatDateShort(goal.target_date) + '</span>';
+                } else if (daysLeft < 0) {
+                    dueMeta = '<span style="color:#EF4444;">📅 متأخر ' + Math.abs(daysLeft) + ' يوم</span>';
+                } else if (daysLeft <= 7) {
+                    dueMeta = '<span style="color:#F59E0B;">📅 باقي ' + daysLeft + ' يوم</span>';
+                } else {
+                    dueMeta = '<span>📅 ' + Helpers.formatDateShort(goal.target_date) + '</span>';
+                }
+            }
+
+            var milestonesHtml = '';
+            if (milestones.length > 0) {
+                milestonesHtml = '<div class="goal-milestones">' +
+                    milestones.map(function (m) {
+                        return '<div class="milestone-dot ' + (m.done ? 'done' : '') + '" style="' + (m.done ? 'background:' + color : '') + '"></div>';
+                    }).join('') + '</div>';
+            }
+
+            return '<div class="goal-card ' + (isCompleted ? 'completed' : '') + '" style="--goal-color: ' + color + ';" data-goal-id="' + goal.id + '">' +
+                '<div class="goal-card-header">' +
+                '<div class="goal-icon-wrap" style="background: ' + color + ';">' + Helpers.escapeHtml(icon) + '</div>' +
+                '<div class="goal-info">' +
+                '<div class="goal-title">' + Helpers.escapeHtml(goal.title) + '</div>' +
+                (goal.description ? '<div class="goal-desc">' + Helpers.escapeHtml(goal.description) + '</div>' : '') +
+                '</div>' +
+                '<span class="goal-type-badge ' + type + '">' + (type === 'short_term' ? 'قصير' : 'طويل') + '</span>' +
+                '</div>' +
+                '<div class="goal-progress">' +
+                '<div class="goal-progress-header">' +
+                '<span>التقدم</span>' +
+                '<span class="goal-progress-percent" style="color: ' + color + ';">' + progress + '%</span>' +
+                '</div>' +
+                '<div class="goal-progress-bar">' +
+                '<div class="goal-progress-fill" style="width: ' + progress + '%; background: ' + color + ';"></div>' +
+                '</div>' +
+                '</div>' +
+                milestonesHtml +
+                '<div class="goal-meta">' +
+                '<span>📁 ' + (CATEGORY_LABELS[goal.category] || 'شخصي') + '</span>' +
+                (milestones.length > 0 ? '<span>🎯 ' + doneMilestones + '/' + milestones.length + '</span>' : '') +
+                dueMeta +
+                '</div>' +
+                '<div class="goal-actions">' +
+                '<button class="btn btn-secondary btn-sm" data-action="progress">📊 تحديث التقدم</button>' +
+                '<button class="btn btn-ghost btn-icon-only" data-action="edit">✏️</button>' +
+                '<button class="btn btn-ghost btn-icon-only" data-action="delete">🗑️</button>' +
+                '</div>' +
+                '</div>';
+        }
+
+        function bindCardActions() {
+            Helpers.$$('.goal-card').forEach(function (card) {
+                card.addEventListener('click', function (e) {
+                    if (e.target.closest('button')) return;
+                    var id = card.dataset.goalId;
+                    openGoalModal(id);
+                });
+            });
+
+            Helpers.$$('[data-action="progress"]').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var id = btn.closest('[data-goal-id]').dataset.goalId;
+                    quickUpdateProgress(id);
+                });
+            });
+
+            Helpers.$$('[data-action="edit"]').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var id = btn.closest('[data-goal-id]').dataset.goalId;
+                    openGoalModal(id);
+                });
+            });
+
+            Helpers.$$('[data-action="delete"]').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var id = btn.closest('[data-goal-id]').dataset.goalId;
+                    deleteGoal(id);
+                });
+            });
+        }
+
+        function quickUpdateProgress(id) {
+            var goal = state.goals.find(function (g) { return g.id === id; });
+            if (!goal) return;
+
+            var current = goal.progress || 0;
+            var result = prompt('التقدم الحالي: ' + current + '%\nاكتب النسبة الجديدة (0-100):', current);
+            if (result === null) return;
+
+            var newProgress = Math.max(0, Math.min(100, parseInt(result) || 0));
+
+            var patch = { progress: newProgress };
+            if (newProgress >= 100 && goal.status !== 'completed') {
+                patch.status = 'completed';
+            }
+
+            SB.update('goals', 'id=eq.' + id, patch).then(function () {
+                goal.progress = newProgress;
+                if (patch.status) goal.status = patch.status;
+
+                if (newProgress >= 100 && patch.status === 'completed') {
+                    if (Motivation) Motivation.celebrate('🎉 حققت هدفك: ' + goal.title + '!');
+                    if (XP) XP.reward('goal_completed');
+                } else {
+                    Toast.success('تم تحديث التقدم: ' + newProgress + '%');
+                }
+
+                updateStats();
+                updateTabCounts();
+                renderGoals();
+            }).catch(function () {
+                Toast.error('حصل خطأ');
+            });
+        }
+
+        // Milestones
+        function addMilestoneFromInput() {
+            var input = $('#newMilestoneInput');
+            var text = input.value.trim();
+            if (!text) return;
+            state.milestones.push({ text: text, done: false });
+            input.value = '';
+            renderMilestones();
+        }
+
+        function renderMilestones() {
+            var list = $('#milestonesList');
+            if (state.milestones.length === 0) {
+                list.innerHTML = '';
+                return;
+            }
+
+            list.innerHTML = state.milestones.map(function (m, idx) {
+                return '<div class="milestone-item ' + (m.done ? 'done' : '') + '">' +
+                    '<div class="milestone-checkbox ' + (m.done ? 'checked' : '') + '" data-idx="' + idx + '">' + (m.done ? '✓' : '') + '</div>' +
+                    '<div class="milestone-text">' + Helpers.escapeHtml(m.text) + '</div>' +
+                    '<button type="button" class="milestone-remove" data-remove="' + idx + '">✕</button>' +
+                    '</div>';
+            }).join('');
+
+            Helpers.$$('#milestonesList .milestone-checkbox').forEach(function (cb) {
+                cb.addEventListener('click', function () {
+                    var idx = parseInt(cb.dataset.idx);
+                    state.milestones[idx].done = !state.milestones[idx].done;
+                    renderMilestones();
+                });
+            });
+
+            Helpers.$$('#milestonesList .milestone-remove').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var idx = parseInt(btn.dataset.remove);
+                    state.milestones.splice(idx, 1);
+                    renderMilestones();
+                });
+            });
+        }
+
+        // Modal
+        function openGoalModal(id) {
+            state.editingId = id || null;
+            state.milestones = [];
+            state.progressValue = 0;
+
+            $('#goalForm').reset();
+            $('#goalTitleError').textContent = '';
+            $('#milestonesList').innerHTML = '';
+            $('#goalProgress').value = 0;
+            $('#goalProgressValue').textContent = '0%';
+
+            if (id) {
+                var g = state.goals.find(function (x) { return x.id === id; });
+                if (!g) return;
+
+                $('#goalModalTitle').textContent = '✏️ تعديل الهدف';
+                $('#goalTitle').value = g.title || '';
+                $('#goalDescription').value = g.description || '';
+                $('#goalCategory').value = g.category || 'personal';
+                $('#goalTargetDate').value = g.target_date ? g.target_date.split('T')[0] : '';
+                state.progressValue = g.progress || 0;
+                $('#goalProgress').value = state.progressValue;
+                $('#goalProgressValue').textContent = state.progressValue + '%';
+
+                state.selectedType = g.type || 'short_term';
+                state.selectedIcon = g.icon || '🎯';
+                state.selectedColor = g.color || '#10B981';
+                state.milestones = Array.isArray(g.milestones) ? JSON.parse(JSON.stringify(g.milestones)) : [];
+
+                Helpers.$$('#typeToggle .type-option').forEach(function (o) {
+                    o.classList.toggle('selected', o.dataset.type === state.selectedType);
+                });
+
+                buildIconPicker();
+                buildColorPicker();
+                renderMilestones();
+            } else {
+                $('#goalModalTitle').textContent = '➕ هدف جديد';
+                state.selectedType = 'short_term';
+                state.selectedIcon = '🎯';
+                state.selectedColor = '#10B981';
+
+                Helpers.$$('#typeToggle .type-option').forEach(function (o) {
+                    o.classList.toggle('selected', o.dataset.type === 'short_term');
+                });
+
+                buildIconPicker();
+                buildColorPicker();
+            }
+
+            $('#goalModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            setTimeout(function () { $('#goalTitle').focus(); }, 150);
+        }
+
+        function closeGoalModal() {
+            $('#goalModal').classList.add('hidden');
+            document.body.style.overflow = '';
+            state.editingId = null;
+            state.milestones = [];
+        }
+
+        function saveGoal() {
+            var title = $('#goalTitle').value.trim();
+            if (!title) {
+                $('#goalTitleError').textContent = 'لازم تكتب عنوان';
+                $('#goalTitle').focus();
+                return;
+            }
+
+            var progress = state.progressValue;
+
+            var payload = {
+                user_id: state.user.id,
+                title: title,
+                description: $('#goalDescription').value.trim() || null,
+                type: state.selectedType,
+                category: $('#goalCategory').value,
+                target_date: $('#goalTargetDate').value || null,
+                progress: progress,
+                icon: state.selectedIcon,
+                color: state.selectedColor,
+                milestones: state.milestones,
+                status: progress >= 100 ? 'completed' : 'active'
+            };
+
+            var btn = $('#saveGoalBtn');
+            btn.disabled = true;
+            btn.textContent = 'جاري الحفظ...';
+
+            var op = state.editingId
+                ? SB.update('goals', 'id=eq.' + state.editingId, payload)
+                : SB.insert('goals', payload);
+
+            op.then(function () {
+                Toast.success(state.editingId ? 'تم التحديث' : 'تم الإضافة 🎯');
+                if (!state.editingId && XP) XP.reward('goal_created');
+                closeGoalModal();
+                loadGoals();
+            }).catch(function (e) {
+                console.error(e);
+                Toast.error('حصل خطأ');
+            }).finally(function () {
+                btn.disabled = false;
+                btn.textContent = 'حفظ الهدف';
+            });
+        }
+
+        function deleteGoal(id) {
+            var g = state.goals.find(function (x) { return x.id === id; });
+            if (!g) return;
+
+            Modal.confirm('هل تريد حذف "' + g.title + '"؟', 'تأكيد الحذف', 'حذف', 'إلغاء').then(function (ok) {
+                if (!ok) return;
+                SB.remove('goals', 'id=eq.' + id).then(function () {
+                    state.goals = state.goals.filter(function (x) { return x.id !== id; });
+                    updateStats();
+                    updateTabCounts();
+                    renderGoals();
+                    Toast.success('تم الحذف');
+                }).catch(function () {
+                    Toast.error('مش قادرين نحذف');
+                });
+            });
+        }
+
+    })();
+    </script>
+</body>
+</html>

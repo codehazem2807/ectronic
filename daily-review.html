@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>المراجعة اليومية - نظامكو</title>
+    <meta name="description" content="راجع يومك بـ 3 أسئلة وقيس إنتاجيتك - نظامكو">
+    <meta name="theme-color" content="#6366F1">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        /* ============================================
+           Daily Review Page Styles
+           ============================================ */
+
+        /* ---------- Today Hero ---------- */
+        .review-hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.08));
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-radius: 20px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .review-hero::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            inset-inline-start: -80px;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.25), transparent 70%);
+            pointer-events: none;
+        }
+
+        .review-hero.done {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(34, 197, 94, 0.08));
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .review-hero-content {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .review-hero-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #6366F1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .review-hero.done .review-hero-label {
+            color: #10B981;
+        }
+
+        .review-hero-title {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .review-hero-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .review-hero-emoji {
+            font-size: 72px;
+            line-height: 1;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ---------- Stats Row ---------- */
+        .review-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .review-stat {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .review-stat::before {
+            content: '';
+            position: absolute;
+            inset-inline-start: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--stat-color, #6366F1);
+        }
+
+        .review-stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--stat-color, #6366F1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            color: #FFFFFF;
+        }
+
+        .review-stat-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .review-stat-value {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .review-stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            font-weight: 500;
+        }
+
+        /* ---------- Layout ---------- */
+        .review-layout {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* ---------- Review Form Card ---------- */
+        .review-form-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 24px;
+        }
+
+        .review-form-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .review-form-title {
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .review-form-date {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Question Block */
+        .question-block {
+            margin-bottom: 20px;
+        }
+
+        .question-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .question-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .question-number.success { background: linear-gradient(135deg, #10B981, #22C55E); }
+        .question-number.danger  { background: linear-gradient(135deg, #EF4444, #F97316); }
+        .question-number.warning { background: linear-gradient(135deg, #F59E0B, #FBBF24); }
+
+        .question-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .question-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .question-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .question-block .textarea {
+            width: 100%;
+        }
+
+        /* Score Sliders */
+        .score-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .score-block {
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+        }
+
+        .score-block-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .score-block-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-block-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--score-color, #6366F1);
+            min-width: 50px;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .score-slider {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--bg-tertiary);
+            border-radius: 999px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .score-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--score-color, #6366F1);
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+            border: 3px solid var(--bg-card);
+        }
+
+        .score-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--score-color, #6366F1);
+            cursor: pointer;
+            border: 3px solid var(--bg-card);
+        }
+
+        .score-scale {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        /* Mood Picker */
+        .mood-picker-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .mood-pick {
+            padding: 12px 8px;
+            background: var(--bg-secondary);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .mood-pick:hover {
+            background: var(--bg-tertiary);
+            transform: translateY(-2px);
+        }
+
+        .mood-pick.selected {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+
+        .mood-pick.selected[data-mood="amazing"] { border-color: #10B981; background: rgba(16, 185, 129, 0.1); }
+        .mood-pick.selected[data-mood="good"]    { border-color: #22C55E; background: rgba(34, 197, 94, 0.1); }
+        .mood-pick.selected[data-mood="neutral"] { border-color: #F59E0B; background: rgba(245, 158, 11, 0.1); }
+        .mood-pick.selected[data-mood="bad"]     { border-color: #F97316; background: rgba(249, 115, 22, 0.1); }
+        .mood-pick.selected[data-mood="terrible"]{ border-color: #EF4444; background: rgba(239, 68, 68, 0.1); }
+
+        .mood-pick-icon {
+            font-size: 26px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .mood-pick-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        /* Save Button */
+        .review-save-wrap {
+            display: flex;
+            gap: 12px;
+            padding-top: 16px;
+            border-top: 2px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .review-save-wrap .btn {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        /* ---------- Side Panel ---------- */
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .side-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .side-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chart-body-sm {
+            position: relative;
+            height: 200px;
+        }
+
+        /* Recent Reviews */
+        .recent-review-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-inline-start: 3px solid var(--mood-color, #6366F1);
+        }
+
+        .recent-review-item:hover {
+            background: var(--bg-tertiary);
+            transform: translateX(-3px);
+        }
+
+        .recent-review-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .recent-mood {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .recent-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .recent-date {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .recent-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .recent-meta .dot {
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: var(--text-disabled);
+        }
+
+        .recent-score {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        /* Weekly Insight */
+        .weekly-insight {
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), transparent);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 14px;
+            margin-bottom: 16px;
+        }
+
+        .weekly-insight-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #6366F1;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .weekly-insight-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .insight-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .insight-item strong {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .insight-icon {
+            flex-shrink: 0;
+            font-size: 16px;
+        }
+
+        /* ---------- History Section ---------- */
+        .history-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .history-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            display: grid;
+            grid-template-columns: 60px 1fr auto;
+            gap: 12px;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-inline-start: 4px solid var(--mood-color, #6366F1);
+        }
+
+        .history-item:hover {
+            background: var(--bg-tertiary);
+            transform: translateX(-3px);
+        }
+
+        .history-mood {
+            font-size: 32px;
+            text-align: center;
+        }
+
+        .history-body {
+            min-width: 0;
+        }
+
+        .history-date {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .history-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            flex-wrap: wrap;
+        }
+
+        .history-meta .dot {
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: var(--text-disabled);
+        }
+
+        .history-scores {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            align-items: flex-end;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .history-score-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .history-score-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+
+        /* Empty */
+        .review-empty {
+            text-align: center;
+            padding: 40px 16px;
+        }
+
+        .review-empty-icon {
+            font-size: 56px;
+            margin-bottom: 12px;
+            opacity: 0.6;
+        }
+
+        .review-empty-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .review-empty-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            max-width: 400px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1024px) {
+            .review-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .review-hero {
+                padding: 16px;
+            }
+
+            .review-hero-emoji {
+                font-size: 54px;
+            }
+
+            .review-hero-title {
+                font-size: 20px;
+            }
+
+            .score-row {
+                grid-template-columns: 1fr;
+            }
+
+            .mood-picker-row {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .review-form-card {
+                padding: 16px;
+            }
+
+            .history-item {
+                grid-template-columns: 44px 1fr;
+            }
+
+            .history-scores {
+                grid-column: 1 / -1;
+                flex-direction: row;
+                justify-content: space-around;
+                align-items: center;
+                padding-top: 8px;
+                border-top: 1px dashed var(--border-color);
+                margin-top: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+        <button class="sidebar-expand-btn" id="sidebarExpandBtn" type="button">☰</button>
+
+        <!-- SIDEBAR (ديناميكي) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">
+                    <div class="sidebar-logo-icon" title="نظامكو">ن</div>
+                    <span class="sidebar-logo-text">نظامكو</span>
+                </a>
+                <button class="sidebar-toggle" id="sidebarToggle" type="button">☰</button>
+            </div>
+            <!-- السايدبار بيتولد ديناميكيًا -->
+            <div class="sidebar-body"></div>
+            <div class="sidebar-footer">
+                <div class="sidebar-xp">
+                    <div class="sidebar-xp-header">
+                        <span class="sidebar-xp-level">المستوى <span data-user-level>1</span></span>
+                        <span><span data-user-xp>0</span> XP</span>
+                    </div>
+                    <div class="sidebar-xp-bar"><div class="sidebar-xp-fill" data-xp-fill style="width: 0%"></div></div>
+                </div>
+                <a href="profile.html" class="sidebar-user">
+                    <div class="avatar avatar-sm" data-user-avatar>؟</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" data-user-name>مستخدم</div>
+                        <div class="sidebar-user-role">عرض الملف</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- MAIN -->
+        <main class="main">
+            <header class="topbar">
+                <button class="topbar-menu-btn" id="mobileMenuBtn" type="button">☰</button>
+                <nav class="breadcrumb">
+                    <span class="breadcrumb-item">الرئيسية</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item">شخصي</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item active">المراجعة اليومية</span>
+                </nav>
+                <div class="topbar-actions">
+                    <button class="topbar-action" id="themeToggle" type="button">🌙</button>
+                    <button class="topbar-action" type="button" data-logout title="تسجيل خروج">🚪</button>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <div class="page-header">
+                    <div class="page-header-info">
+                        <h1 class="page-title">
+                            <span class="icon">💭</span>
+                            <span>المراجعة اليومية</span>
+                        </h1>
+                        <p class="page-subtitle">3 أسئلة بسيطة في آخر اليوم بتفرق كتير</p>
+                    </div>
+                </div>
+
+                <!-- Hero -->
+                <div class="review-hero" id="reviewHero">
+                    <div class="review-hero-content">
+                        <div class="review-hero-label" id="heroLabel">📅 مراجعة اليوم</div>
+                        <h2 class="review-hero-title" id="heroTitle">يلا نراجع يومك</h2>
+                        <p class="review-hero-subtitle" id="heroSubtitle">
+                            خد 5 دقايق واكتب إيه اللي نجح، إيه اللي فشل، وإيه اللي هتحسّنه بكرة
+                        </p>
+                    </div>
+                    <div class="review-hero-emoji" id="heroEmoji">💭</div>
+                </div>
+
+                <!-- Stats -->
+                <div class="review-stats">
+                    <div class="review-stat" style="--stat-color:#6366F1;">
+                        <div class="review-stat-icon">💭</div>
+                        <div class="review-stat-content">
+                            <div class="review-stat-value" id="statTotal">0</div>
+                            <div class="review-stat-label">إجمالي المراجعات</div>
+                        </div>
+                    </div>
+
+                    <div class="review-stat" style="--stat-color:#F59E0B;">
+                        <div class="review-stat-icon">🔥</div>
+                        <div class="review-stat-content">
+                            <div class="review-stat-value" id="statStreak">0</div>
+                            <div class="review-stat-label">Streak مراجعات</div>
+                        </div>
+                    </div>
+
+                    <div class="review-stat" style="--stat-color:#10B981;">
+                        <div class="review-stat-icon">📈</div>
+                        <div class="review-stat-content">
+                            <div class="review-stat-value" id="statAvgScore">0</div>
+                            <div class="review-stat-label">متوسط الإنتاجية</div>
+                        </div>
+                    </div>
+
+                    <div class="review-stat" style="--stat-color:#3B82F6;">
+                        <div class="review-stat-icon">⚡</div>
+                        <div class="review-stat-content">
+                            <div class="review-stat-value" id="statAvgEnergy">0</div>
+                            <div class="review-stat-label">متوسط الطاقة</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weekly Insight -->
+                <div class="weekly-insight" id="weeklyInsight" style="display:none;">
+                    <div class="weekly-insight-title">📊 ملخص الأسبوع</div>
+                    <div class="weekly-insight-list" id="weeklyInsightList"></div>
+                </div>
+
+                <!-- Layout -->
+                <div class="review-layout">
+
+                    <!-- Form -->
+                    <div class="review-form-card">
+                        <div class="review-form-header">
+                            <div class="review-form-title">
+                                <span id="formTitleIcon">📝</span>
+                                <span id="formTitleText">مراجعة النهاردة</span>
+                            </div>
+                            <div class="review-form-date" id="formDate">—</div>
+                        </div>
+
+                        <form id="reviewForm" autocomplete="off">
+
+                            <!-- Q1 -->
+                            <div class="question-block">
+                                <div class="question-label">
+                                    <div class="question-number success">1</div>
+                                    <div class="question-text">
+                                        <div class="question-title">إيه اللي نجح النهاردة؟ ✅</div>
+                                        <div class="question-hint">حاجة واحدة على الأقل عملتها كويس</div>
+                                    </div>
+                                </div>
+                                <textarea class="textarea" id="q1" placeholder="مثال: خلصت تقرير مهم، اتكلمت مع عميل..." rows="3" maxlength="500"></textarea>
+                            </div>
+
+                            <!-- Q2 -->
+                            <div class="question-block">
+                                <div class="question-label">
+                                    <div class="question-number danger">2</div>
+                                    <div class="question-text">
+                                        <div class="question-title">إيه اللي فشل أو حسّيت إنه ضعيف؟ ⚠️</div>
+                                        <div class="question-hint">بصدق مع نفسك</div>
+                                    </div>
+                                </div>
+                                <textarea class="textarea" id="q2" placeholder="مثال: اتأخرت في مهمة، ضيعت وقت على السوشيال..." rows="3" maxlength="500"></textarea>
+                            </div>
+
+                            <!-- Q3 -->
+                            <div class="question-block">
+                                <div class="question-label">
+                                    <div class="question-number warning">3</div>
+                                    <div class="question-text">
+                                        <div class="question-title">إيه اللي هتحسّنه بكرة؟ 🎯</div>
+                                        <div class="question-hint">خطوة واحدة قابلة للتنفيذ</div>
+                                    </div>
+                                </div>
+                                <textarea class="textarea" id="q3" placeholder="مثال: هصحي 30 دقيقة بدري، هقفل الموبايل وقت الشغل..." rows="3" maxlength="500"></textarea>
+                            </div>
+
+                            <!-- Scores -->
+                            <div class="score-row">
+                                <div class="score-block" style="--score-color:#6366F1;">
+                                    <div class="score-block-header">
+                                        <div class="score-block-title">📈 الإنتاجية</div>
+                                        <div class="score-block-value" id="productivityValue">5</div>
+                                    </div>
+                                    <input type="range" class="score-slider" id="productivity" min="1" max="10" value="5">
+                                    <div class="score-scale">
+                                        <span>ضعيف</span>
+                                        <span>ممتاز</span>
+                                    </div>
+                                </div>
+
+                                <div class="score-block" style="--score-color:#F59E0B;">
+                                    <div class="score-block-header">
+                                        <div class="score-block-title">⚡ الطاقة</div>
+                                        <div class="score-block-value" id="energyValue">5</div>
+                                    </div>
+                                    <input type="range" class="score-slider" id="energy" min="1" max="10" value="5">
+                                    <div class="score-scale">
+                                        <span>منهك</span>
+                                        <span>مليان</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mood -->
+                            <div class="question-block">
+                                <div class="question-label">
+                                    <div class="question-number">😊</div>
+                                    <div class="question-text">
+                                        <div class="question-title">مزاجك النهاردة إيه؟</div>
+                                    </div>
+                                </div>
+                                <div class="mood-picker-row" id="moodPicker">
+                                    <div class="mood-pick" data-mood="amazing">
+                                        <span class="mood-pick-icon">🤩</span>
+                                        <span class="mood-pick-label">رائع</span>
+                                    </div>
+                                    <div class="mood-pick" data-mood="good">
+                                        <span class="mood-pick-icon">😊</span>
+                                        <span class="mood-pick-label">كويس</span>
+                                    </div>
+                                    <div class="mood-pick selected" data-mood="neutral">
+                                        <span class="mood-pick-icon">😐</span>
+                                        <span class="mood-pick-label">عادي</span>
+                                    </div>
+                                    <div class="mood-pick" data-mood="bad">
+                                        <span class="mood-pick-icon">😔</span>
+                                        <span class="mood-pick-label">وحش</span>
+                                    </div>
+                                    <div class="mood-pick" data-mood="terrible">
+                                        <span class="mood-pick-icon">😭</span>
+                                        <span class="mood-pick-label">سيء</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Save -->
+                            <div class="review-save-wrap">
+                                <button class="btn btn-primary" type="button" id="saveReviewBtn">
+                                    <span id="saveBtnText">💾 حفظ المراجعة</span>
+                                </button>
+                                <button class="btn btn-ghost" type="button" id="resetFormBtn">
+                                    🔄 مسح
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+
+                    <!-- Side Panel -->
+                    <aside class="side-panel">
+
+                        <!-- Trend Chart -->
+                        <div class="side-card">
+                            <div class="side-card-title">📈 الاتجاه (آخر 14 يوم)</div>
+                            <div class="chart-body-sm">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Recent Reviews -->
+                        <div class="side-card">
+                            <div class="side-card-title">🕐 آخر المراجعات</div>
+                            <div id="recentReviews">
+                                <p style="text-align:center;padding:16px;color:var(--text-muted);font-size:13px;">
+                                    مفيش مراجعات سابقة
+                                </p>
+                            </div>
+                        </div>
+
+                    </aside>
+                </div>
+
+                <!-- History -->
+                <div class="history-section">
+                    <div class="history-header">
+                        <div class="history-title">
+                            📚 سجل المراجعات
+                            <span class="badge badge-primary" id="historyCount" style="padding:3px 10px;background:rgba(99,102,241,0.15);color:#6366F1;border-radius:999px;font-size:12px;font-weight:700;">0</span>
+                        </div>
+                        <select class="select" id="rangeFilter" style="max-width:180px;padding:8px 12px;">
+                            <option value="7">آخر 7 أيام</option>
+                            <option value="30" selected>آخر 30 يوم</option>
+                            <option value="90">آخر 90 يوم</option>
+                            <option value="all">الكل</option>
+                        </select>
+                    </div>
+
+                    <div class="history-list" id="historyList">
+                        <div class="review-empty">
+                            <div class="review-empty-icon">⏳</div>
+                            <div class="review-empty-title">جاري التحميل...</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+    (function () {
+        'use strict';
+        if (!window.Nezamko) return;
+
+        var Auth = Nezamko.Auth, SB = Nezamko.SB, Toast = Nezamko.Toast;
+        var Helpers = Nezamko.Helpers, UI = Nezamko.UI, XP = Nezamko.XP, Modal = Nezamko.Modal;
+        if (!Auth.requireAuth()) return;
+        var $ = Helpers.$;
+
+        var MOODS = {
+            amazing:  { label: 'رائع',  icon: '🤩', color: '#10B981' },
+            good:     { label: 'كويس',  icon: '😊', color: '#22C55E' },
+            neutral:  { label: 'عادي',  icon: '😐', color: '#F59E0B' },
+            bad:      { label: 'وحش',   icon: '😔', color: '#F97316' },
+            terrible: { label: 'سيء',   icon: '😭', color: '#EF4444' }
+        };
+
+        var DAYS_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+        var state = {
+            user: null,
+            todayReview: null,
+            reviews: [],
+            range: 30,
+            selectedMood: 'neutral',
+            trendChart: null
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            state.user = Auth.getUser();
+
+            // ⚠️ السايدبار الأول
+            UI.renderSidebar();
+
+            UI.renderUser();
+            UI.initThemeToggle('#themeToggle');
+            UI.highlightActiveLink();
+            UI.initLogout();
+            UI.initSidebar();   // ← الموحدة
+
+            bindEvents();
+            loadData();
+        });
+
+        function bindEvents() {
+            $('#productivity').addEventListener('input', function (e) {
+                $('#productivityValue').textContent = e.target.value;
+            });
+            $('#energy').addEventListener('input', function (e) {
+                $('#energyValue').textContent = e.target.value;
+            });
+
+            Helpers.$$('#moodPicker .mood-pick').forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    Helpers.$$('#moodPicker .mood-pick').forEach(function (o) { o.classList.remove('selected'); });
+                    opt.classList.add('selected');
+                    state.selectedMood = opt.dataset.mood;
+                });
+            });
+
+            $('#saveReviewBtn').addEventListener('click', saveReview);
+
+            $('#resetFormBtn').addEventListener('click', function () {
+                if (!confirm('هتمسح كل اللي كتبته، متأكد؟')) return;
+                resetForm();
+            });
+
+            $('#rangeFilter').addEventListener('change', function () {
+                var v = $('#rangeFilter').value;
+                state.range = v === 'all' ? 99999 : parseInt(v);
+                renderHistory();
+            });
+        }
+
+        function loadData() {
+            return SB.select('daily_reviews', 'user_id=eq.' + state.user.id + '&order=review_date.desc')
+                .then(function (data) {
+                    state.reviews = data || [];
+                    var today = Helpers.todayISO();
+                    state.todayReview = state.reviews.find(function (r) { return r.review_date === today; }) || null;
+                    renderAll();
+                }).catch(function (e) {
+                    console.error('Load reviews error:', e);
+                    Toast.error('مش قادرين نجيب المراجعات');
+                    state.reviews = [];
+                    state.todayReview = null;
+                    renderAll();
+                });
+        }
+
+        function renderAll() {
+            renderHero();
+            renderStats();
+            renderFormFromToday();
+            renderWeeklyInsight();
+            renderRecentReviews();
+            renderTrendChart();
+            renderHistory();
+        }
+
+        function renderHero() {
+            var hero = $('#reviewHero');
+
+            if (state.todayReview) {
+                hero.classList.add('done');
+                $('#heroLabel').textContent = '✅ خلصت مراجعة النهاردة';
+                $('#heroTitle').textContent = 'برافو عليك! 👏';
+                $('#heroSubtitle').textContent = 'النهاردة إنتاجيتك ' + (state.todayReview.productivity_score || 0) + '/10 وطاقتك ' + (state.todayReview.energy_level || 0) + '/10. تقدر تعدّل المراجعة من تحت.';
+                $('#heroEmoji').textContent = '🎉';
+            } else {
+                hero.classList.remove('done');
+                var hour = new Date().getHours();
+                if (hour >= 18) {
+                    $('#heroLabel').textContent = '📅 وقت المراجعة';
+                    $('#heroTitle').textContent = 'يلا نراجع يومك';
+                    $('#heroSubtitle').textContent = 'خد 5 دقايق واكتب إيه اللي نجح، إيه اللي فشل، وإيه اللي هتحسّنه بكرة';
+                    $('#heroEmoji').textContent = '💭';
+                } else {
+                    $('#heroLabel').textContent = '📅 مراجعة اليوم';
+                    $('#heroTitle').textContent = 'ينفع تراجع في أي وقت';
+                    $('#heroSubtitle').textContent = 'مش لازم تستنى آخر اليوم. راجع دلوقتي أو بعدين، المهم تسجّل.';
+                    $('#heroEmoji').textContent = '📝';
+                }
+            }
+        }
+
+        function renderStats() {
+            var total = state.reviews.length;
+            var streak = calculateStreak();
+
+            var last30 = state.reviews.filter(function (r) {
+                var d = new Date(r.review_date);
+                return (Date.now() - d.getTime()) <= 30 * 86400000;
+            });
+            var avgScore = last30.length > 0
+                ? (last30.reduce(function (s, r) { return s + (r.productivity_score || 0); }, 0) / last30.length).toFixed(1)
+                : '0';
+            var avgEnergy = last30.length > 0
+                ? (last30.reduce(function (s, r) { return s + (r.energy_level || 0); }, 0) / last30.length).toFixed(1)
+                : '0';
+
+            $('#statTotal').textContent = total;
+            $('#statStreak').textContent = streak;
+            $('#statAvgScore').textContent = avgScore;
+            $('#statAvgEnergy').textContent = avgEnergy;
+        }
+
+        function calculateStreak() {
+            if (state.reviews.length === 0) return 0;
+            var daysSet = {};
+            state.reviews.forEach(function (r) { daysSet[r.review_date] = true; });
+            var days = Object.keys(daysSet).sort().reverse();
+            if (days.length === 0) return 0;
+
+            var today = Helpers.todayISO();
+            var yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+            if (days[0] !== today && days[0] !== yesterday) return 0;
+
+            var streak = 1;
+            for (var i = 1; i < days.length; i++) {
+                var prev = new Date(days[i - 1]);
+                var curr = new Date(days[i]);
+                var diff = Math.round((prev - curr) / 86400000);
+                if (diff === 1) streak++;
+                else break;
+            }
+            return streak;
+        }
+
+        function renderFormFromToday() {
+            var today = Helpers.todayISO();
+            var d = new Date(today + 'T00:00:00');
+            var dayName = DAYS_AR[d.getDay()];
+            var dateStr = dayName + '، ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+            $('#formDate').textContent = dateStr;
+
+            if (state.todayReview) {
+                $('#formTitleIcon').textContent = '✏️';
+                $('#formTitleText').textContent = 'تعديل مراجعة النهاردة';
+                $('#saveBtnText').textContent = '💾 تحديث المراجعة';
+
+                $('#q1').value = state.todayReview.what_went_well || '';
+                $('#q2').value = state.todayReview.what_went_wrong || '';
+                $('#q3').value = state.todayReview.what_to_improve || '';
+
+                var prod = state.todayReview.productivity_score || 5;
+                var energy = state.todayReview.energy_level || 5;
+                $('#productivity').value = prod;
+                $('#productivityValue').textContent = prod;
+                $('#energy').value = energy;
+                $('#energyValue').textContent = energy;
+
+                state.selectedMood = state.todayReview.mood || 'neutral';
+                Helpers.$$('#moodPicker .mood-pick').forEach(function (o) {
+                    o.classList.toggle('selected', o.dataset.mood === state.selectedMood);
+                });
+            } else {
+                $('#formTitleIcon').textContent = '📝';
+                $('#formTitleText').textContent = 'مراجعة النهاردة';
+                $('#saveBtnText').textContent = '💾 حفظ المراجعة';
+                resetForm();
+            }
+        }
+
+        function resetForm() {
+            $('#q1').value = '';
+            $('#q2').value = '';
+            $('#q3').value = '';
+            $('#productivity').value = 5;
+            $('#productivityValue').textContent = '5';
+            $('#energy').value = 5;
+            $('#energyValue').textContent = '5';
+            state.selectedMood = 'neutral';
+            Helpers.$$('#moodPicker .mood-pick').forEach(function (o) {
+                o.classList.toggle('selected', o.dataset.mood === 'neutral');
+            });
+        }
+
+        function saveReview() {
+            var today = Helpers.todayISO();
+
+            var payload = {
+                user_id: state.user.id,
+                review_date: today,
+                what_went_well: $('#q1').value.trim() || null,
+                what_went_wrong: $('#q2').value.trim() || null,
+                what_to_improve: $('#q3').value.trim() || null,
+                productivity_score: parseInt($('#productivity').value),
+                energy_level: parseInt($('#energy').value),
+                mood: state.selectedMood
+            };
+
+            if (!payload.what_went_well && !payload.what_went_wrong && !payload.what_to_improve) {
+                Toast.error('اكتب على الأقل إجابة واحدة');
+                return;
+            }
+
+            var btn = $('#saveReviewBtn');
+            btn.disabled = true;
+            btn.textContent = 'جاري الحفظ...';
+
+            var op = state.todayReview
+                ? SB.update('daily_reviews', 'id=eq.' + state.todayReview.id, payload)
+                : SB.insert('daily_reviews', payload);
+
+            op.then(function () {
+                Toast.success(state.todayReview ? 'تم تحديث المراجعة ✏️' : 'تم حفظ المراجعة 🎉');
+                if (!state.todayReview && XP) XP.reward('daily_review');
+                loadData();
+            }).catch(function (e) {
+                console.error('Save review error:', e);
+                Toast.error('حصل خطأ، حاول مرة أخرى');
+            }).finally(function () {
+                btn.disabled = false;
+                btn.textContent = state.todayReview ? '💾 تحديث المراجعة' : '💾 حفظ المراجعة';
+            });
+        }
+
+        function renderWeeklyInsight() {
+            var container = $('#weeklyInsight');
+            var list = $('#weeklyInsightList');
+
+            var last7 = state.reviews.filter(function (r) {
+                var d = new Date(r.review_date);
+                return (Date.now() - d.getTime()) <= 7 * 86400000;
+            });
+
+            if (last7.length < 2) {
+                container.style.display = 'none';
+                return;
+            }
+
+            container.style.display = 'block';
+
+            var items = [];
+
+            var avgProd = (last7.reduce(function (s, r) { return s + (r.productivity_score || 0); }, 0) / last7.length).toFixed(1);
+            var avgEn = (last7.reduce(function (s, r) { return s + (r.energy_level || 0); }, 0) / last7.length).toFixed(1);
+
+            items.push({
+                icon: '📈',
+                text: 'متوسط إنتاجيتك الأسبوع ده <strong>' + avgProd + '/10</strong> — يعني ' + (avgProd >= 7 ? 'أداء ممتاز! 🔥' : avgProd >= 5 ? 'أداء كويس، حاول تحسّنه' : 'محتاج تهدي شوية وتشتغل على نظامك')
+            });
+
+            items.push({
+                icon: '⚡',
+                text: 'متوسط طاقتك <strong>' + avgEn + '/10</strong> — ' + (avgEn >= 7 ? 'نشيط وحيوي 💪' : avgEn >= 5 ? 'متوسط، خد بالك من نومك وراحتك' : 'طاقتك واطية، أولّي اهتمامك بصحتك')
+            });
+
+            var moodCounts = {};
+            last7.forEach(function (r) {
+                if (r.mood) moodCounts[r.mood] = (moodCounts[r.mood] || 0) + 1;
+            });
+            var topMoodKey = Object.keys(moodCounts).sort(function (a, b) { return moodCounts[b] - moodCounts[a]; })[0];
+            if (topMoodKey) {
+                var m = MOODS[topMoodKey] || MOODS.neutral;
+                items.push({
+                    icon: m.icon,
+                    text: 'مزاجك الغالب <strong>' + m.label + '</strong> — ' + (topMoodKey === 'good' || topMoodKey === 'amazing' ? 'دايماً كده يا بطل 🌟' : 'حاول تعمل حاجة بتحبها كل يوم')
+                });
+            }
+
+            var streak = calculateStreak();
+            if (streak >= 3) {
+                items.push({
+                    icon: '🔥',
+                    text: '<strong>' + streak + ' أيام متتالية</strong> من المراجعة! الاستمرارية دي سر النجاح'
+                });
+            }
+
+            list.innerHTML = items.map(function (it) {
+                return '<div class="insight-item"><span class="insight-icon">' + it.icon + '</span><span>' + it.text + '</span></div>';
+            }).join('');
+        }
+
+        function renderRecentReviews() {
+            var container = $('#recentReviews');
+            var recent = state.reviews.slice(0, 5);
+
+            if (recent.length === 0) {
+                container.innerHTML = '<p style="text-align:center;padding:16px;color:var(--text-muted);font-size:13px;">مفيش مراجعات سابقة</p>';
+                return;
+            }
+
+            container.innerHTML = recent.map(function (r) {
+                var mood = MOODS[r.mood] || MOODS.neutral;
+                var date = new Date(r.review_date + 'T00:00:00');
+                var dayName = DAYS_AR[date.getDay()];
+                var dateStr = date.getDate() + '/' + (date.getMonth() + 1);
+
+                return '<div class="recent-review-item" style="--mood-color:' + mood.color + ';" data-review-id="' + r.id + '">' +
+                    '<div class="recent-mood">' + mood.icon + '</div>' +
+                    '<div class="recent-body">' +
+                        '<div class="recent-date">' + dayName + '، ' + dateStr + '</div>' +
+                        '<div class="recent-meta">' +
+                            '<span>📈 ' + (r.productivity_score || 0) + '/10</span>' +
+                            '<span class="dot"></span>' +
+                            '<span>⚡ ' + (r.energy_level || 0) + '/10</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="recent-score">' + mood.label + '</div>' +
+                '</div>';
+            }).join('');
+
+            Helpers.$$('[data-review-id]').forEach(function (el) {
+                el.addEventListener('click', function () {
+                    var id = el.dataset.reviewId;
+                    var review = state.reviews.find(function (r) { return r.id === id; });
+                    if (!review) return;
+                    var today = Helpers.todayISO();
+                    if (review.review_date === today) {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        state.todayReview = review;
+                        renderFormFromToday();
+                    } else {
+                        openReviewDetail(id);
+                    }
+                });
+            });
+        }
+
+        function renderTrendChart() {
+            var canvas = $('#trendChart');
+            if (!canvas) return;
+
+            if (state.trendChart) state.trendChart.destroy();
+
+            var days = 14;
+            var labels = [];
+            var prodData = [];
+            var energyData = [];
+
+            for (var i = days - 1; i >= 0; i--) {
+                var d = new Date();
+                d.setDate(d.getDate() - i);
+                var iso = d.toISOString().split('T')[0];
+                var review = state.reviews.find(function (r) { return r.review_date === iso; });
+
+                labels.push(d.getDate() + '/' + (d.getMonth() + 1));
+                prodData.push(review ? review.productivity_score : null);
+                energyData.push(review ? review.energy_level : null);
+            }
+
+            var ctx = canvas.getContext('2d');
+
+            state.trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'الإنتاجية',
+                            data: prodData,
+                            borderColor: '#6366F1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.15)',
+                            borderWidth: 2.5,
+                            tension: 0.4,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#6366F1',
+                            fill: true,
+                            spanGaps: true
+                        },
+                        {
+                            label: 'الطاقة',
+                            data: energyData,
+                            borderColor: '#F59E0B',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            borderWidth: 2.5,
+                            tension: 0.4,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#F59E0B',
+                            fill: false,
+                            spanGaps: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#94A3B8',
+                                font: { family: 'Cairo', size: 11 },
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                padding: 10
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#F1F5F9',
+                            bodyColor: '#CBD5E1',
+                            padding: 10,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10,
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                            ticks: {
+                                color: '#94A3B8',
+                                font: { family: 'Cairo', size: 10 },
+                                stepSize: 2
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                color: '#94A3B8',
+                                font: { family: 'Cairo', size: 10 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderHistory() {
+            var container = $('#historyList');
+
+            var list = state.reviews;
+            if (state.range < 99999) {
+                var cutoff = Date.now() - state.range * 86400000;
+                list = list.filter(function (r) { return new Date(r.review_date).getTime() >= cutoff; });
+            }
+
+            $('#historyCount').textContent = list.length;
+
+            if (list.length === 0) {
+                container.innerHTML = '<div class="review-empty"><div class="review-empty-icon">📚</div><div class="review-empty-title">مفيش مراجعات في الفترة دي</div><p class="review-empty-desc">جرّب تغيّر الفلتر أو ابدأ سجّل مراجعتك الأولى</p></div>';
+                return;
+            }
+
+            container.innerHTML = list.map(function (r) {
+                var mood = MOODS[r.mood] || MOODS.neutral;
+                var date = new Date(r.review_date + 'T00:00:00');
+                var dayName = DAYS_AR[date.getDay()];
+                var dateStr = dayName + '، ' + date.getDate() + '/' + (date.getMonth() + 1) + '/' + date.getFullYear();
+
+                var preview = r.what_went_well || r.what_to_improve || 'بدون تفاصيل';
+                var previewShort = preview.length > 80 ? preview.slice(0, 80) + '...' : preview;
+
+                return '<div class="history-item" style="--mood-color:' + mood.color + ';" data-history-id="' + r.id + '">' +
+                    '<div class="history-mood">' + mood.icon + '</div>' +
+                    '<div class="history-body">' +
+                        '<div class="history-date">' + dateStr + '</div>' +
+                        '<div class="history-meta"><span>' + Helpers.escapeHtml(previewShort) + '</span></div>' +
+                    '</div>' +
+                    '<div class="history-scores">' +
+                        '<span class="history-score-row">📈 <span class="history-score-value">' + (r.productivity_score || 0) + '/10</span></span>' +
+                        '<span class="history-score-row">⚡ <span class="history-score-value">' + (r.energy_level || 0) + '/10</span></span>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+
+            Helpers.$$('[data-history-id]').forEach(function (el) {
+                el.addEventListener('click', function () {
+                    openReviewDetail(el.dataset.historyId);
+                });
+            });
+        }
+
+        function openReviewDetail(id) {
+            var r = state.reviews.find(function (x) { return x.id === id; });
+            if (!r) return;
+
+            var mood = MOODS[r.mood] || MOODS.neutral;
+            var date = new Date(r.review_date + 'T00:00:00');
+            var dayName = DAYS_AR[date.getDay()];
+            var dateStr = dayName + '، ' + date.getDate() + '/' + (date.getMonth() + 1) + '/' + date.getFullYear();
+
+            var html = '<div style="display:flex;align-items:center;gap:16px;padding:16px;background:var(--bg-secondary);border-radius:10px;margin-bottom:20px;">' +
+                '<div style="font-size:44px;">' + mood.icon + '</div>' +
+                '<div style="flex:1;">' +
+                    '<div style="font-size:18px;font-weight:700;color:var(--text-primary);">' + dateStr + '</div>' +
+                    '<div style="font-size:11px;color:var(--text-muted);margin-top:4px;">' + mood.label + '</div>' +
+                '</div>' +
+            '</div>' +
+
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">' +
+                '<div style="padding:12px;background:var(--bg-secondary);border-radius:10px;text-align:center;">' +
+                    '<div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">الإنتاجية</div>' +
+                    '<div style="font-size:28px;font-weight:900;color:#6366F1;font-family:JetBrains Mono, monospace;">' + (r.productivity_score || 0) + '<span style="font-size:14px;color:var(--text-muted);">/10</span></div>' +
+                '</div>' +
+                '<div style="padding:12px;background:var(--bg-secondary);border-radius:10px;text-align:center;">' +
+                    '<div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">الطاقة</div>' +
+                    '<div style="font-size:28px;font-weight:900;color:#F59E0B;font-family:JetBrains Mono, monospace;">' + (r.energy_level || 0) + '<span style="font-size:14px;color:var(--text-muted);">/10</span></div>' +
+                '</div>' +
+            '</div>' +
+
+            (r.what_went_well ? '<div style="margin-bottom:16px;padding:12px;background:rgba(16,185,129,0.06);border-inline-start:3px solid #10B981;border-radius:8px;"><div style="font-size:11px;font-weight:700;color:#10B981;margin-bottom:8px;">✅ إيه اللي نجح</div><div style="font-size:14px;color:var(--text-primary);line-height:1.7;white-space:pre-wrap;">' + Helpers.escapeHtml(r.what_went_well) + '</div></div>' : '') +
+
+            (r.what_went_wrong ? '<div style="margin-bottom:16px;padding:12px;background:rgba(239,68,68,0.06);border-inline-start:3px solid #EF4444;border-radius:8px;"><div style="font-size:11px;font-weight:700;color:#EF4444;margin-bottom:8px;">⚠️ إيه اللي فشل</div><div style="font-size:14px;color:var(--text-primary);line-height:1.7;white-space:pre-wrap;">' + Helpers.escapeHtml(r.what_went_wrong) + '</div></div>' : '') +
+
+            (r.what_to_improve ? '<div style="margin-bottom:16px;padding:12px;background:rgba(245,158,11,0.06);border-inline-start:3px solid #F59E0B;border-radius:8px;"><div style="font-size:11px;font-weight:700;color:#F59E0B;margin-bottom:8px;">🎯 إيه اللي هتحسّنه</div><div style="font-size:14px;color:var(--text-primary);line-height:1.7;white-space:pre-wrap;">' + Helpers.escapeHtml(r.what_to_improve) + '</div></div>' : '');
+
+            var old = document.getElementById('reviewDetailModal');
+            if (old) old.remove();
+
+            var modalHTML = '<div class="modal-backdrop" id="reviewDetailModal" style="position:fixed;inset:0;background:rgba(15,23,42,0.7);backdrop-filter:blur(4px);z-index:5000;display:flex;align-items:center;justify-content:center;padding:16px;">' +
+                '<div class="modal modal-lg" style="max-height:90vh;overflow-y:auto;max-width:700px;width:100%;">' +
+                    '<div class="modal-header">' +
+                        '<h3 class="modal-title">💭 تفاصيل المراجعة</h3>' +
+                        '<button class="modal-close" type="button" id="closeReviewDetail">✕</button>' +
+                    '</div>' +
+                    '<div class="modal-body">' + html + '</div>' +
+                    '<div class="modal-footer">' +
+                        '<button class="btn btn-ghost" type="button" id="closeReviewDetail2">تم</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+
+            var wrapper = document.createElement('div');
+            wrapper.innerHTML = modalHTML;
+            document.body.appendChild(wrapper.firstElementChild);
+
+            var close = function () {
+                var m = document.getElementById('reviewDetailModal');
+                if (m) m.remove();
+                document.body.style.overflow = '';
+            };
+
+            document.getElementById('closeReviewDetail').addEventListener('click', close);
+            document.getElementById('closeReviewDetail2').addEventListener('click', close);
+            document.getElementById('reviewDetailModal').addEventListener('click', function (e) {
+                if (e.target.id === 'reviewDetailModal') close();
+            });
+
+            document.body.style.overflow = 'hidden';
+        }
+
+    })();
+    </script>
+</body>
+</html>

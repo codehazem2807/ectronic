@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>تسجيل الدخول - نظامكو</title>
+    <meta name="theme-color" content="#35A7FF">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="auth.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-4, 16px);
+            background: var(--bg-body, #0F172A);
+            margin: 0;
+            font-family: 'Cairo', sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ---------- Background ---------- */
+        .auth-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .auth-bg::before {
+            content: '';
+            position: absolute;
+            top: -200px;
+            inset-inline-start: -200px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(53, 167, 255, 0.20), transparent 70%);
+            animation: floatBg 8s ease-in-out infinite;
+        }
+
+        .auth-bg::after {
+            content: '';
+            position: absolute;
+            bottom: -200px;
+            inset-inline-end: -200px;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(32, 201, 151, 0.16), transparent 70%);
+            animation: floatBg 10s ease-in-out infinite reverse;
+        }
+
+        @keyframes floatBg {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, 40px) scale(1.1); }
+        }
+
+        /* ---------- Card ---------- */
+        .auth-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 440px;
+            background: var(--bg-card, #1E293B);
+            border: 1px solid var(--border-color, #334155);
+            border-radius: 24px;
+            padding: 32px 24px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+            animation: fadeInUp 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .auth-home-link {
+            position: absolute;
+            top: 18px;
+            inset-inline-start: 18px;
+            z-index: 4;
+            min-height: 38px;
+            padding: 0 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border: 1px solid var(--border-color, #334155);
+            border-radius: 10px;
+            color: var(--text-secondary, #CBD5E1);
+            background: var(--bg-secondary, #121C24);
+            font-size: 12px;
+            font-weight: 800;
+            transition: 180ms ease;
+        }
+
+        .auth-home-link:hover {
+            color: var(--text-primary, #F1F5F9);
+            border-color: rgba(53, 167, 255, 0.55);
+            transform: translateY(-1px);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            inset-inline-start: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #35A7FF, #20C997, #FF8A65);
+            border-radius: 24px 24px 0 0;
+        }
+
+        /* ---------- Logo ---------- */
+        .auth-logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .auth-logo-icon {
+            width: 92px;
+            height: 92px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(53, 167, 255, 0.16);
+            display: grid;
+            place-items: center;
+            margin-bottom: 12px;
+            box-shadow: 0 18px 44px rgba(53, 167, 255, 0.16);
+            overflow: hidden;
+        }
+
+        .auth-logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .auth-title {
+            font-size: 30px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #35A7FF, #20C997);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0 0 4px;
+        }
+
+        .auth-subtitle {
+            font-size: 14px;
+            color: var(--text-muted, #94A3B8);
+        }
+
+        /* ---------- Alert Boxes ---------- */
+        .auth-alert {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            animation: slideDown 0.3s ease;
+        }
+
+        .auth-alert.show { display: flex; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #EF4444;
+        }
+
+        .auth-alert.info {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #3B82F6;
+        }
+
+        .auth-alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #10B981;
+        }
+
+        /* ---------- Form ---------- */
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .auth-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .auth-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary, #F1F5F9);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .auth-input-wrapper { position: relative; }
+
+        .auth-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-input, #0F172A);
+            border: 2px solid var(--border-color, #334155);
+            border-radius: 12px;
+            color: var(--text-primary, #F1F5F9);
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .auth-input::placeholder { color: var(--text-muted, #94A3B8); }
+        .auth-input:hover { border-color: var(--border-light, #475569); }
+
+        .auth-input:focus {
+            border-color: #35A7FF;
+            box-shadow: 0 0 0 4px rgba(53, 167, 255, 0.13);
+        }
+
+        .auth-input.with-icon { padding-inline-end: 46px; }
+
+        .auth-input-toggle {
+            position: absolute;
+            inset-inline-end: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted, #94A3B8);
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .auth-input-toggle:hover { background: rgba(53, 167, 255, 0.12); }
+
+        /* ---------- Options ---------- */
+        .auth-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .auth-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-secondary, #CBD5E1);
+            user-select: none;
+        }
+
+        .auth-checkbox input { display: none; }
+
+        .auth-checkbox-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 2px solid var(--border-light, #475569);
+            background: var(--bg-input, #0F172A);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .auth-checkbox input:checked + .auth-checkbox-box {
+            background: linear-gradient(135deg, #35A7FF, #20C997);
+            border-color: #35A7FF;
+            color: #FFF;
+            font-size: 12px;
+        }
+
+        .auth-checkbox input:checked + .auth-checkbox-box::after { content: '✓'; }
+
+        .auth-link {
+            font-size: 14px;
+            color: #35A7FF;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-link:hover { text-decoration: underline; }
+
+        /* ---------- Submit Button ---------- */
+        .auth-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #35A7FF, #20C997);
+            color: #FFF;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.35);
+            margin-top: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(32, 201, 151, 0.24);
+        }
+
+        .auth-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .auth-submit.is-loading { pointer-events: none; }
+        .auth-submit.is-loading span { opacity: 0; }
+
+        .auth-submit.is-loading::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #FFF;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ---------- Divider ---------- */
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: var(--text-muted, #94A3B8);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color, #334155);
+        }
+
+        /* ---------- Footer ---------- */
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--text-muted, #94A3B8);
+        }
+
+        .auth-footer a {
+            color: #35A7FF;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .auth-footer a:hover { text-decoration: underline; }
+
+        .auth-demo {
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px dashed rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            font-size: 12px;
+            color: var(--text-secondary, #CBD5E1);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .auth-demo strong { color: #3B82F6; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 640px) {
+            .auth-card { padding: 24px 20px; }
+            .auth-home-link { top: 12px; inset-inline-start: 12px; }
+            .auth-logo-icon { width: 72px; height: 72px; border-radius: 18px; }
+            .auth-title { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-bg"></div>
+
+    <div class="auth-card">
+        <a class="auth-home-link" href="index.html" aria-label="العودة إلى الصفحة الرئيسية">
+            <span aria-hidden="true">→</span>
+            <span>الصفحة الرئيسية</span>
+        </a>
+        <div class="auth-logo">
+            <div class="auth-logo-icon">
+                <img src="icon-192.png" alt="شعار نظامكو">
+            </div>
+            <h1 class="auth-title">نظامكو</h1>
+            <p class="auth-subtitle">منصتك الاحترافية لإدارة الوقت</p>
+        </div>
+
+        <!-- Error Alert -->
+        <div class="auth-alert error" id="authError">
+            <span>⚠️</span>
+            <span id="authErrorText">حصل خطأ، حاول تاني</span>
+        </div>
+
+        <!-- Info Alert -->
+        <div class="auth-alert info" id="authInfo" style="display: none;">
+            <span>ℹ️</span>
+            <span id="authInfoText"></span>
+        </div>
+
+        <form class="auth-form" id="loginForm" autocomplete="on">
+            <div class="auth-field">
+                <label class="auth-label" for="loginUsername">
+                    <span>👤</span>
+                    <span>اسم المستخدم أو البريد</span>
+                </label>
+                <div class="auth-input-wrapper">
+                    <input
+                        type="text"
+                        id="loginUsername"
+                        class="auth-input"
+                        placeholder="username أو you@example.com"
+                        required
+                        autocomplete="username"
+                        dir="ltr"
+                        style="text-align:left;"
+                        spellcheck="false"
+                    >
+                </div>
+            </div>
+
+            <div class="auth-field">
+                <label class="auth-label" for="loginPassword">
+                    <span>🔒</span>
+                    <span>كلمة السر</span>
+                </label>
+                <div class="auth-input-wrapper">
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        class="auth-input with-icon"
+                        placeholder="••••••••"
+                        required
+                        autocomplete="current-password"
+                        dir="ltr"
+                        style="text-align:left;"
+                        spellcheck="false"
+                    >
+                    <button type="button" class="auth-input-toggle" id="togglePassword" tabindex="-1">👁️</button>
+                </div>
+            </div>
+
+            <div class="auth-options">
+                <label class="auth-checkbox">
+                    <input type="checkbox" id="rememberMe">
+                    <span class="auth-checkbox-box"></span>
+                    <span>فاكرني</span>
+                </label>
+            </div>
+
+            <button type="submit" class="auth-submit" id="loginBtn">
+                <span>تسجيل الدخول</span>
+            </button>
+        </form>
+
+        <div class="auth-divider">مستخدم جديد؟</div>
+
+        <div class="auth-footer">
+            معندكش حساب؟
+            <a href="register.html">اعمل حساب جديد</a>
+        </div>
+
+        <div class="auth-demo">
+            💡 أول مرة؟ سجّل من <a href="register.html" style="color: inherit; text-decoration: underline;">هنا</a>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        // ============================================================
+        // ENVIRONMENT DETECTION
+        // ============================================================
+        var IS_FILE_PROTOCOL = window.location.protocol === 'file:';
+        var IS_LOCALHOST = window.location.hostname === 'localhost' ||
+                           window.location.hostname === '127.0.0.1';
+
+        console.log('═══════════════════════════════════════');
+        console.log('🌐 Environment Check');
+        console.log('═══════════════════════════════════════');
+        console.log('Protocol:', window.location.protocol);
+        console.log('Hostname:', window.location.hostname);
+        console.log('File:// mode:', IS_FILE_PROTOCOL);
+        console.log('Localhost mode:', IS_LOCALHOST);
+        console.log('crypto.subtle available:', !!(window.crypto && window.crypto.subtle));
+        console.log('═══════════════════════════════════════');
+
+        // ============================================================
+        // CHECK NEZAMKO
+        // ============================================================
+        if (!window.Nezamko) {
+            console.error('❌ Nezamko مش موجود');
+            alert('فيه مشكلة في تحميل الموقع. اعمل refresh.');
+            return;
+        }
+
+        var Auth = Nezamko.Auth;
+        var Toast = Nezamko.Toast;
+        var Helpers = Nezamko.Helpers;
+        var SB = Nezamko.SB;
+        var $ = Helpers.$;
+
+        // ============================================================
+        // DOM READY
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function () {
+            // لو مسجّل دخول بالفعل
+            if (Auth.isLoggedIn && Auth.isLoggedIn()) {
+                console.log('✅ Already logged in — redirecting...');
+                window.location.replace('dashboard.html');
+                return;
+            }
+
+            // املأ اسم المستخدم المحفوظ
+            var saved = localStorage.getItem('nezamko_remembered_user');
+            if (saved) {
+                var userInput = $('#loginUsername');
+                if (userInput) userInput.value = saved;
+                var rememberCheckbox = $('#rememberMe');
+                if (rememberCheckbox) rememberCheckbox.checked = true;
+            }
+
+            // Toggle password
+            var toggleBtn = $('#togglePassword');
+            var passInput = $('#loginPassword');
+            if (toggleBtn && passInput) {
+                toggleBtn.addEventListener('click', function () {
+                    var isPass = passInput.type === 'password';
+                    passInput.type = isPass ? 'text' : 'password';
+                    toggleBtn.textContent = isPass ? '🙈' : '👁️';
+                });
+            }
+
+            // Clear error on input
+            ['#loginUsername', '#loginPassword'].forEach(function (sel) {
+                var el = $(sel);
+                if (el) {
+                    el.addEventListener('input', hideError);
+                    el.addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleLogin(e);
+                        }
+                    });
+                }
+            });
+
+            // Submit
+            var loginForm = $('#loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', handleLogin);
+            }
+
+            // Focus
+            setTimeout(function () {
+                var u = $('#loginUsername');
+                var p = $('#loginPassword');
+                if (u && !u.value) u.focus();
+                else if (p) p.focus();
+            }, 300);
+        });
+
+        // ============================================================
+        // HANDLE LOGIN
+        // ============================================================
+        function handleLogin(e) {
+            if (e) e.preventDefault();
+
+            var usernameInput = $('#loginUsername');
+            var passwordInput = $('#loginPassword');
+            var rememberInput = $('#rememberMe');
+            var btn = $('#loginBtn');
+
+            if (!usernameInput || !passwordInput || !btn) return;
+
+            var username = usernameInput.value.trim();
+            var password = passwordInput.value;
+            var remember = rememberInput ? rememberInput.checked : false;
+
+            // Validation
+            if (!username) {
+                showError('اكتب اسم المستخدم أو البريد');
+                usernameInput.focus();
+                return;
+            }
+
+            if (!password) {
+                showError('اكتب كلمة السر');
+                passwordInput.focus();
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('كلمة السر 6 حروف على الأقل');
+                passwordInput.focus();
+                return;
+            }
+
+            // Reset
+            hideError();
+            hideInfo();
+            btn.classList.add('is-loading');
+            btn.disabled = true;
+
+            console.log('🔐 Attempting login...');
+            console.log('   Username:', username);
+            console.log('   Password length:', password.length);
+            console.log('   Remember:', remember);
+
+            Auth.login(username, password, remember)
+                .then(function (result) {
+                    console.log('✅ Login success:', result);
+
+                    if (!result || !result.user) {
+                        throw new Error('فشل تسجيل الدخول — لم يتم إرجاع بيانات المستخدم');
+                    }
+
+                    var firstName = result.user.full_name
+                        ? result.user.full_name.split(' ')[0]
+                        : (result.user.username || 'صاحبي');
+
+                    if (Toast) {
+                        Toast.success('أهلاً بيك ' + firstName, '✅');
+                    }
+
+                    // حفظ "فاكرني"
+                    if (remember) {
+                        localStorage.setItem('nezamko_remembered_user', username);
+                    } else {
+                        localStorage.removeItem('nezamko_remembered_user');
+                    }
+
+                    // Redirect
+                    setTimeout(function () {
+                        window.location.replace('dashboard.html');
+                    }, 500);
+                })
+                .catch(function (error) {
+                    console.error('❌ Login error:', error);
+
+                    btn.classList.remove('is-loading');
+                    btn.disabled = false;
+
+                    var msg = error.message || 'حصل خطأ غير متوقع';
+
+                    // رسائل واضحة
+                    if (msg.indexOf('Invalid API key') !== -1 ||
+                        msg.indexOf('UNAUTHORIZED_INVALID_API_KEY') !== -1 ||
+                        msg.indexOf('401') !== -1 && msg.indexOf('Invalid') !== -1) {
+                        msg = 'تعذر الاتصال بقاعدة البيانات. حدّث إعدادات Supabase.';
+                    } else if (msg.indexOf('401') !== -1 ||
+                               msg.indexOf('غلط') !== -1 ||
+                               msg.indexOf('Unauthorized') !== -1) {
+                        msg = 'اسم المستخدم أو كلمة السر غير صحيحة';
+                    } else if (msg.indexOf('fetch') !== -1 ||
+                               msg.indexOf('Network') !== -1 ||
+                               msg.indexOf('Failed to fetch') !== -1) {
+                        msg = 'فيه مشكلة في الاتصال بقاعدة البيانات';
+                    } else if (msg.indexOf('مستخدم') !== -1 &&
+                               msg.indexOf('مش موجود') !== -1) {
+                        msg = 'المستخدم ده مش موجود — جرّب تعمل حساب جديد';
+                    }
+
+                    showError(msg);
+                });
+        }
+
+        // ============================================================
+        // SHOW / HIDE ALERTS
+        // ============================================================
+        function showError(message) {
+            var err = $('#authError');
+            var txt = $('#authErrorText');
+            if (err && txt) {
+                txt.textContent = message;
+                err.classList.add('show');
+                clearTimeout(err._timeout);
+                err._timeout = setTimeout(hideError, 10000);
+            }
+        }
+
+        function hideError() {
+            var err = $('#authError');
+            if (err) {
+                err.classList.remove('show');
+                clearTimeout(err._timeout);
+            }
+        }
+
+        function showInfo(message) {
+            var info = $('#authInfo');
+            var txt = $('#authInfoText');
+            if (info && txt) {
+                txt.textContent = message;
+                info.classList.add('show');
+                clearTimeout(info._timeout);
+                info._timeout = setTimeout(hideInfo, 15000);
+            }
+        }
+
+        function hideInfo() {
+            var info = $('#authInfo');
+            if (info) {
+                info.classList.remove('show');
+                clearTimeout(info._timeout);
+            }
+        }
+
+    })();
+    </script>
+</body>
+</html>

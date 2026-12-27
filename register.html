@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>إنشاء حساب - نظامكو</title>
+    <meta name="theme-color" content="#35A7FF">
+    <link rel="manifest" href="manifest.json">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="auth.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: var(--bg-body, #0F172A);
+            margin: 0;
+            font-family: 'Cairo', sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .auth-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .auth-bg::before {
+            content: '';
+            position: absolute;
+            top: -200px;
+            inset-inline-start: -200px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.25), transparent 70%);
+            animation: floatBg 8s ease-in-out infinite;
+        }
+        .auth-bg::after {
+            content: '';
+            position: absolute;
+            bottom: -200px;
+            inset-inline-end: -200px;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.2), transparent 70%);
+            animation: floatBg 10s ease-in-out infinite reverse;
+        }
+        @keyframes floatBg {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, 40px) scale(1.1); }
+        }
+        .auth-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 500px;
+            background: var(--bg-card, #1E293B);
+            border: 1px solid var(--border-color, #334155);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+            animation: fadeInUp 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            inset-inline-start: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #6366F1, #8B5CF6, #EC4899);
+            border-radius: 24px 24px 0 0;
+        }
+        .auth-logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .auth-logo-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #6366F1, #8B5CF6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 8px;
+            box-shadow: 0 12px 30px rgba(99, 102, 241, 0.3);
+        }
+        .auth-title {
+            font-size: 24px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6366F1, #A855F7, #EC4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+        }
+        .auth-subtitle {
+            font-size: 12px;
+            color: var(--text-muted, #94A3B8);
+            margin-top: 4px;
+        }
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .auth-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .auth-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary, #F1F5F9);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .auth-label .required { color: #EF4444; }
+        .auth-input {
+            width: 100%;
+            padding: 13px 14px;
+            background: var(--bg-input, #0F172A);
+            border: 2px solid var(--border-color, #334155);
+            border-radius: 12px;
+            color: var(--text-primary, #F1F5F9);
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .auth-input::placeholder { color: var(--text-muted, #94A3B8); }
+        .auth-input:hover { border-color: var(--border-light, #475569); }
+        .auth-input:focus {
+            border-color: #6366F1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+        .auth-input.is-valid { border-color: #10B981; }
+        .auth-input.is-invalid { border-color: #EF4444; }
+        .auth-input-wrapper { position: relative; }
+        .auth-input.with-icon { padding-inline-end: 44px; }
+        .auth-input-toggle {
+            position: absolute;
+            inset-inline-end: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted, #94A3B8);
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .auth-input-toggle:hover { background: rgba(99, 102, 241, 0.15); }
+        .avatar-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .avatar-picker {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--bg-secondary, #1E293B);
+            border: 3px dashed var(--border-light, #475569);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        .avatar-picker:hover {
+            border-color: #6366F1;
+            transform: scale(1.03);
+        }
+        .avatar-picker.has-image {
+            border-style: solid;
+            border-color: #6366F1;
+        }
+        .avatar-picker img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .avatar-picker-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            color: var(--text-muted, #94A3B8);
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .avatar-picker-icon { font-size: 26px; }
+        .avatar-picker-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFF;
+            font-size: 24px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .avatar-picker:hover .avatar-picker-overlay { opacity: 1; }
+        .avatar-hint {
+            font-size: 10px;
+            color: var(--text-muted, #94A3B8);
+            margin-top: 8px;
+        }
+        .password-strength {
+            display: flex;
+            gap: 4px;
+            margin-top: 4px;
+        }
+        .strength-bar {
+            flex: 1;
+            height: 4px;
+            background: var(--bg-tertiary, #334155);
+            border-radius: 999px;
+            transition: background 0.2s;
+        }
+        .strength-bar.weak { background: #EF4444; }
+        .strength-bar.medium { background: #F59E0B; }
+        .strength-bar.strong { background: #10B981; }
+        .strength-label {
+            font-size: 10px;
+            font-weight: 700;
+            margin-top: 4px;
+            text-align: end;
+        }
+        .strength-label.weak { color: #EF4444; }
+        .strength-label.medium { color: #F59E0B; }
+        .strength-label.strong { color: #10B981; }
+        .auth-hint {
+            font-size: 10px;
+            color: var(--text-muted, #94A3B8);
+            line-height: 1.5;
+        }
+        .auth-hint.error { color: #EF4444; font-weight: 600; }
+        .auth-hint.success { color: #10B981; font-weight: 600; }
+        .auth-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #6366F1, #8B5CF6);
+            color: #FFF;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.35);
+            margin-top: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        .auth-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(99, 102, 241, 0.5);
+        }
+        .auth-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+        .auth-submit.is-loading { pointer-events: none; }
+        .auth-submit.is-loading span { opacity: 0; }
+        .auth-submit.is-loading::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #FFF;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .auth-error {
+            display: none;
+            padding: 12px 16px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            color: #EF4444;
+            font-size: 14px;
+            font-weight: 600;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .auth-error.show { display: flex; }
+        .auth-terms {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary, #CBD5E1);
+            line-height: 1.6;
+            cursor: pointer;
+            user-select: none;
+        }
+        .auth-terms input { display: none; }
+        .auth-terms-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 2px solid var(--border-light, #475569);
+            background: var(--bg-input, #0F172A);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .auth-terms input:checked + .auth-terms-box {
+            background: linear-gradient(135deg, #6366F1, #8B5CF6);
+            border-color: #6366F1;
+            color: #FFF;
+            font-size: 12px;
+        }
+        .auth-terms input:checked + .auth-terms-box::after { content: '✓'; }
+        .auth-terms a { color: #6366F1; text-decoration: none; font-weight: 600; }
+        .auth-footer {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--text-muted, #94A3B8);
+        }
+        .auth-footer a { color: #6366F1; font-weight: 700; text-decoration: none; }
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 16px 0;
+            color: var(--text-muted, #94A3B8);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color, #334155);
+        }
+        @media (max-width: 640px) {
+            .auth-card { padding: 20px 16px; }
+            .auth-logo-icon { width: 56px; height: 56px; font-size: 28px; }
+            .auth-title { font-size: 20px; }
+            .avatar-picker { width: 86px; height: 86px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-bg"></div>
+
+    <div class="auth-card">
+        <div class="auth-logo">
+            <div class="auth-logo-icon">⏰</div>
+            <h1 class="auth-title">انضم لنظامكو</h1>
+            <p class="auth-subtitle">اعمل حسابك في أقل من دقيقة</p>
+        </div>
+
+        <div class="auth-error" id="authError">
+            <span>⚠️</span>
+            <span id="authErrorText">حصل خطأ، حاول تاني</span>
+        </div>
+
+        <form class="auth-form" id="registerForm" autocomplete="on" novalidate>
+            <div class="avatar-section">
+                <div class="avatar-picker" id="avatarPicker" title="اختر صورة">
+                    <div class="avatar-picker-inner">
+                        <span class="avatar-picker-icon">📷</span>
+                        <span>صورة</span>
+                    </div>
+                    <div class="avatar-picker-overlay">✏️</div>
+                </div>
+                <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+                <div class="avatar-hint">اختياري • JPG/PNG • أقل من 2MB</div>
+            </div>
+
+            <div class="auth-field">
+                <label class="auth-label" for="regFullName">
+                    <span>📝</span>
+                    <span>الاسم الكامل</span>
+                    <span class="required">*</span>
+                </label>
+                <input type="text" id="regFullName" class="auth-input" placeholder="مثال: أحمد محمد" required maxlength="100" autocomplete="name">
+            </div>
+
+            <div class="auth-field">
+                <label class="auth-label" for="regUsername">
+                    <span>👤</span>
+                    <span>اسم المستخدم</span>
+                    <span class="required">*</span>
+                </label>
+                <input type="text" id="regUsername" class="auth-input" placeholder="username" required maxlength="50" autocomplete="username" dir="ltr" style="text-align:left;">
+                <div class="auth-hint" id="usernameHint">3-50 حرف • إنجليزي وأرقام و _</div>
+            </div>
+
+            <div class="auth-field">
+                <label class="auth-label" for="regEmail">
+                    <span>📧</span>
+                    <span>البريد الإلكتروني</span>
+                    <span class="required">*</span>
+                </label>
+                <input type="email" id="regEmail" class="auth-input" placeholder="you@example.com" required maxlength="120" autocomplete="email" dir="ltr" style="text-align:left;">
+            </div>
+
+            <div class="auth-field">
+                <label class="auth-label" for="regPassword">
+                    <span>🔒</span>
+                    <span>كلمة السر</span>
+                    <span class="required">*</span>
+                </label>
+                <div class="auth-input-wrapper">
+                    <input type="password" id="regPassword" class="auth-input with-icon" placeholder="6 حروف على الأقل" required minlength="6" autocomplete="new-password" dir="ltr" style="text-align:left;">
+                    <button type="button" class="auth-input-toggle" id="togglePassword1" tabindex="-1">👁️</button>
+                </div>
+                <div class="password-strength">
+                    <div class="strength-bar" id="strength1"></div>
+                    <div class="strength-bar" id="strength2"></div>
+                    <div class="strength-bar" id="strength3"></div>
+                </div>
+                <div class="strength-label" id="strengthLabel">—</div>
+            </div>
+
+            <div class="auth-field">
+                <label class="auth-label" for="regConfirmPassword">
+                    <span>🔐</span>
+                    <span>تأكيد كلمة السر</span>
+                    <span class="required">*</span>
+                </label>
+                <div class="auth-input-wrapper">
+                    <input type="password" id="regConfirmPassword" class="auth-input with-icon" placeholder="اكتب كلمة السر تاني" required minlength="6" autocomplete="new-password" dir="ltr" style="text-align:left;">
+                    <button type="button" class="auth-input-toggle" id="togglePassword2" tabindex="-1">👁️</button>
+                </div>
+                <div class="auth-hint" id="matchHint"></div>
+            </div>
+
+            <label class="auth-terms">
+                <input type="checkbox" id="regTerms" required>
+                <span class="auth-terms-box"></span>
+                <span>أوافق على الشروط والأحكام وسياسة الخصوصية</span>
+            </label>
+
+            <button type="submit" class="auth-submit" id="registerBtn">
+                <span>🚀 اعمل حساب</span>
+            </button>
+        </form>
+
+        <div class="auth-divider">أو</div>
+
+        <div class="auth-footer">
+            عندك حساب بالفعل؟
+            <a href="login.html">سجّل دخول</a>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        if (!window.Nezamko) {
+            console.error('❌ Nezamko مش موجود');
+            return;
+        }
+
+        var Auth = Nezamko.Auth;
+        var SB = Nezamko.SB;
+        var Toast = Nezamko.Toast;
+        var Helpers = Nezamko.Helpers;
+        var Storage = Nezamko.Storage;
+        var $ = Helpers.$;
+
+        var state = {
+            avatarFile: null,
+            usernameAvailable: null,
+            emailAvailable: null,
+            submitting: false
+        };
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function () {
+            if (Auth.isLoggedIn()) {
+                window.location.replace('dashboard.html');
+                return;
+            }
+
+            // Avatar picker
+            $('#avatarPicker').addEventListener('click', function () {
+                $('#avatarInput').click();
+            });
+            $('#avatarInput').addEventListener('change', handleAvatar);
+
+            // Toggle passwords
+            bindToggle('#togglePassword1', '#regPassword');
+            bindToggle('#togglePassword2', '#regConfirmPassword');
+
+            // Username validation
+            var usernameTimer;
+            $('#regUsername').addEventListener('input', function (e) {
+                clearTimeout(usernameTimer);
+                var val = e.target.value.trim();
+                state.usernameAvailable = null;
+                e.target.classList.remove('is-valid', 'is-invalid');
+
+                if (val.length < 3) {
+                    setHint('#usernameHint', '3-50 حرف • إنجليزي وأرقام و _', '');
+                    return;
+                }
+                if (!/^[a-zA-Z0-9_]{3,50}$/.test(val)) {
+                    setHint('#usernameHint', '❌ إنجليزي وأرقام و _ بس', 'error');
+                    e.target.classList.add('is-invalid');
+                    return;
+                }
+
+                setHint('#usernameHint', '⏳ بنتحقق...', '');
+
+                usernameTimer = setTimeout(function () {
+                    SB.select('users', 'username=eq.' + encodeURIComponent(val.toLowerCase()) + '&select=id&limit=1')
+                        .then(function (found) {
+                            // لو المستخدم غيّر القيمة، تجاهل النتيجة
+                            if ($('#regUsername').value.trim() !== val) return;
+
+                            if (found && found.length > 0) {
+                                state.usernameAvailable = false;
+                                setHint('#usernameHint', '❌ مستخدم بالفعل', 'error');
+                                $('#regUsername').classList.add('is-invalid');
+                            } else {
+                                state.usernameAvailable = true;
+                                setHint('#usernameHint', '✅ متاح', 'success');
+                                $('#regUsername').classList.add('is-valid');
+                            }
+                        })
+                        .catch(function (err) {
+                            console.warn('Username check error:', err);
+                            setHint('#usernameHint', '3-50 حرف • إنجليزي وأرقام و _', '');
+                        });
+                }, 500);
+            });
+
+            // Email validation
+            var emailTimer;
+            $('#regEmail').addEventListener('input', function (e) {
+                clearTimeout(emailTimer);
+                var val = e.target.value.trim().toLowerCase();
+                state.emailAvailable = null;
+                e.target.classList.remove('is-valid', 'is-invalid');
+
+                if (!val || val.indexOf('@') === -1) return;
+
+                emailTimer = setTimeout(function () {
+                    SB.select('users', 'email=eq.' + encodeURIComponent(val) + '&select=id&limit=1')
+                        .then(function (found) {
+                            if ($('#regEmail').value.trim().toLowerCase() !== val) return;
+
+                            if (found && found.length > 0) {
+                                state.emailAvailable = false;
+                                $('#regEmail').classList.add('is-invalid');
+                            } else {
+                                state.emailAvailable = true;
+                                $('#regEmail').classList.add('is-valid');
+                            }
+                        })
+                        .catch(function (err) {
+                            console.warn('Email check error:', err);
+                        });
+                }, 500);
+            });
+
+            // Password strength + match
+            $('#regPassword').addEventListener('input', function (e) {
+                updateStrength(e.target.value);
+                checkMatch();
+            });
+            $('#regConfirmPassword').addEventListener('input', checkMatch);
+
+            // Clear error on typing
+            Helpers.$$('.auth-input').forEach(function (inp) {
+                inp.addEventListener('input', hideError);
+            });
+
+            // Submit
+            $('#registerForm').addEventListener('submit', handleRegister);
+
+            setTimeout(function () {
+                if ($('#regFullName')) $('#regFullName').focus();
+            }, 300);
+        });
+
+        // ============================================================
+        // HELPERS
+        // ============================================================
+        function bindToggle(btnSel, inputSel) {
+            var btn = $(btnSel);
+            var input = $(inputSel);
+            if (!btn || !input) return;
+            btn.addEventListener('click', function () {
+                var isPass = input.type === 'password';
+                input.type = isPass ? 'text' : 'password';
+                btn.textContent = isPass ? '🙈' : '👁️';
+            });
+        }
+
+        function handleAvatar(e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                Toast.error('اختار صورة صالحة');
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                Toast.error('الصورة كبيرة (أقصى 2MB)');
+                return;
+            }
+
+            state.avatarFile = file;
+
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                var picker = $('#avatarPicker');
+                picker.classList.add('has-image');
+                picker.innerHTML = '<img src="' + ev.target.result + '" alt="avatar"><div class="avatar-picker-overlay">✏️</div>';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateStrength(pw) {
+            var bars = [$('#strength1'), $('#strength2'), $('#strength3')];
+            var label = $('#strengthLabel');
+
+            bars.forEach(function (b) { if (b) b.className = 'strength-bar'; });
+            if (label) label.className = 'strength-label';
+
+            if (!pw) { if (label) label.textContent = '—'; return; }
+
+            var score = 0;
+            if (pw.length >= 6) score++;
+            if (pw.length >= 10) score++;
+            if (/[A-Z]/.test(pw)) score++;
+            if (/[0-9]/.test(pw)) score++;
+            if (/[^a-zA-Z0-9]/.test(pw)) score++;
+
+            var level = 'weak', text = 'ضعيفة', count = 1;
+            if (score >= 4) { level = 'strong'; text = '💪 قوية'; count = 3; }
+            else if (score >= 2) { level = 'medium'; text = '👍 متوسطة'; count = 2; }
+
+            for (var i = 0; i < count; i++) {
+                if (bars[i]) bars[i].classList.add(level);
+            }
+            if (label) {
+                label.textContent = text;
+                label.classList.add(level);
+            }
+        }
+
+        function checkMatch() {
+            var pw = $('#regPassword').value;
+            var conf = $('#regConfirmPassword').value;
+            var hint = $('#matchHint');
+            var confInput = $('#regConfirmPassword');
+
+            if (!conf) {
+                hint.textContent = '';
+                hint.className = 'auth-hint';
+                confInput.classList.remove('is-valid', 'is-invalid');
+                return;
+            }
+
+            if (pw === conf) {
+                hint.textContent = '✅ متطابقتين';
+                hint.className = 'auth-hint success';
+                confInput.classList.add('is-valid');
+                confInput.classList.remove('is-invalid');
+            } else {
+                hint.textContent = '❌ مش متطابقتين';
+                hint.className = 'auth-hint error';
+                confInput.classList.add('is-invalid');
+                confInput.classList.remove('is-valid');
+            }
+        }
+
+        function setHint(sel, text, cls) {
+            var el = $(sel);
+            if (!el) return;
+            el.textContent = text;
+            el.className = 'auth-hint' + (cls ? ' ' + cls : '');
+        }
+
+        function showError(msg) {
+            var err = $('#authError');
+            var txt = $('#authErrorText');
+            if (err && txt) {
+                txt.textContent = msg;
+                err.classList.add('show');
+                clearTimeout(err._timeout);
+                err._timeout = setTimeout(hideError, 8000);
+            }
+        }
+
+        function hideError() {
+            var err = $('#authError');
+            if (err) {
+                err.classList.remove('show');
+                clearTimeout(err._timeout);
+            }
+        }
+
+        function resetSubmitBtn() {
+            var btn = $('#registerBtn');
+            btn.classList.remove('is-loading');
+            btn.disabled = false;
+            btn.querySelector('span').textContent = '🚀 اعمل حساب';
+        }
+
+        // ============================================================
+        // HANDLE REGISTER (Main)
+        // ============================================================
+        function handleRegister(e) {
+            e.preventDefault();
+
+            // منع الدبل-كليك
+            if (state.submitting) return;
+
+            var fullName = $('#regFullName').value.trim();
+            var username = $('#regUsername').value.trim().toLowerCase();
+            var email = $('#regEmail').value.trim().toLowerCase();
+            var password = $('#regPassword').value;
+            var confirmPw = $('#regConfirmPassword').value;
+            var terms = $('#regTerms').checked;
+            var btn = $('#registerBtn');
+
+            // ---- Validation ----
+            if (!fullName || fullName.length < 2) { showError('اكتب اسمك الكامل (حرفين على الأقل)'); $('#regFullName').focus(); return; }
+            if (fullName.length > 100) { showError('الاسم طويل أوي (100 حرف أقصى)'); return; }
+
+            if (!username || username.length < 3) { showError('اسم المستخدم 3 حروف على الأقل'); $('#regUsername').focus(); return; }
+            if (!/^[a-zA-Z0-9_]{3,50}$/.test(username)) { showError('اسم المستخدم إنجليزي وأرقام و _ بس'); $('#regUsername').focus(); return; }
+            if (state.usernameAvailable === false) { showError('اسم المستخدم مستخدم بالفعل'); $('#regUsername').focus(); return; }
+
+            if (!email || email.indexOf('@') === -1 || email.indexOf('.') === -1) { showError('اكتب إيميل صالح'); $('#regEmail').focus(); return; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('صيغة الإيميل غلط'); $('#regEmail').focus(); return; }
+            if (state.emailAvailable === false) { showError('الإيميل مستخدم بالفعل'); $('#regEmail').focus(); return; }
+
+            if (!password || password.length < 6) { showError('كلمة السر 6 حروف على الأقل'); $('#regPassword').focus(); return; }
+            if (password !== confirmPw) { showError('كلمتين السر مش متطابقتين'); $('#regConfirmPassword').focus(); return; }
+            if (!terms) { showError('لازم توافق على الشروط والأحكام'); return; }
+
+            hideError();
+            state.submitting = true;
+            btn.classList.add('is-loading');
+            btn.disabled = true;
+
+            // ---- Check Final Availability ----
+            Promise.all([
+                SB.select('users', 'username=eq.' + encodeURIComponent(username) + '&select=id&limit=1'),
+                SB.select('users', 'email=eq.' + encodeURIComponent(email) + '&select=id&limit=1')
+            ]).then(function (results) {
+                if (results[0] && results[0].length > 0) throw new Error('اسم المستخدم مستخدم بالفعل');
+                if (results[1] && results[1].length > 0) throw new Error('الإيميل مستخدم بالفعل');
+                return true;
+            })
+
+            // ---- Upload Avatar (optional) ----
+            .then(function () {
+                if (!state.avatarFile) return null;
+
+                btn.querySelector('span').textContent = 'جاري رفع الصورة...';
+                var ext = (state.avatarFile.name.split('.').pop() || 'jpg').toLowerCase();
+                var fileName = username + '_' + Date.now() + '.' + ext;
+
+                return Storage.upload('avatars', fileName, state.avatarFile)
+                    .then(function (result) {
+                        console.log('✅ تم رفع الصورة:', result.publicUrl);
+                        return result.publicUrl;
+                    })
+                    .catch(function (err) {
+                        console.warn('⚠️ فشل رفع الصورة، بنكمل بدونها:', err.message);
+                        return null; // نكمل بدون صورة
+                    });
+            })
+
+            // ---- Register Account ----
+            .then(function (avatarUrl) {
+                btn.querySelector('span').textContent = 'جاري إنشاء الحساب...';
+
+                return Auth.register({
+                    full_name: fullName,
+                    username: username,
+                    email: email,
+                    password: password,
+                    avatar_url: avatarUrl
+                });
+            })
+
+            // ---- Success ----
+            .then(function (result) {
+                if (!result || !result.user) {
+                    throw new Error('فشل إنشاء الحساب — حاول تاني');
+                }
+
+                Toast.success('أهلاً بيك في نظامكو! 🎉', '✅ تم إنشاء الحساب');
+
+                setTimeout(function () {
+                    window.location.replace('dashboard.html');
+                }, 700);
+            })
+
+            // ---- Error Handling ----
+            .catch(function (error) {
+                console.error('❌ Register error:', error);
+
+                var msg = error.message || 'حصل خطأ، حاول تاني';
+
+                // ترجمة أخطاء Supabase الشائعة
+                if (msg.indexOf('duplicate key') !== -1 && msg.indexOf('username') !== -1) {
+                    msg = 'اسم المستخدم مستخدم بالفعل';
+                } else if (msg.indexOf('duplicate key') !== -1 && msg.indexOf('email') !== -1) {
+                    msg = 'الإيميل مستخدم بالفعل';
+                } else if (msg.indexOf('duplicate key') !== -1) {
+                    msg = 'البيانات مستخدمة بالفعل';
+                } else if (msg.indexOf('PGRST') !== -1) {
+                    msg = 'حصل خطأ في البيانات — حاول تاني';
+                } else if (msg.indexOf('network') !== -1 || msg.indexOf('fetch') !== -1) {
+                    msg = 'فيه مشكلة في الاتصال — اتأكد إنك متصل بالنت';
+                }
+
+                showError(msg);
+
+                state.submitting = false;
+                resetSubmitBtn();
+            });
+        }
+
+        console.log('🔍 Register ready (v2)');
+    })();
+    </script>
+</body>
+</html>

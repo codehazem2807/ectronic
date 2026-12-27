@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>العادات - نظامكو</title>
+    <meta name="description" content="اكتسب عادات إيجابية وتخلّص من السلبية - نظامكو">
+
+    <meta name="theme-color" content="#6366F1">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        /* ============================================
+           Habits Page Styles
+           ============================================ */
+
+        .habits-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            margin-bottom: 24px;
+            width: fit-content;
+            flex-wrap: wrap;
+        }
+
+        .habits-tab {
+            padding: 8px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .habits-tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+
+        .habits-tab.active {
+            background: var(--gradient-primary);
+            color: #FFFFFF;
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.3);
+        }
+
+        .habits-tab .tab-count {
+            font-size: 11px;
+            padding: 2px 7px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .habits-tab:not(.active) .tab-count {
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+        }
+
+        .habits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 16px;
+        }
+
+        /* Habit Card */
+        .habit-card {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .habit-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            inset-inline-start: 0;
+            right: 0;
+            height: 4px;
+            background: var(--habit-color, #6366F1);
+        }
+
+        .habit-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            border-color: var(--border-light);
+        }
+
+        .habit-card.negative {
+            opacity: 0.95;
+        }
+
+        .habit-card.negative::before {
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+        }
+
+        .habit-card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .habit-icon-wrap {
+            width: 54px;
+            height: 54px;
+            border-radius: 12px;
+            background: var(--habit-color, #6366F1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+            color: #FFFFFF;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+        }
+
+        .habit-card.negative .habit-icon-wrap {
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+        }
+
+        .habit-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .habit-name {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .habit-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .habit-type-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            flex-shrink: 0;
+            text-transform: uppercase;
+        }
+
+        .habit-type-badge.positive {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10B981;
+        }
+
+        .habit-type-badge.negative {
+            background: rgba(239, 68, 68, 0.15);
+            color: #EF4444;
+        }
+
+        .habit-stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+        }
+
+        .habit-stat {
+            text-align: center;
+        }
+
+        .habit-stat-value {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--text-primary);
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .habit-stat-value.streak { color: #F59E0B; }
+        .habit-stat-value.best { color: #3B82F6; }
+        .habit-stat-value.total { color: #10B981; }
+
+        .habit-stat-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .habit-week {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .habit-week-day {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .habit-week-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .habit-week-dot {
+            width: 100%;
+            aspect-ratio: 1;
+            max-width: 30px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .habit-week-dot:hover {
+            transform: scale(1.15);
+            border-color: var(--habit-color, #6366F1);
+        }
+
+        .habit-week-dot.done {
+            background: var(--habit-color, #6366F1);
+            border-color: var(--habit-color, #6366F1);
+            box-shadow: 0 0 10px var(--habit-color, rgba(99, 102, 241, 0.5));
+        }
+
+        .habit-week-dot.today {
+            outline: 2px solid #F59E0B;
+            outline-offset: 2px;
+        }
+
+        .habit-card.negative .habit-week-dot.done {
+            background: #EF4444;
+            border-color: #EF4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+
+        .habit-card-actions {
+            display: flex;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .habit-card-actions .btn {
+            flex: 1;
+        }
+
+        .habit-card-actions .btn-icon-only {
+            flex: 0 0 auto;
+            padding: 8px 12px;
+        }
+
+        .icon-picker,
+        .color-picker {
+            display: grid;
+            gap: 8px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .icon-picker { grid-template-columns: repeat(8, 1fr); }
+        .color-picker { grid-template-columns: repeat(8, 1fr); }
+
+        .icon-option,
+        .color-option {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            background: var(--bg-tertiary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+
+        .icon-option:hover,
+        .color-option:hover {
+            transform: scale(1.1);
+            border-color: var(--border-light);
+        }
+
+        .icon-option.selected,
+        .color-option.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .freq-picker {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .freq-option {
+            padding: 12px 8px;
+            background: var(--bg-secondary);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .freq-option:hover { background: var(--bg-tertiary); }
+
+        .freq-option.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .type-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .type-option {
+            padding: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            background: var(--bg-secondary);
+        }
+
+        .type-option:hover { border-color: var(--border-light); }
+
+        .type-option.selected.positive {
+            border-color: #10B981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .type-option.selected.negative {
+            border-color: #EF4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .type-option .type-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .type-option .type-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .type-option .type-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .habits-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 64px 24px;
+            background: var(--bg-card);
+            border: 2px dashed var(--border-color);
+            border-radius: 14px;
+        }
+
+        .habits-empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.7;
+        }
+
+        .habits-empty-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .habits-empty-desc {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .habits-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .habit-stat-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+        }
+
+        .habit-stat-card-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #FFFFFF;
+            flex-shrink: 0;
+        }
+
+        .habit-stat-card-value {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .habit-stat-card-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Refresh button */
+        .refresh-btn {
+            padding: 10px 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: inherit;
+        }
+
+        .refresh-btn:hover:not(:disabled) {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .refresh-btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .refresh-btn.spinning {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 640px) {
+            .habits-grid { grid-template-columns: 1fr; }
+            .icon-picker,
+            .color-picker { grid-template-columns: repeat(6, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+        <button class="sidebar-expand-btn" id="sidebarExpandBtn" type="button">☰</button>
+
+        <!-- SIDEBAR (ديناميكي) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">
+                    <div class="sidebar-logo-icon" title="نظامكو">ن</div>
+                    <span class="sidebar-logo-text">نظامكو</span>
+                </a>
+                <button class="sidebar-toggle" id="sidebarToggle" type="button">☰</button>
+            </div>
+
+            <!-- السايدبار بيتولد ديناميكيًا -->
+            <div class="sidebar-body"></div>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-xp">
+                    <div class="sidebar-xp-header">
+                        <span class="sidebar-xp-level">المستوى <span data-user-level>1</span></span>
+                        <span><span data-user-xp>0</span> XP</span>
+                    </div>
+                    <div class="sidebar-xp-bar">
+                        <div class="sidebar-xp-fill" data-xp-fill style="width: 0%"></div>
+                    </div>
+                </div>
+                <a href="profile.html" class="sidebar-user">
+                    <div class="avatar avatar-sm" data-user-avatar>؟</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" data-user-name>مستخدم</div>
+                        <div class="sidebar-user-role">عرض الملف</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- MAIN -->
+        <main class="main">
+            <header class="topbar">
+                <button class="topbar-menu-btn" id="mobileMenuBtn" type="button">☰</button>
+                <nav class="breadcrumb">
+                    <span class="breadcrumb-item">الرئيسية</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item active">العادات</span>
+                </nav>
+                <div class="topbar-actions">
+                    <button class="topbar-action" id="themeToggle" type="button">🌙</button>
+                    <button class="topbar-action" type="button" data-logout title="تسجيل خروج">🚪</button>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="page-header">
+                    <div class="page-header-info">
+                        <h1 class="page-title">
+                            <span class="icon">🔥</span>
+                            <span>العادات</span>
+                        </h1>
+                        <p class="page-subtitle">اكتسب عادات إيجابية، وتخلص من السلبية — يوم واحد في المرة</p>
+                    </div>
+                    <div class="page-actions" style="display: flex; gap: 8px; align-items: center;">
+                        <button class="refresh-btn" id="refreshHabitsBtn" type="button" title="تحديث البيانات">🔄</button>
+                        <button class="btn btn-primary" id="newHabitBtn" type="button">➕ عادة جديدة</button>
+                    </div>
+                </div>
+
+                <div class="habits-stats">
+                    <div class="habit-stat-card">
+                        <div class="habit-stat-card-icon">🔥</div>
+                        <div>
+                            <div class="habit-stat-card-value" id="statTotal">0</div>
+                            <div class="habit-stat-card-label">إجمالي العادات</div>
+                        </div>
+                    </div>
+                    <div class="habit-stat-card">
+                        <div class="habit-stat-card-icon" style="background: var(--gradient-success);">✓</div>
+                        <div>
+                            <div class="habit-stat-card-value" id="statDoneToday">0</div>
+                            <div class="habit-stat-card-label">مكتملة اليوم</div>
+                        </div>
+                    </div>
+                    <div class="habit-stat-card">
+                        <div class="habit-stat-card-icon" style="background: var(--gradient-warning);">⚡</div>
+                        <div>
+                            <div class="habit-stat-card-value" id="statBestStreak">0</div>
+                            <div class="habit-stat-card-label">أعلى Streak</div>
+                        </div>
+                    </div>
+                    <div class="habit-stat-card">
+                        <div class="habit-stat-card-icon" style="background: var(--gradient-danger);">💪</div>
+                        <div>
+                            <div class="habit-stat-card-value" id="statCompletionRate">0%</div>
+                            <div class="habit-stat-card-label">معدل الالتزام</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="habits-tabs">
+                    <button class="habits-tab active" data-filter="all" type="button">
+                        🎯 الكل <span class="tab-count" id="tabCountAll">0</span>
+                    </button>
+                    <button class="habits-tab" data-filter="positive" type="button">
+                        ✅ إيجابية <span class="tab-count" id="tabCountPos">0</span>
+                    </button>
+                    <button class="habits-tab" data-filter="negative" type="button">
+                        🚫 سلبية <span class="tab-count" id="tabCountNeg">0</span>
+                    </button>
+                </div>
+
+                <div class="habits-grid" id="habitsGrid">
+                    <div class="habits-empty">
+                        <div class="habits-empty-icon">⏳</div>
+                        <h3 class="habits-empty-title">جاري التحميل...</h3>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- HABIT MODAL -->
+    <div class="modal-backdrop hidden" id="habitModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title" id="habitModalTitle">➕ عادة جديدة</h3>
+                <button class="modal-close" type="button" data-close-habit-modal>✕</button>
+            </div>
+
+            <div class="modal-body">
+                <form id="habitForm" autocomplete="off">
+                    <div class="form-group">
+                        <label class="form-label">نوع العادة</label>
+                        <div class="type-toggle" id="typeToggle">
+                            <div class="type-option selected positive" data-type="positive">
+                                <span class="type-icon">✅</span>
+                                <div class="type-title">إيجابية</div>
+                                <div class="type-desc">عايز أكتسبها</div>
+                            </div>
+                            <div class="type-option" data-type="negative">
+                                <span class="type-icon">🚫</span>
+                                <div class="type-title">سلبية</div>
+                                <div class="type-desc">عايز أسيبها</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">اسم العادة <span class="required">*</span></label>
+                        <input type="text" class="input" id="habitName" placeholder="مثال: قراءة 20 دقيقة" maxlength="60">
+                        <span class="form-error" id="habitNameError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الوصف (اختياري)</label>
+                        <textarea class="textarea" id="habitDescription" placeholder="تفاصيل إضافية..." rows="2" maxlength="200"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الأيقونة</label>
+                        <div class="icon-picker" id="iconPicker"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">اللون</label>
+                        <div class="color-picker" id="colorPicker"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">التكرار</label>
+                        <div class="freq-picker" id="freqPicker">
+                            <div class="freq-option selected" data-freq="daily">📅 يومي</div>
+                            <div class="freq-option" data-freq="weekly">📆 أسبوعي</div>
+                            <div class="freq-option" data-freq="monthly">🗓️ شهري</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الهدف اليومي (عدد المرات)</label>
+                        <input type="number" class="input" id="habitTarget" value="1" min="1" max="20">
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-ghost" type="button" data-close-habit-modal>إلغاء</button>
+                <button class="btn btn-primary" type="button" id="saveHabitBtn">حفظ العادة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+    <script>
+    /* ============================================================
+       Habits Page Logic
+       ============================================================ */
+    (function () {
+        'use strict';
+
+        if (!window.Nezamko) {
+            console.error('❌ Nezamko مش موجود');
+            return;
+        }
+
+        var Auth = Nezamko.Auth;
+        var SB = Nezamko.SB;
+        var Toast = Nezamko.Toast;
+        var Helpers = Nezamko.Helpers;
+        var UI = Nezamko.UI;
+        var XP = Nezamko.XP;
+        var Motivation = Nezamko.Motivation;
+        var Modal = Nezamko.Modal;
+
+        if (!Auth.requireAuth()) return;
+
+        var $ = Helpers.$;
+
+        var ICONS = ['⭐', '🔥', '💪', '📚', '🧘', '🏃', '💧', '🥗', '😴', '📝', '🎯', '💊', '🚭', '🍎', '☀️', '🌙'];
+        var COLORS = ['#6366F1', '#8B5CF6', '#EC4899', '#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#06B6D4', '#14B8A6', '#84CC16', '#F97316', '#DC2626'];
+
+        var DAY_LABELS = ['أحد', 'إثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'];
+
+        var state = {
+            user: null,
+            habits: [],
+            logs: {},
+            filter: 'all',
+            editingId: null,
+            selectedType: 'positive',
+            selectedIcon: '⭐',
+            selectedColor: '#6366F1',
+            selectedFreq: 'daily',
+            toggling: {} // منع الضغط المتكرر
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            state.user = Auth.getUser();
+
+            // ⚠️ السايدبار الأول
+            UI.renderSidebar();
+
+            UI.renderUser();
+            UI.initThemeToggle('#themeToggle');
+            UI.highlightActiveLink();
+            UI.initLogout();
+            UI.initSidebar();   // ← الموحدة
+
+            buildIconPicker();
+            buildColorPicker();
+            bindEvents();
+            loadHabits();
+        });
+
+        // Icon Picker
+        function buildIconPicker() {
+            var picker = $('#iconPicker');
+            picker.innerHTML = ICONS.map(function (icon) {
+                return '<div class="icon-option ' + (icon === state.selectedIcon ? 'selected' : '') + '" data-icon="' + icon + '">' + icon + '</div>';
+            }).join('');
+
+            Helpers.$$('#iconPicker .icon-option').forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    Helpers.$$('#iconPicker .icon-option').forEach(function (o) { o.classList.remove('selected'); });
+                    opt.classList.add('selected');
+                    state.selectedIcon = opt.dataset.icon;
+                });
+            });
+        }
+
+        function buildColorPicker() {
+            var picker = $('#colorPicker');
+            picker.innerHTML = COLORS.map(function (c) {
+                return '<div class="color-option ' + (c === state.selectedColor ? 'selected' : '') + '" style="background: ' + c + ';" data-color="' + c + '"></div>';
+            }).join('');
+
+            Helpers.$$('#colorPicker .color-option').forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    Helpers.$$('#colorPicker .color-option').forEach(function (o) { o.classList.remove('selected'); });
+                    opt.classList.add('selected');
+                    state.selectedColor = opt.dataset.color;
+                });
+            });
+        }
+
+        // Bind
+        function bindEvents() {
+            $('#newHabitBtn').addEventListener('click', function () { openHabitModal(); });
+
+            $('#refreshHabitsBtn').addEventListener('click', function () {
+                var btn = $('#refreshHabitsBtn');
+                btn.disabled = true;
+                btn.classList.add('spinning');
+
+                loadHabits().then(function () {
+                    btn.classList.remove('spinning');
+                    btn.disabled = false;
+                    Toast.success('تم التحديث ✅');
+                }).catch(function () {
+                    btn.classList.remove('spinning');
+                    btn.disabled = false;
+                    Toast.error('مش قادرين نحدّث');
+                });
+            });
+
+            Helpers.$$('.habits-tab').forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    Helpers.$$('.habits-tab').forEach(function (t) { t.classList.remove('active'); });
+                    tab.classList.add('active');
+                    state.filter = tab.dataset.filter;
+                    renderHabits();
+                });
+            });
+
+            Helpers.$$('#typeToggle .type-option').forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    Helpers.$$('#typeToggle .type-option').forEach(function (o) { o.classList.remove('selected'); });
+                    opt.classList.add('selected');
+                    state.selectedType = opt.dataset.type;
+                });
+            });
+
+            Helpers.$$('#freqPicker .freq-option').forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    Helpers.$$('#freqPicker .freq-option').forEach(function (o) { o.classList.remove('selected'); });
+                    opt.classList.add('selected');
+                    state.selectedFreq = opt.dataset.freq;
+                });
+            });
+
+            $('#saveHabitBtn').addEventListener('click', saveHabit);
+
+            Helpers.$$('[data-close-habit-modal]').forEach(function (btn) {
+                btn.addEventListener('click', closeHabitModal);
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !$('#habitModal').classList.contains('hidden')) closeHabitModal();
+            });
+        }
+
+        // Load
+        function loadHabits() {
+            // ✅ امسح الكاش الأول عشان نضمن إننا بنبني من الصفر
+            state.logs = {};
+
+            return SB.select('habits', 'user_id=eq.' + state.user.id + '&is_active=eq.true&order=type.desc,streak.desc,created_at.asc')
+                .then(function (habits) {
+                    state.habits = habits || [];
+
+                    var since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+                    return SB.select('habit_logs', 'user_id=eq.' + state.user.id + '&log_date=gte.' + since + '&select=habit_id,log_date,completed,count');
+                }).then(function (logs) {
+                    // ✅ ابنِ الكاش من القاعدة
+                    state.logs = {};
+                    (logs || []).forEach(function (l) {
+                        if (!state.logs[l.habit_id]) state.logs[l.habit_id] = {};
+                        state.logs[l.habit_id][l.log_date] = {
+                            completed: l.completed,
+                            count: l.count || 0
+                        };
+                    });
+
+                    updateQuickStats();
+                    updateTabCounts();
+                    renderHabits();
+                    return true;
+                }).catch(function (e) {
+                    console.error('Load habits error:', e);
+                    Toast.error('مش قادرين نجيب العادات');
+                    throw e;
+                });
+        }
+
+        function updateQuickStats() {
+            var today = Helpers.todayISO();
+            var doneToday = 0;
+            var bestStreak = 0;
+
+            state.habits.forEach(function (h) {
+                var log = state.logs[h.id] && state.logs[h.id][today];
+                if (log && log.completed) doneToday++;
+                bestStreak = Math.max(bestStreak, h.best_streak || 0);
+            });
+
+            var totalLogs = Object.keys(state.logs).reduce(function (acc, hId) {
+                return acc + Object.keys(state.logs[hId]).length;
+            }, 0);
+            var totalPossible = state.habits.length * 30;
+            var rate = totalPossible > 0 ? Math.round((totalLogs / totalPossible) * 100) : 0;
+
+            $('#statTotal').textContent = state.habits.length;
+            $('#statDoneToday').textContent = doneToday;
+            $('#statBestStreak').textContent = bestStreak;
+            $('#statCompletionRate').textContent = Math.min(100, rate) + '%';
+        }
+
+        function updateTabCounts() {
+            var pos = state.habits.filter(function (h) { return h.type === 'positive'; }).length;
+            var neg = state.habits.filter(function (h) { return h.type === 'negative'; }).length;
+            $('#tabCountAll').textContent = state.habits.length;
+            $('#tabCountPos').textContent = pos;
+            $('#tabCountNeg').textContent = neg;
+        }
+
+        function renderHabits() {
+            var list = state.habits;
+            if (state.filter === 'positive') list = list.filter(function (h) { return h.type === 'positive'; });
+            else if (state.filter === 'negative') list = list.filter(function (h) { return h.type === 'negative'; });
+
+            var grid = $('#habitsGrid');
+
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="habits-empty"><div class="habits-empty-icon">🔥</div><h3 class="habits-empty-title">مفيش عادات</h3><p class="habits-empty-desc">ابدأ بإضافة عادة إيجابية</p><button class="btn btn-primary" onclick="document.getElementById(\'newHabitBtn\').click()">➕ إضافة عادة جديدة</button></div>';
+                return;
+            }
+
+            grid.innerHTML = list.map(renderHabitCard).join('');
+            bindCardActions();
+        }
+
+        function renderHabitCard(habit) {
+            var today = Helpers.todayISO();
+            var todayLog = state.logs[habit.id] && state.logs[habit.id][today];
+            var isDone = todayLog && todayLog.completed;
+
+            var icon = habit.icon || '⭐';
+            var color = habit.color || '#6366F1';
+            var typeClass = habit.type === 'negative' ? 'negative' : '';
+
+            return '<div class="habit-card ' + typeClass + '" style="--habit-color: ' + color + ';" data-habit-id="' + habit.id + '">' +
+                '<div class="habit-card-header">' +
+                '<div class="habit-icon-wrap">' + Helpers.escapeHtml(icon) + '</div>' +
+                '<div class="habit-info">' +
+                '<div class="habit-name">' + Helpers.escapeHtml(habit.name) + '</div>' +
+                (habit.description ? '<div class="habit-desc">' + Helpers.escapeHtml(habit.description) + '</div>' : '') +
+                '</div>' +
+                '<span class="habit-type-badge ' + habit.type + '">' + (habit.type === 'positive' ? 'إيجابية' : 'سلبية') + '</span>' +
+                '</div>' +
+                '<div class="habit-stats-row">' +
+                '<div class="habit-stat"><div class="habit-stat-value streak">🔥 ' + (habit.streak || 0) + '</div><div class="habit-stat-label">Streak</div></div>' +
+                '<div class="habit-stat"><div class="habit-stat-value best">⚡ ' + (habit.best_streak || 0) + '</div><div class="habit-stat-label">أعلى</div></div>' +
+                '<div class="habit-stat"><div class="habit-stat-value total">✓ ' + (habit.total_completed || 0) + '</div><div class="habit-stat-label">إجمالي</div></div>' +
+                '</div>' +
+                '<div class="habit-week">' + buildWeekDays(habit) + '</div>' +
+                '<div class="habit-card-actions">' +
+                '<button class="btn ' + (isDone ? 'btn-success' : 'btn-primary') + ' btn-sm" data-action="toggle">' + (isDone ? '✓ مكتملة' : '○ سجّل') + '</button>' +
+                '<button class="btn btn-ghost btn-icon-only" data-action="edit">✏️</button>' +
+                '<button class="btn btn-ghost btn-icon-only" data-action="delete">🗑️</button>' +
+                '</div>' +
+                '</div>';
+        }
+
+        function buildWeekDays(habit) {
+            var days = [];
+            var today = new Date();
+            for (var i = 6; i >= 0; i--) {
+                var d = new Date(today);
+                d.setDate(d.getDate() - i);
+                var iso = d.toISOString().split('T')[0];
+                var dayIndex = d.getDay();
+                var isToday = i === 0;
+                var log = state.logs[habit.id] && state.logs[habit.id][iso];
+                var done = log && log.completed;
+
+                days.push('<div class="habit-week-day">' +
+                    '<span class="habit-week-label">' + DAY_LABELS[dayIndex] + '</span>' +
+                    '<div class="habit-week-dot ' + (done ? 'done' : '') + ' ' + (isToday ? 'today' : '') + '" data-date="' + iso + '" title="' + iso + (done ? ' ✓' : '') + '"></div>' +
+                    '</div>');
+            }
+            return days.join('');
+        }
+
+        function bindCardActions() {
+            Helpers.$$('[data-action="toggle"]').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var id = btn.closest('[data-habit-id]').dataset.habitId;
+                    toggleHabitToday(id);
+                });
+            });
+
+            Helpers.$$('[data-action="edit"]').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var id = btn.closest('[data-habit-id]').dataset.habitId;
+                    openHabitModal(id);
+                });
+            });
+
+            Helpers.$$('[data-action="delete"]').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var id = btn.closest('[data-habit-id]').dataset.habitId;
+                    deleteHabit(id);
+                });
+            });
+
+            Helpers.$$('.habit-week-dot').forEach(function (dot) {
+                dot.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var habitId = dot.closest('[data-habit-id]').dataset.habitId;
+                    var date = dot.dataset.date;
+                    toggleHabitForDate(habitId, date);
+                });
+            });
+        }
+
+        function toggleHabitToday(habitId) {
+            toggleHabitForDate(habitId, Helpers.todayISO());
+        }
+
+        // ============================================================
+        // TOGGLE — النسخة المُحدّثة
+        // ============================================================
+        function toggleHabitForDate(habitId, date) {
+            // منع الضغط المتكرر
+            var toggleKey = habitId + '_' + date;
+            if (state.toggling[toggleKey]) return;
+            state.toggling[toggleKey] = true;
+
+            var habit = state.habits.find(function (h) { return h.id === habitId; });
+            if (!habit) {
+                state.toggling[toggleKey] = false;
+                return;
+            }
+
+            var existing = state.logs[habitId] && state.logs[habitId][date];
+            var wasDone = existing && existing.completed;
+
+            var data = {
+                habit_id: habitId,
+                user_id: state.user.id,
+                log_date: date,
+                completed: !wasDone,
+                count: wasDone ? 0 : 1
+            };
+
+            // ✅ upsert دايماً — يمنع 409 duplicate
+            SB.upsert('habit_logs', data, 'habit_id,log_date')
+                .then(function () {
+                    // ✅ بعد النجاح، جيب الـ log من القاعدة عشان الكاش يتزامن
+                    return SB.select(
+                        'habit_logs',
+                        'habit_id=eq.' + habitId + '&log_date=eq.' + date + '&limit=1'
+                    );
+                })
+                .then(function (rows) {
+                    var savedLog = rows && rows[0];
+                    if (!state.logs[habitId]) state.logs[habitId] = {};
+
+                    if (savedLog) {
+                        state.logs[habitId][date] = {
+                            completed: savedLog.completed,
+                            count: savedLog.count || 0
+                        };
+                    }
+
+                    var today = Helpers.todayISO();
+                    if (date === today) {
+                        // جيب الـ habit من القاعدة عشان نتأكد إن الأرقام صح
+                        return SB.select('habits', 'id=eq.' + habitId + '&select=streak,best_streak,total_completed&limit=1')
+                            .then(function (habits) {
+                                if (habits && habits[0]) {
+                                    habit.streak = habits[0].streak || 0;
+                                    habit.best_streak = habits[0].best_streak || 0;
+                                    habit.total_completed = habits[0].total_completed || 0;
+                                }
+                            });
+                    }
+                })
+                .then(function () {
+                    // ✅ نجح — اعمل update للـ stats
+                    updateQuickStats();
+                    updateTabCounts();
+                    renderHabits();
+                    state.toggling[toggleKey] = false;
+                })
+                .catch(function (e) {
+                    console.error('Toggle habit error:', e);
+                    state.toggling[toggleKey] = false;
+
+                    // ✅ لو حصل 409 (رغم upsert)، اعمل update مباشر + reload
+                    if (e.message && (e.message.indexOf('409') !== -1 || e.message.indexOf('duplicate') !== -1)) {
+                        console.warn('⚠️ 409 رغم upsert — بنعمل update مباشر');
+
+                        return SB.update(
+                            'habit_logs',
+                            'habit_id=eq.' + habitId + '&log_date=eq.' + date,
+                            { completed: !wasDone, count: wasDone ? 0 : 1 }
+                        ).then(function () {
+                            // أعد تحميل كل حاجة من القاعدة
+                            return loadHabits();
+                        }).catch(function () {
+                            // لو حتى الـ update فشل، امسح الكاش وارجع
+                            return loadHabits();
+                        });
+                    }
+
+                    // أي خطأ تاني — أعد تحميل الكل من القاعدة
+                    Toast.error('حصل خطأ، بنحدّث البيانات');
+                    return loadHabits();
+                });
+        }
+
+        function openHabitModal(id) {
+            state.editingId = id || null;
+
+            $('#habitForm').reset();
+            $('#habitNameError').textContent = '';
+
+            if (id) {
+                var h = state.habits.find(function (x) { return x.id === id; });
+                if (!h) return;
+
+                $('#habitModalTitle').textContent = '✏️ تعديل العادة';
+                $('#habitName').value = h.name || '';
+                $('#habitDescription').value = h.description || '';
+                $('#habitTarget').value = h.target_count || 1;
+
+                state.selectedType = h.type || 'positive';
+                state.selectedIcon = h.icon || '⭐';
+                state.selectedColor = h.color || '#6366F1';
+                state.selectedFreq = h.target_frequency || 'daily';
+
+                Helpers.$$('#typeToggle .type-option').forEach(function (o) {
+                    o.classList.toggle('selected', o.dataset.type === state.selectedType);
+                });
+                Helpers.$$('#freqPicker .freq-option').forEach(function (o) {
+                    o.classList.toggle('selected', o.dataset.freq === state.selectedFreq);
+                });
+                buildIconPicker();
+                buildColorPicker();
+            } else {
+                $('#habitModalTitle').textContent = '➕ عادة جديدة';
+                state.selectedType = 'positive';
+                state.selectedIcon = '⭐';
+                state.selectedColor = '#6366F1';
+                state.selectedFreq = 'daily';
+
+                Helpers.$$('#typeToggle .type-option').forEach(function (o) {
+                    o.classList.toggle('selected', o.dataset.type === 'positive');
+                });
+                Helpers.$$('#freqPicker .freq-option').forEach(function (o) {
+                    o.classList.toggle('selected', o.dataset.freq === 'daily');
+                });
+                buildIconPicker();
+                buildColorPicker();
+            }
+
+            $('#habitModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            setTimeout(function () { $('#habitName').focus(); }, 150);
+        }
+
+        function closeHabitModal() {
+            $('#habitModal').classList.add('hidden');
+            document.body.style.overflow = '';
+            state.editingId = null;
+        }
+
+        function saveHabit() {
+            var name = $('#habitName').value.trim();
+            if (!name) {
+                $('#habitNameError').textContent = 'لازم تكتب اسم للعادة';
+                $('#habitName').focus();
+                return;
+            }
+
+            var payload = {
+                user_id: state.user.id,
+                name: name,
+                description: $('#habitDescription').value.trim() || null,
+                type: state.selectedType,
+                icon: state.selectedIcon,
+                color: state.selectedColor,
+                target_frequency: state.selectedFreq,
+                target_count: parseInt($('#habitTarget').value) || 1,
+                is_active: true
+            };
+
+            var btn = $('#saveHabitBtn');
+            btn.disabled = true;
+            btn.textContent = 'جاري الحفظ...';
+
+            var op = state.editingId
+                ? SB.update('habits', 'id=eq.' + state.editingId, payload)
+                : SB.insert('habits', payload);
+
+            op.then(function () {
+                Toast.success(state.editingId ? 'تم التحديث' : 'تم الإضافة 🎉');
+                closeHabitModal();
+                return loadHabits();
+            }).catch(function (e) {
+                console.error(e);
+                Toast.error('حصل خطأ');
+            }).finally(function () {
+                btn.disabled = false;
+                btn.textContent = 'حفظ العادة';
+            });
+        }
+
+        function deleteHabit(id) {
+            var h = state.habits.find(function (x) { return x.id === id; });
+            if (!h) return;
+
+            Modal.confirm('هل تريد حذف "' + h.name + '"؟', 'تأكيد الحذف', 'حذف', 'إلغاء').then(function (ok) {
+                if (!ok) return;
+
+                // امسح logs الأول (عشان FK)
+                SB.remove('habit_logs', 'habit_id=eq.' + id)
+                    .catch(function () {})
+                    .then(function () {
+                        return SB.remove('habits', 'id=eq.' + id);
+                    })
+                    .then(function () {
+                        state.habits = state.habits.filter(function (x) { return x.id !== id; });
+                        delete state.logs[id];
+                        updateQuickStats();
+                        updateTabCounts();
+                        renderHabits();
+                        Toast.success('تم الحذف');
+                    }).catch(function (e) {
+                        console.error(e);
+                        Toast.error('مش قادرين نحذف');
+                    });
+            });
+        }
+
+    })();
+    </script>
+</body>
+</html>

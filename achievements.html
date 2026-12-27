@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>الإنجازات - نظامكو</title>
+    <meta name="description" content="شوف إنجازاتك وشاراتك - نظامكو">
+    <meta name="theme-color" content="#6366F1">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        /* ============================================
+           Achievements Page Styles
+           ============================================ */
+
+        .level-hero {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 28px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(139, 92, 246, 0.08));
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 20px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-hero::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            inset-inline-end: -80px;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.25), transparent 70%);
+            pointer-events: none;
+        }
+
+        .level-badge {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.4);
+            border: 4px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .level-badge-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 42px;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .level-badge-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        .level-hero-content {
+            flex: 1;
+            min-width: 240px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .level-hero-title {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .level-hero-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .level-progress-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .level-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366F1, #8B5CF6, #A855F7);
+            border-radius: 999px;
+            transition: width 1s ease;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .level-progress-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .ach-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .ach-stat {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ach-stat::before {
+            content: '';
+            position: absolute;
+            inset-inline-start: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--stat-color, #6366F1);
+        }
+
+        .ach-stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--stat-color, #6366F1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            color: #FFFFFF;
+        }
+
+        .ach-stat-content { flex: 1; min-width: 0; }
+
+        .ach-stat-value {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .ach-stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            font-weight: 500;
+        }
+
+        .ach-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            width: fit-content;
+        }
+
+        .ach-tab {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .ach-tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+
+        .ach-tab.active {
+            background: var(--gradient-primary);
+            color: #FFFFFF;
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.3);
+        }
+
+        .ach-tab-count {
+            font-size: 10px;
+            padding: 2px 6px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .ach-tab:not(.active) .ach-tab-count {
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+        }
+
+        .ach-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .ach-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .ach-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            inset-inline-start: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--tier-color, #6366F1);
+        }
+
+        .ach-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.15);
+            border-color: var(--border-light);
+        }
+
+        .ach-card.locked {
+            opacity: 0.55;
+            filter: grayscale(0.6);
+        }
+
+        .ach-card.locked:hover {
+            opacity: 0.75;
+            filter: grayscale(0.3);
+        }
+
+        .ach-card.unlocked {
+            border-color: var(--tier-color, #6366F1);
+            box-shadow: 0 0 0 1px var(--tier-color, #6366F1), 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .ach-card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .ach-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+            background: var(--tier-bg, rgba(99, 102, 241, 0.15));
+            border: 2px solid var(--tier-color, #6366F1);
+            position: relative;
+        }
+
+        .ach-card.unlocked .ach-icon {
+            background: var(--tier-color, #6366F1);
+            box-shadow: 0 0 20px var(--tier-glow, rgba(99, 102, 241, 0.5));
+        }
+
+        .ach-icon-lock {
+            position: absolute;
+            bottom: -4px;
+            inset-inline-end: -4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            border: 2px solid var(--bg-card);
+        }
+
+        .ach-card.unlocked .ach-icon-lock {
+            background: #10B981;
+            color: #FFFFFF;
+        }
+
+        .ach-card-info { flex: 1; min-width: 0; }
+
+        .ach-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+            margin-bottom: 4px;
+        }
+
+        .ach-tier {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: var(--tier-bg, rgba(99, 102, 241, 0.15));
+            color: var(--tier-color, #6366F1);
+        }
+
+        .ach-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            min-height: 40px;
+        }
+
+        .ach-progress {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .ach-progress-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .ach-progress-value {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .ach-progress-bar {
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .ach-progress-fill {
+            height: 100%;
+            background: var(--tier-color, #6366F1);
+            border-radius: 999px;
+            transition: width 0.5s ease;
+        }
+
+        .ach-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-color);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .ach-reward {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 700;
+            color: #F59E0B;
+        }
+
+        .ach-unlocked-date {
+            font-weight: 600;
+            color: #10B981;
+        }
+
+        .ach-card[data-tier="bronze"]   { --tier-color: #B45309; --tier-bg: rgba(180, 83, 9, 0.12); --tier-glow: rgba(180, 83, 9, 0.4); }
+        .ach-card[data-tier="silver"]   { --tier-color: #94A3B8; --tier-bg: rgba(148, 163, 184, 0.12); --tier-glow: rgba(148, 163, 184, 0.4); }
+        .ach-card[data-tier="gold"]     { --tier-color: #F59E0B; --tier-bg: rgba(245, 158, 11, 0.12); --tier-glow: rgba(245, 158, 11, 0.5); }
+        .ach-card[data-tier="platinum"] { --tier-color: #8B5CF6; --tier-bg: rgba(139, 92, 246, 0.12); --tier-glow: rgba(139, 92, 246, 0.5); }
+        .ach-card[data-tier="diamond"]  { --tier-color: #06B6D4; --tier-bg: rgba(6, 182, 212, 0.12); --tier-glow: rgba(6, 182, 212, 0.5); }
+
+        .ach-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 64px 24px;
+            background: var(--bg-card);
+            border: 2px dashed var(--border-color);
+            border-radius: 14px;
+        }
+
+        .ach-empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.7;
+        }
+
+        .ach-empty-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .ach-empty-desc {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            max-width: 400px;
+            margin-inline: auto;
+            line-height: 1.7;
+        }
+
+        .ach-detail-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: var(--tier-bg, rgba(99, 102, 241, 0.08));
+            border: 1px solid var(--tier-color, #6366F1);
+            border-radius: 14px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .ach-detail-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            background: var(--tier-color, #6366F1);
+            color: #FFFFFF;
+            flex-shrink: 0;
+            box-shadow: 0 10px 30px var(--tier-glow, rgba(99, 102, 241, 0.4));
+        }
+
+        .ach-detail-info { flex: 1; min-width: 200px; }
+
+        .ach-detail-title {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .ach-detail-tier {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: var(--tier-color, #6366F1);
+            color: #FFFFFF;
+        }
+
+        .ach-detail-section { margin-bottom: 16px; }
+
+        .ach-detail-section-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .ach-detail-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .ach-detail-hint {
+            font-size: 13px;
+            color: var(--text-primary);
+            line-height: 1.7;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            border-inline-start: 3px solid var(--tier-color, #6366F1);
+        }
+
+        @media (max-width: 640px) {
+            .level-hero {
+                padding: 16px;
+                text-align: center;
+                flex-direction: column;
+            }
+
+            .level-badge {
+                width: 100px;
+                height: 100px;
+            }
+
+            .level-badge-num { font-size: 32px; }
+
+            .ach-grid { grid-template-columns: 1fr; }
+
+            .ach-tabs {
+                width: 100%;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+
+            .ach-detail-icon {
+                width: 64px;
+                height: 64px;
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+        <button class="sidebar-expand-btn" id="sidebarExpandBtn" type="button">☰</button>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">
+                    <div class="sidebar-logo-icon" title="نظامكو">ن</div>
+                    <span class="sidebar-logo-text">نظامكو</span>
+                </a>
+                <button class="sidebar-toggle" id="sidebarToggle" type="button">☰</button>
+            </div>
+            <div class="sidebar-body"></div>
+            <div class="sidebar-footer">
+                <div class="sidebar-xp">
+                    <div class="sidebar-xp-header">
+                        <span class="sidebar-xp-level">المستوى <span data-user-level>1</span></span>
+                        <span><span data-user-xp>0</span> XP</span>
+                    </div>
+                    <div class="sidebar-xp-bar"><div class="sidebar-xp-fill" data-xp-fill style="width: 0%"></div></div>
+                </div>
+                <a href="profile.html" class="sidebar-user">
+                    <div class="avatar avatar-sm" data-user-avatar>؟</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" data-user-name>مستخدم</div>
+                        <div class="sidebar-user-role">عرض الملف</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <main class="main">
+            <header class="topbar">
+                <button class="topbar-menu-btn" id="mobileMenuBtn" type="button">☰</button>
+                <nav class="breadcrumb">
+                    <span class="breadcrumb-item">الرئيسية</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item">شخصي</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item active">الإنجازات</span>
+                </nav>
+                <div class="topbar-actions">
+                    <button class="topbar-action" id="themeToggle" type="button">🌙</button>
+                    <button class="topbar-action" type="button" data-logout title="تسجيل خروج">🚪</button>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <div class="page-header">
+                    <div class="page-header-info">
+                        <h1 class="page-title">
+                            <span class="icon">🏆</span>
+                            <span>الإنجازات</span>
+                        </h1>
+                        <p class="page-subtitle">شوف شاراتك، اجمع النقاط، وارتفع في المستويات</p>
+                    </div>
+                </div>
+
+                <!-- Level Hero -->
+                <div class="level-hero">
+                    <div class="level-badge">
+                        <div class="level-badge-num" id="heroLevel">1</div>
+                        <div class="level-badge-label">LEVEL</div>
+                    </div>
+                    <div class="level-hero-content">
+                        <div class="level-hero-title" id="heroTitle">مبتدئ 🌱</div>
+                        <div class="level-hero-subtitle">
+                            عندك <strong id="heroXP">0</strong> نقطة خبرة — باقي <strong id="heroRemaining">100</strong> XP للمستوى الجاي
+                        </div>
+                        <div class="level-progress-bar">
+                            <div class="level-progress-fill" id="heroProgressFill" style="width: 0%"></div>
+                        </div>
+                        <div class="level-progress-meta">
+                            <span>المستوى <span id="heroLevelCur">1</span></span>
+                            <span>المستوى <span id="heroLevelNext">2</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="ach-stats">
+                    <div class="ach-stat" style="--stat-color:#10B981;">
+                        <div class="ach-stat-icon">✅</div>
+                        <div class="ach-stat-content">
+                            <div class="ach-stat-value" id="statUnlocked">0</div>
+                            <div class="ach-stat-label">إنجازات مفتوحة</div>
+                        </div>
+                    </div>
+
+                    <div class="ach-stat" style="--stat-color:#94A3B8;">
+                        <div class="ach-stat-icon">🔒</div>
+                        <div class="ach-stat-content">
+                            <div class="ach-stat-value" id="statLocked">0</div>
+                            <div class="ach-stat-label">إنجازات مقفولة</div>
+                        </div>
+                    </div>
+
+                    <div class="ach-stat" style="--stat-color:#F59E0B;">
+                        <div class="ach-stat-icon">💎</div>
+                        <div class="ach-stat-content">
+                            <div class="ach-stat-value" id="statXP">0</div>
+                            <div class="ach-stat-label">إجمالي XP</div>
+                        </div>
+                    </div>
+
+                    <div class="ach-stat" style="--stat-color:#8B5CF6;">
+                        <div class="ach-stat-icon">📊</div>
+                        <div class="ach-stat-content">
+                            <div class="ach-stat-value" id="statPercent">0%</div>
+                            <div class="ach-stat-label">نسبة الإكمال</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="ach-tabs" id="achTabs">
+                    <button class="ach-tab active" data-filter="all" type="button">
+                        🏆 الكل <span class="ach-tab-count" id="tabCountAll">0</span>
+                    </button>
+                    <button class="ach-tab" data-filter="streak" type="button">
+                        🔥 Streaks <span class="ach-tab-count" id="tabCountStreak">0</span>
+                    </button>
+                    <button class="ach-tab" data-filter="tasks" type="button">
+                        ✅ المهام <span class="ach-tab-count" id="tabCountTasks">0</span>
+                    </button>
+                    <button class="ach-tab" data-filter="habits" type="button">
+                        💪 العادات <span class="ach-tab-count" id="tabCountHabits">0</span>
+                    </button>
+                    <button class="ach-tab" data-filter="goals" type="button">
+                        🎯 الأهداف <span class="ach-tab-count" id="tabCountGoals">0</span>
+                    </button>
+                    <button class="ach-tab" data-filter="journal" type="button">
+                        📝 اليوميات <span class="ach-tab-count" id="tabCountJournal">0</span>
+                    </button>
+                    <button class="ach-tab" data-filter="review" type="button">
+                        💭 المراجعات <span class="ach-tab-count" id="tabCountReview">0</span>
+                    </button>
+                    <button class="ach-tab" data-filter="focus" type="button">
+                        ⏱️ التركيز <span class="ach-tab-count" id="tabCountFocus">0</span>
+                    </button>
+                </div>
+
+                <!-- Grid -->
+                <div class="ach-grid" id="achGrid">
+                    <div class="ach-empty">
+                        <div class="ach-empty-icon">⏳</div>
+                        <h3 class="ach-empty-title">جاري التحميل...</h3>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+    (function () {
+        'use strict';
+        if (!window.Nezamko) return;
+
+        var Auth = Nezamko.Auth, SB = Nezamko.SB, Toast = Nezamko.Toast;
+        var Helpers = Nezamko.Helpers, UI = Nezamko.UI, XP = Nezamko.XP;
+        if (!Auth.requireAuth()) return;
+        var $ = Helpers.$;
+
+        // ============================================================
+        // ACHIEVEMENT DEFINITIONS
+        // ============================================================
+        var ACHIEVEMENTS = [
+            // ---- STREAKS ----
+            { id: 'streak_3',    category: 'streak', tier: 'bronze',   icon: '🔥', title: '3 أيام متتالية',    desc: 'سجّل نشاط لمدة 3 أيام متتالية', target: 3,   xp: 20 },
+            { id: 'streak_7',    category: 'streak', tier: 'silver',   icon: '🔥', title: 'أسبوع كامل',        desc: 'سجّل نشاط لمدة 7 أيام متتالية', target: 7,   xp: 50 },
+            { id: 'streak_30',   category: 'streak', tier: 'gold',     icon: '🔥', title: 'شهر كامل',          desc: 'سجّل نشاط لمدة 30 يوم متتالي',  target: 30,  xp: 200 },
+            { id: 'streak_100',  category: 'streak', tier: 'platinum', icon: '🔥', title: '100 يوم',           desc: 'سجّل نشاط لمدة 100 يوم متتالي', target: 100, xp: 1000 },
+            { id: 'streak_365',  category: 'streak', tier: 'diamond',  icon: '🔥', title: 'سنة كاملة',         desc: 'سجّل نشاط لمدة سنة كاملة',      target: 365, xp: 5000 },
+
+            // ---- TASKS ----
+            { id: 'tasks_1',     category: 'tasks', tier: 'bronze',   icon: '✅', title: 'أول مهمة',          desc: 'كمّل أول مهمة',                 target: 1,    xp: 10 },
+            { id: 'tasks_10',    category: 'tasks', tier: 'bronze',   icon: '✅', title: '10 مهام',           desc: 'كمّل 10 مهام',                  target: 10,   xp: 30 },
+            { id: 'tasks_50',    category: 'tasks', tier: 'silver',   icon: '✅', title: '50 مهمة',           desc: 'كمّل 50 مهمة',                  target: 50,   xp: 100 },
+            { id: 'tasks_100',   category: 'tasks', tier: 'gold',     icon: '✅', title: '100 مهمة',          desc: 'كمّل 100 مهمة',                 target: 100,  xp: 250 },
+            { id: 'tasks_500',   category: 'tasks', tier: 'platinum', icon: '✅', title: '500 مهمة',          desc: 'كمّل 500 مهمة',                 target: 500,  xp: 1000 },
+
+            // ---- HABITS ----
+            { id: 'habit_first', category: 'habits', tier: 'bronze',   icon: '💪', title: 'أول عادة',          desc: 'أضف أول عادة',                  target: 1,    xp: 10 },
+            { id: 'habit_5',     category: 'habits', tier: 'silver',   icon: '💪', title: '5 عادات',           desc: 'أضف 5 عادات',                   target: 5,    xp: 50 },
+            { id: 'habit_10',    category: 'habits', tier: 'gold',     icon: '💪', title: '10 عادات',          desc: 'أضف 10 عادات',                  target: 10,   xp: 150 },
+            { id: 'habit_30d',   category: 'habits', tier: 'platinum', icon: '💪', title: '30 يوم التزام',     desc: 'كمّل عادة لمدة 30 يوم',         target: 30,   xp: 500 },
+
+            // ---- GOALS ----
+            { id: 'goal_first',  category: 'goals', tier: 'bronze',   icon: '🎯', title: 'أول هدف',           desc: 'أضف أول هدف',                   target: 1,    xp: 10 },
+            { id: 'goal_achieve', category: 'goals', tier: 'silver',  icon: '🎯', title: 'أول إنجاز هدف',     desc: 'كمّل هدف واحد',                 target: 1,    xp: 50 },
+            { id: 'goal_5',      category: 'goals', tier: 'gold',     icon: '🎯', title: '5 أهداف',           desc: 'كمّل 5 أهداف',                  target: 5,    xp: 200 },
+            { id: 'goal_20',     category: 'goals', tier: 'platinum', icon: '🎯', title: '20 هدف',            desc: 'كمّل 20 هدف',                   target: 20,   xp: 800 },
+
+            // ---- JOURNAL ----
+            { id: 'journal_first', category: 'journal', tier: 'bronze',   icon: '📝', title: 'أول إدخال',      desc: 'اكتب أول إدخال في اليوميات',   target: 1,    xp: 10 },
+            { id: 'journal_10',    category: 'journal', tier: 'silver',   icon: '📝', title: '10 إدخالات',     desc: 'اكتب 10 إدخالات',                target: 10,   xp: 50 },
+            { id: 'journal_50',    category: 'journal', tier: 'gold',     icon: '📝', title: '50 إدخال',       desc: 'اكتب 50 إدخال',                  target: 50,   xp: 200 },
+            { id: 'journal_100',   category: 'journal', tier: 'platinum', icon: '📝', title: '100 إدخال',      desc: 'اكتب 100 إدخال',                 target: 100,  xp: 500 },
+
+            // ---- REVIEWS ----
+            { id: 'review_first', category: 'review', tier: 'bronze',   icon: '💭', title: 'أول مراجعة',      desc: 'اعمل أول مراجعة يومية',        target: 1,    xp: 15 },
+            { id: 'review_10',    category: 'review', tier: 'silver',   icon: '💭', title: '10 مراجعات',      desc: 'اعمل 10 مراجعات',               target: 10,   xp: 75 },
+            { id: 'review_30',    category: 'review', tier: 'gold',     icon: '💭', title: '30 مراجعة',       desc: 'اعمل 30 مراجعة',                target: 30,   xp: 250 },
+            { id: 'review_100',   category: 'review', tier: 'platinum', icon: '💭', title: '100 مراجعة',      desc: 'اعمل 100 مراجعة',               target: 100,  xp: 1000 },
+
+            // ---- FOCUS ----
+            { id: 'focus_first',  category: 'focus', tier: 'bronze',   icon: '⏱️', title: 'أول جلسة تركيز',  desc: 'كمّل أول جلسة تركيز',          target: 1,    xp: 15 },
+            { id: 'focus_10',     category: 'focus', tier: 'silver',   icon: '⏱️', title: '10 جلسات',         desc: 'كمّل 10 جلسات تركيز',           target: 10,   xp: 75 },
+            { id: 'focus_50h',    category: 'focus', tier: 'gold',     icon: '⏱️', title: '50 ساعة تركيز',    desc: 'اجمع 50 ساعة تركيز',            target: 50,   xp: 300 },
+            { id: 'focus_200h',   category: 'focus', tier: 'platinum', icon: '⏱️', title: '200 ساعة تركيز',   desc: 'اجمع 200 ساعة تركيز',           target: 200,  xp: 1500 }
+        ];
+
+        var TIER_NAMES = {
+            bronze: 'برونزي',
+            silver: 'فضي',
+            gold: 'ذهبي',
+            platinum: 'بلاتيني',
+            diamond: 'ماسي'
+        };
+
+        var LEVEL_NAMES = [
+            'مبتدئ 🌱',
+            'متعلّم 📖',
+            'منتج 💼',
+            'محترف ⭐',
+            'خبير 🔥',
+            'أسطورة 👑',
+            'بطل 🏆',
+            'عبقري 🧠',
+            'أسطوري 💎',
+            'لا يُقهر ⚡'
+        ];
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        var state = {
+            user: null,
+            unlocked: {},
+            filter: 'all',
+            stats: {
+                streak: 0,
+                tasks_completed: 0,
+                habits_count: 0,
+                goals_completed: 0,
+                journal_count: 0,
+                reviews_count: 0,
+                focus_sessions: 0,
+                focus_hours: 0
+            }
+        };
+
+        // ============================================================
+        // SAFE QUERY — بيرجع [] لو الجدول مش موجود
+        // ============================================================
+        function safeSelect(table, query) {
+            return SB.select(table, query).catch(function (e) {
+                console.warn('⚠️ جدول "' + table + '" مش متاح:', e.message);
+                return [];
+            });
+        }
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function () {
+            state.user = Auth.getUser();
+
+            UI.renderSidebar();
+            UI.renderUser();
+            UI.initThemeToggle('#themeToggle');
+            UI.highlightActiveLink();
+            UI.initLogout();
+            UI.initSidebar();
+
+            bindEvents();
+            loadData();
+        });
+
+        function bindEvents() {
+            Helpers.$$('.ach-tab').forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    Helpers.$$('.ach-tab').forEach(function (t) { t.classList.remove('active'); });
+                    tab.classList.add('active');
+                    state.filter = tab.dataset.filter;
+                    renderGrid();
+                });
+            });
+        }
+
+        // ============================================================
+        // LOAD DATA — كل استعلام منفصل ومحمي
+        // ============================================================
+        function loadData() {
+            var userId = state.user.id;
+
+            // 1) user_achievements — الأول عشان نعرف المفتوح
+            safeSelect('user_achievements', 'user_id=eq.' + userId).then(function (achievements) {
+                state.unlocked = {};
+                (achievements || []).forEach(function (ua) {
+                    state.unlocked[ua.achievement_id] = ua;
+                });
+
+                // 2) جيب كل الإحصائيات بالتوازي (كل واحدة محمية)
+                return Promise.all([
+                    safeSelect('tasks', 'user_id=eq.' + userId + '&status=eq.completed&select=id'),
+                    safeSelect('habits', 'user_id=eq.' + userId + '&select=id'),
+                    safeSelect('goals', 'user_id=eq.' + userId + '&status=eq.completed&select=id'),
+                    safeSelect('journal', 'user_id=eq.' + userId + '&select=id'),
+                    safeSelect('daily_reviews', 'user_id=eq.' + userId + '&select=id,review_date'),
+                    safeSelect('time_sessions', 'user_id=eq.' + userId + '&select=id,duration_minutes')
+                ]);
+            }).then(function (results) {
+                state.stats.tasks_completed = (results[0] || []).length;
+                state.stats.habits_count = (results[1] || []).length;
+                state.stats.goals_completed = (results[2] || []).length;
+                state.stats.journal_count = (results[3] || []).length;
+                state.stats.reviews_count = (results[4] || []).length;
+
+                var focusSessions = results[5] || [];
+                state.stats.focus_sessions = focusSessions.length;
+                state.stats.focus_hours = Math.round(
+                    focusSessions.reduce(function (s, f) {
+                        return s + (f.duration_minutes || 0);
+                    }, 0) / 60
+                );
+
+                state.stats.streak = calculateStreak(results[4] || []);
+
+                autoUnlock();
+                renderAll();
+            }).catch(function (e) {
+                console.error('❌ Load achievements error:', e);
+                Toast.error('مش قادرين نجيب الإنجازات');
+                renderAll();
+            });
+        }
+
+        function calculateStreak(reviews) {
+            if (!reviews || reviews.length === 0) return 0;
+            var daysSet = {};
+            reviews.forEach(function (r) {
+                if (r && r.review_date) daysSet[r.review_date] = true;
+            });
+            var days = Object.keys(daysSet).sort().reverse();
+            if (days.length === 0) return 0;
+
+            var today = Helpers.todayISO();
+            var yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+            if (days[0] !== today && days[0] !== yesterday) return 0;
+
+            var streak = 1;
+            for (var i = 1; i < days.length; i++) {
+                var prev = new Date(days[i - 1]);
+                var curr = new Date(days[i]);
+                var diff = Math.round((prev - curr) / 86400000);
+                if (diff === 1) streak++;
+                else break;
+            }
+            return streak;
+        }
+
+        // ============================================================
+        // AUTO UNLOCK
+        // ============================================================
+        function autoUnlock() {
+            var newUnlocks = [];
+
+            ACHIEVEMENTS.forEach(function (ach) {
+                if (state.unlocked[ach.id]) return;
+
+                var current = getProgressValue(ach);
+                if (current >= ach.target) {
+                    newUnlocks.push(ach);
+                }
+            });
+
+            if (newUnlocks.length === 0) return;
+
+            var payloads = newUnlocks.map(function (ach) {
+                return {
+                    user_id: state.user.id,
+                    achievement_id: ach.id,
+                    unlocked_at: new Date().toISOString()
+                };
+            });
+
+            SB.insert('user_achievements', payloads).then(function () {
+                newUnlocks.forEach(function (ach) {
+                    state.unlocked[ach.id] = { unlocked_at: new Date().toISOString() };
+                    if (XP) {
+                        try { XP.add(ach.xp, 'achievement_' + ach.id); } catch (e) {}
+                    }
+                });
+
+                setTimeout(function () {
+                    Toast.success('🎉 فتحت ' + newUnlocks.length + ' إنجاز جديد!');
+                }, 500);
+            }).catch(function (e) {
+                console.warn('⚠️ Unlock save error:', e.message);
+            });
+        }
+
+        // ============================================================
+        // PROGRESS CALC
+        // ============================================================
+        function getProgressValue(ach) {
+            switch (ach.category) {
+                case 'streak': return state.stats.streak;
+                case 'tasks': return state.stats.tasks_completed;
+                case 'habits': return state.stats.habits_count;
+                case 'goals': return state.stats.goals_completed;
+                case 'journal': return state.stats.journal_count;
+                case 'review': return state.stats.reviews_count;
+                case 'focus':
+                    // focus_50h, focus_200h → ساعات
+                    if (ach.id.indexOf('h') !== -1) return state.stats.focus_hours;
+                    return state.stats.focus_sessions;
+                default: return 0;
+            }
+        }
+
+        // ============================================================
+        // RENDER ALL
+        // ============================================================
+        function renderAll() {
+            renderHero();
+            renderStats();
+            renderTabs();
+            renderGrid();
+        }
+
+        function renderHero() {
+            var userXP = state.user.xp || 0;
+            var prog = XP && XP.progress ? XP.progress(userXP)
+                : { level: 1, percent: 0, current: 0, needed: 100, remaining: 100 };
+
+            $('#heroLevel').textContent = prog.level;
+            $('#heroXP').textContent = userXP;
+            $('#heroRemaining').textContent = prog.remaining || 0;
+            $('#heroProgressFill').style.width = (prog.percent || 0) + '%';
+            $('#heroLevelCur').textContent = prog.level;
+            $('#heroLevelNext').textContent = (prog.level || 1) + 1;
+
+            var levelName = LEVEL_NAMES[Math.min((prog.level || 1) - 1, LEVEL_NAMES.length - 1)];
+            $('#heroTitle').textContent = levelName;
+        }
+
+        function renderStats() {
+            var unlockedCount = Object.keys(state.unlocked).length;
+            var totalCount = ACHIEVEMENTS.length;
+            var lockedCount = totalCount - unlockedCount;
+            var percent = totalCount > 0 ? Math.round((unlockedCount / totalCount) * 100) : 0;
+
+            $('#statUnlocked').textContent = unlockedCount;
+            $('#statLocked').textContent = lockedCount;
+            $('#statXP').textContent = state.user.xp || 0;
+            $('#statPercent').textContent = percent + '%';
+        }
+
+        function renderTabs() {
+            var counts = { all: ACHIEVEMENTS.length };
+            ACHIEVEMENTS.forEach(function (a) {
+                counts[a.category] = (counts[a.category] || 0) + 1;
+            });
+
+            $('#tabCountAll').textContent = counts.all || 0;
+            $('#tabCountStreak').textContent = counts.streak || 0;
+            $('#tabCountTasks').textContent = counts.tasks || 0;
+            $('#tabCountHabits').textContent = counts.habits || 0;
+            $('#tabCountGoals').textContent = counts.goals || 0;
+            $('#tabCountJournal').textContent = counts.journal || 0;
+            $('#tabCountReview').textContent = counts.review || 0;
+            $('#tabCountFocus').textContent = counts.focus || 0;
+        }
+
+        function renderGrid() {
+            var grid = $('#achGrid');
+            var list = ACHIEVEMENTS.slice();
+
+            if (state.filter !== 'all') {
+                list = list.filter(function (a) { return a.category === state.filter; });
+            }
+
+            list.sort(function (a, b) {
+                var aUnlocked = state.unlocked[a.id] ? 1 : 0;
+                var bUnlocked = state.unlocked[b.id] ? 1 : 0;
+                if (aUnlocked !== bUnlocked) return bUnlocked - aUnlocked;
+
+                if (aUnlocked && bUnlocked) {
+                    var aDate = new Date(state.unlocked[a.id].unlocked_at).getTime();
+                    var bDate = new Date(state.unlocked[b.id].unlocked_at).getTime();
+                    return bDate - aDate;
+                }
+
+                var aProg = getProgressValue(a) / a.target;
+                var bProg = getProgressValue(b) / b.target;
+                return bProg - aProg;
+            });
+
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="ach-empty"><div class="ach-empty-icon">🏆</div><h3 class="ach-empty-title">مفيش إنجازات في الفئة دي</h3><p class="ach-empty-desc">جرّب فئة تانية</p></div>';
+                return;
+            }
+
+            grid.innerHTML = list.map(renderCard).join('');
+
+            Helpers.$$('.ach-card').forEach(function (card) {
+                card.addEventListener('click', function () {
+                    openDetail(card.dataset.achId);
+                });
+            });
+        }
+
+        function renderCard(ach) {
+            var isUnlocked = !!state.unlocked[ach.id];
+            var current = Math.min(getProgressValue(ach), ach.target);
+            var percent = Math.round((current / ach.target) * 100);
+
+            var unlockedDate = '';
+            if (isUnlocked) {
+                var d = new Date(state.unlocked[ach.id].unlocked_at);
+                unlockedDate = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+            }
+
+            return '<div class="ach-card ' + (isUnlocked ? 'unlocked' : 'locked') + '" data-tier="' + ach.tier + '" data-ach-id="' + ach.id + '">' +
+                '<div class="ach-card-header">' +
+                    '<div class="ach-icon">' +
+                        ach.icon +
+                        '<div class="ach-icon-lock">' + (isUnlocked ? '✓' : '🔒') + '</div>' +
+                    '</div>' +
+                    '<div class="ach-card-info">' +
+                        '<div class="ach-title">' + Helpers.escapeHtml(ach.title) + '</div>' +
+                        '<span class="ach-tier">' + TIER_NAMES[ach.tier] + '</span>' +
+                    '</div>' +
+                '</div>' +
+
+                '<div class="ach-desc">' + Helpers.escapeHtml(ach.desc) + '</div>' +
+
+                '<div class="ach-progress">' +
+                    '<div class="ach-progress-header">' +
+                        '<span>التقدم</span>' +
+                        '<span class="ach-progress-value">' + current + ' / ' + ach.target + '</span>' +
+                    '</div>' +
+                    '<div class="ach-progress-bar">' +
+                        '<div class="ach-progress-fill" style="width:' + percent + '%"></div>' +
+                    '</div>' +
+                '</div>' +
+
+                '<div class="ach-footer">' +
+                    '<span class="ach-reward">💎 ' + ach.xp + ' XP</span>' +
+                    (isUnlocked
+                        ? '<span class="ach-unlocked-date">✓ ' + unlockedDate + '</span>'
+                        : '<span>🔒 مقفول</span>') +
+                '</div>' +
+            '</div>';
+        }
+
+        // ============================================================
+        // DETAIL MODAL
+        // ============================================================
+        function openDetail(achId) {
+            var ach = ACHIEVEMENTS.find(function (a) { return a.id === achId; });
+            if (!ach) return;
+
+            var isUnlocked = !!state.unlocked[ach.id];
+            var current = Math.min(getProgressValue(ach), ach.target);
+            var percent = Math.round((current / ach.target) * 100);
+
+            var tierColors = {
+                bronze: '#B45309',
+                silver: '#94A3B8',
+                gold: '#F59E0B',
+                platinum: '#8B5CF6',
+                diamond: '#06B6D4'
+            };
+            var tierColor = tierColors[ach.tier] || '#6366F1';
+
+            var unlockedAt = '';
+            if (isUnlocked) {
+                var d = new Date(state.unlocked[ach.id].unlocked_at);
+                unlockedAt = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() +
+                    ' - ' + String(d.getHours()).padStart(2, '0') +
+                    ':' + String(d.getMinutes()).padStart(2, '0');
+            }
+
+            var html = '<div class="ach-detail-header" style="--tier-color:' + tierColor +
+                ';--tier-bg:rgba(' + hexToRgb(tierColor) +
+                ',0.1);--tier-glow:rgba(' + hexToRgb(tierColor) + ',0.4);">' +
+                '<div class="ach-detail-icon">' + ach.icon + '</div>' +
+                '<div class="ach-detail-info">' +
+                    '<div class="ach-detail-title">' + Helpers.escapeHtml(ach.title) + '</div>' +
+                    '<span class="ach-detail-tier">' + TIER_NAMES[ach.tier] + '</span>' +
+                '</div>' +
+            '</div>' +
+
+            '<div class="ach-detail-section">' +
+                '<div class="ach-detail-section-title">الوصف</div>' +
+                '<div class="ach-detail-desc">' + Helpers.escapeHtml(ach.desc) + '</div>' +
+            '</div>' +
+
+            '<div class="ach-detail-section">' +
+                '<div class="ach-detail-section-title">التقدم</div>' +
+                '<div class="ach-progress">' +
+                    '<div class="ach-progress-header">' +
+                        '<span>' + current + ' من ' + ach.target + '</span>' +
+                        '<span class="ach-progress-value">' + percent + '%</span>' +
+                    '</div>' +
+                    '<div class="ach-progress-bar" style="height:10px;">' +
+                        '<div class="ach-progress-fill" style="width:' + percent + '%;background:' + tierColor + ';"></div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+
+            '<div class="ach-detail-section">' +
+                '<div class="ach-detail-section-title">المكافأة</div>' +
+                '<div class="ach-detail-hint" style="border-inline-start-color:' + tierColor + ';">' +
+                    '💎 <strong>' + ach.xp + ' نقطة خبرة (XP)</strong> عند الفتح' +
+                '</div>' +
+            '</div>' +
+
+            (isUnlocked
+                ? '<div class="ach-detail-section"><div class="ach-detail-section-title">تم الفتح</div><div class="ach-detail-hint" style="border-inline-start-color:#10B981;background:rgba(16,185,129,0.08);">✅ ' + unlockedAt + '</div></div>'
+                : '<div class="ach-detail-section"><div class="ach-detail-section-title">الحالة</div><div class="ach-detail-hint" style="border-inline-start-color:#94A3B8;background:var(--bg-secondary);">🔒 لسه مقفول — كمّل عشان تفتحه!</div></div>');
+
+            var old = document.getElementById('achDetailModal');
+            if (old) old.remove();
+
+            var modalHTML = '<div class="modal-backdrop" id="achDetailModal" style="position:fixed;inset:0;background:rgba(15,23,42,0.7);backdrop-filter:blur(4px);z-index:5000;display:flex;align-items:center;justify-content:center;padding:16px;">' +
+                '<div class="modal modal-lg" style="max-height:90vh;overflow-y:auto;max-width:560px;width:100%;">' +
+                    '<div class="modal-header">' +
+                        '<h3 class="modal-title">🏆 تفاصيل الإنجاز</h3>' +
+                        '<button class="modal-close" type="button" id="closeAchDetail">✕</button>' +
+                    '</div>' +
+                    '<div class="modal-body">' + html + '</div>' +
+                    '<div class="modal-footer">' +
+                        '<button class="btn btn-primary" type="button" id="closeAchDetail2">تم</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+
+            var wrapper = document.createElement('div');
+            wrapper.innerHTML = modalHTML;
+            document.body.appendChild(wrapper.firstElementChild);
+
+            var close = function () {
+                var m = document.getElementById('achDetailModal');
+                if (m) m.remove();
+                document.body.style.overflow = '';
+            };
+
+            document.getElementById('closeAchDetail').addEventListener('click', close);
+            document.getElementById('closeAchDetail2').addEventListener('click', close);
+            document.getElementById('achDetailModal').addEventListener('click', function (e) {
+                if (e.target.id === 'achDetailModal') close();
+            });
+            document.addEventListener('keydown', function escHandler(e) {
+                if (e.key === 'Escape') {
+                    close();
+                    document.removeEventListener('keydown', escHandler);
+                }
+            });
+
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hexToRgb(hex) {
+            var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result
+                ? parseInt(result[1], 16) + ', ' + parseInt(result[2], 16) + ', ' + parseInt(result[3], 16)
+                : '99, 102, 241';
+        }
+
+    })();
+    </script>
+</body>
+</html>

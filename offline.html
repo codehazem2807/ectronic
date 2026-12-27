@@ -1,86 +1,881 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>غير متصل | إلكترونك</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-<style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-        font-family: 'Cairo', sans-serif;
-        background: #f6f8fb;
-        color: #0a1f33;
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 2rem;
-        text-align: center;
-    }
-    .container {
-        max-width: 480px;
-        background: white;
-        padding: 3rem 2rem;
-        border-radius: 24px;
-        box-shadow: 0 12px 32px rgba(10, 31, 51, 0.12);
-    }
-    .icon {
-        width: 100px;
-        height: 100px;
-        margin: 0 auto 1.5rem;
-        background: linear-gradient(135deg, #1d5b8e, #154668);
-        border-radius: 24px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 3rem;
-    }
-    h1 {
-        font-size: 1.75rem;
-        font-weight: 800;
-        margin-bottom: 0.75rem;
-        color: #0a1f33;
-    }
-    p {
-        color: #475569;
-        margin-bottom: 2rem;
-        line-height: 1.6;
-    }
-    button {
-        padding: 0.85rem 2rem;
-        background: linear-gradient(135deg, #1d5b8e, #154668);
-        color: white;
-        border: none;
-        border-radius: 12px;
-        font-family: inherit;
-        font-size: 1rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-    button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(29, 91, 142, 0.4);
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>مفيش إنترنت - نظامكو</title>
+    <meta name="description" content="صفحة Offline - نظامكو">
+    <meta name="theme-color" content="#6366F1">
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============================================
+           OFFLINE PAGE — نظامكو
+           ============================================ */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-body: #0F172A;
+            --bg-card: #1E293B;
+            --bg-secondary: #334155;
+            --text-primary: #F1F5F9;
+            --text-muted: #94A3B8;
+            --border-color: #334155;
+            --primary: #6366F1;
+            --primary-light: #8B5CF6;
+            --accent: #EC4899;
+            --warning: #F59E0B;
+            --success: #10B981;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-secondary: #F1F5F9;
+            --text-primary: #0F172A;
+            --text-muted: #64748B;
+            --border-color: #E2E8F0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow: hidden;
+            position: relative;
+            transition: background 0.3s;
+        }
+
+        /* ============================================
+           BACKGROUND DECORATIONS
+           ============================================ */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(80px);
+            opacity: 0.4;
+            z-index: 0;
+        }
+
+        .bg-orb-1 {
+            top: -200px;
+            inset-inline-start: -200px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #6366F1, transparent 70%);
+            animation: float1 15s ease-in-out infinite;
+        }
+
+        .bg-orb-2 {
+            bottom: -200px;
+            inset-inline-end: -200px;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, #8B5CF6, transparent 70%);
+            animation: float2 18s ease-in-out infinite;
+        }
+
+        .bg-orb-3 {
+            top: 50%;
+            inset-inline-start: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, #EC4899, transparent 70%);
+            animation: float3 20s ease-in-out infinite;
+            opacity: 0.15;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(80px, 60px) scale(1.15); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-70px, -50px) scale(1.2); }
+        }
+
+        @keyframes float3 {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.15; }
+            50% { transform: translate(-50%, -50%) scale(1.3); opacity: 0.25; }
+        }
+
+        /* ============================================
+           MAIN CARD
+           ============================================ */
+        .offline-card {
+            position: relative;
+            z-index: 10;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 28px;
+            padding: 48px 40px;
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 
+                0 30px 80px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            animation: cardEntry 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .offline-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            inset-inline-start: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #6366F1, #8B5CF6, #EC4899);
+            border-radius: 28px 28px 0 0;
+        }
+
+        @keyframes cardEntry {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ============================================
+           ICON
+           ============================================ */
+        .offline-icon {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 32px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .offline-icon-bg {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.08));
+            animation: pulseIcon 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseIcon {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.08); opacity: 0.85; }
+        }
+
+        .offline-icon-rings {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .offline-icon-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            opacity: 0;
+            animation: ringPulse 3s ease-out infinite;
+        }
+
+        .offline-icon-ring:nth-child(2) { animation-delay: 1s; }
+        .offline-icon-ring:nth-child(3) { animation-delay: 2s; }
+
+        @keyframes ringPulse {
+            0% {
+                transform: scale(0.6);
+                opacity: 0.6;
+                border-width: 3px;
+            }
+            100% {
+                transform: scale(1.3);
+                opacity: 0;
+                border-width: 1px;
+            }
+        }
+
+        .offline-icon-emoji {
+            position: relative;
+            font-size: 70px;
+            animation: wifiShake 2.5s ease-in-out infinite;
+            z-index: 2;
+            filter: drop-shadow(0 4px 20px rgba(99, 102, 241, 0.4));
+        }
+
+        @keyframes wifiShake {
+            0%, 100% { transform: rotate(0deg) translateY(0); }
+            20% { transform: rotate(-8deg) translateY(-4px); }
+            40% { transform: rotate(8deg) translateY(-4px); }
+            60% { transform: rotate(-6deg) translateY(-2px); }
+            80% { transform: rotate(6deg) translateY(-2px); }
+        }
+
+        /* ============================================
+           TEXT
+           ============================================ */
+        .offline-title {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6366F1, #8B5CF6, #EC4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .offline-subtitle {
+            font-size: 16px;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 32px;
+            max-width: 400px;
+            margin-inline: auto;
+        }
+
+        .offline-subtitle strong {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        /* ============================================
+           STATUS INDICATOR
+           ============================================ */
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--warning);
+            margin-bottom: 28px;
+            transition: all 0.3s;
+        }
+
+        .status-indicator.online {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: var(--success);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--warning);
+            animation: dotPulse 1.5s ease-in-out infinite;
+        }
+
+        .status-indicator.online .status-dot {
+            background: var(--success);
+            animation: none;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        /* ============================================
+           BUTTONS
+           ============================================ */
+        .offline-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .offline-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 24px;
+            border: none;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .offline-btn-primary {
+            background: linear-gradient(135deg, #6366F1, #8B5CF6);
+            color: #FFFFFF;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .offline-btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(99, 102, 241, 0.55);
+        }
+
+        .offline-btn-primary:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .offline-btn-primary:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        .offline-btn-primary.is-loading .offline-btn-text {
+            opacity: 0;
+        }
+
+        .offline-btn-primary.is-loading::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #FFFFFF;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .offline-btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1.5px solid var(--border-color);
+        }
+
+        .offline-btn-ghost:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-color: var(--text-muted);
+            transform: translateY(-2px);
+        }
+
+        .offline-btn-icon {
+            font-size: 18px;
+        }
+
+        /* ============================================
+           INFO SECTIONS
+           ============================================ */
+        .offline-info {
+            padding-top: 28px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .offline-info-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .offline-features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .offline-feature {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 8px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            transition: all 0.25s;
+        }
+
+        .offline-feature:hover {
+            transform: translateY(-3px);
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .offline-feature-icon {
+            font-size: 24px;
+        }
+
+        .offline-feature-text {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        .offline-footer {
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .offline-footer-logo {
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .offline-footer-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        /* ============================================
+           CACHED NOTICE
+           ============================================ */
+        .cached-notice {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 12px;
+            font-size: 13px;
+            color: var(--success);
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        .cached-notice.show {
+            display: flex;
+            animation: cardEntry 0.4s ease;
+        }
+
+        .cached-notice-icon {
+            font-size: 18px;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 480px) {
+            body {
+                padding: 16px;
+            }
+
+            .offline-card {
+                padding: 36px 24px;
+                border-radius: 24px;
+            }
+
+            .offline-icon {
+                width: 110px;
+                height: 110px;
+                margin-bottom: 24px;
+            }
+
+            .offline-icon-emoji {
+                font-size: 56px;
+            }
+
+            .offline-title {
+                font-size: 26px;
+            }
+
+            .offline-subtitle {
+                font-size: 14px;
+                margin-bottom: 24px;
+            }
+
+            .offline-features {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+
+            .offline-feature {
+                padding: 12px 6px;
+            }
+
+            .offline-feature-icon {
+                font-size: 20px;
+            }
+
+            .offline-feature-text {
+                font-size: 10px;
+            }
+
+            .offline-btn {
+                padding: 13px 20px;
+                font-size: 14px;
+            }
+        }
+
+        /* ============================================
+           REDUCED MOTION
+           ============================================ */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ============================================
+           DARK/LIGHT AUTO
+           ============================================ */
+        @media (prefers-color-scheme: light) {
+            :root:not([data-theme]) {
+                --bg-body: #F8FAFC;
+                --bg-card: #FFFFFF;
+                --bg-secondary: #F1F5F9;
+                --text-primary: #0F172A;
+                --text-muted: #64748B;
+                --border-color: #E2E8F0;
+            }
+        }
+    </style>
 </head>
 <body>
-    <div class="container">
-        <div class="icon">
-            <i class="fas fa-wifi"></i>
+
+    <!-- Background Orbs -->
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+
+    <!-- Main Card -->
+    <div class="offline-card">
+
+        <!-- Icon -->
+        <div class="offline-icon">
+            <div class="offline-icon-bg"></div>
+            <div class="offline-icon-rings">
+                <div class="offline-icon-ring"></div>
+                <div class="offline-icon-ring"></div>
+                <div class="offline-icon-ring"></div>
+            </div>
+            <div class="offline-icon-emoji">📡</div>
         </div>
-        <h1>لا يوجد اتصال بالإنترنت</h1>
-        <p>يبدو أنك غير متصل حالياً. تأكد من اتصالك بالشبكة ثم حاول مرة أخرى.</p>
-        <button onclick="window.location.reload()">
-            <i class="fas fa-rotate-right"></i>
-            إعادة المحاولة
-        </button>
+
+        <!-- Title -->
+        <h1 class="offline-title">مفيش إنترنت</h1>
+        <p class="offline-subtitle">
+            يبدو إنك مش متصل بالنت.<br>
+            <strong>بس ماتقلقش</strong> — هتقدر تكمل شغلك على اللي محفوظ عندك.
+        </p>
+
+        <!-- Cached Notice -->
+        <div class="cached-notice" id="cachedNotice">
+            <span class="cached-notice-icon">✅</span>
+            <span>البيانات المحفوظة متاحة دلوقتي</span>
+        </div>
+
+        <!-- Status -->
+        <div class="status-indicator" id="statusIndicator">
+            <div class="status-dot"></div>
+            <span id="statusText">جاري التحقق من الاتصال...</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="offline-actions">
+            <button class="offline-btn offline-btn-primary" id="retryBtn" type="button">
+                <span class="offline-btn-icon">🔄</span>
+                <span class="offline-btn-text">حاول تاني</span>
+            </button>
+
+            <button class="offline-btn offline-btn-ghost" id="dashboardBtn" type="button">
+                <span class="offline-btn-icon">🏠</span>
+                <span>روح للوحة التحكم</span>
+            </button>
+        </div>
+
+        <!-- What still works -->
+        <div class="offline-info">
+            <div class="offline-info-title">إيه اللي بيشتغل بدون نت</div>
+            <div class="offline-features">
+                <div class="offline-feature">
+                    <span class="offline-feature-icon">📋</span>
+                    <span class="offline-feature-text">مهامك<br>المحفوظة</span>
+                </div>
+                <div class="offline-feature">
+                    <span class="offline-feature-icon">⏱️</span>
+                    <span class="offline-feature-text">المؤقت<br>والبومودورو</span>
+                </div>
+                <div class="offline-feature">
+                    <span class="offline-feature-icon">📊</span>
+                    <span class="offline-feature-text">إحصائيات<br>آخر تحديث</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="offline-footer">
+            <span class="offline-footer-logo">⏰ نظامكو</span>
+            <span class="offline-footer-dot"></span>
+            <span>شغال Offline</span>
+        </div>
+
     </div>
+
+    <script>
+    (function () {
+        'use strict';
+
+        var statusIndicator = document.getElementById('statusIndicator');
+        var statusText = document.getElementById('statusText');
+        var retryBtn = document.getElementById('retryBtn');
+        var dashboardBtn = document.getElementById('dashboardBtn');
+        var cachedNotice = document.getElementById('cachedNotice');
+
+        // ============================================================
+        // STATUS UPDATE
+        // ============================================================
+        function updateStatus(online) {
+            if (online) {
+                statusIndicator.classList.add('online');
+                statusText.textContent = 'رجع النت — جاهز!';
+            } else {
+                statusIndicator.classList.remove('online');
+                statusText.textContent = 'مفيش إنترنت دلوقتي';
+            }
+        }
+
+        // ============================================================
+        // CHECK ONLINE
+        // ============================================================
+        function checkOnline() {
+            var online = navigator.onLine;
+            updateStatus(online);
+
+            // لو رجع النت، اعرض إشعار
+            if (online) {
+                setTimeout(function () {
+                    // حاول ترجّع المستخدم للصفحة اللي كان فيها
+                    var returnUrl = sessionStorage.getItem('nezamko_return_url');
+                    if (returnUrl) {
+                        sessionStorage.removeItem('nezamko_return_url');
+                        window.location.href = returnUrl;
+                    } else {
+                        window.location.href = 'dashboard.html';
+                    }
+                }, 1500);
+            }
+        }
+
+        // ============================================================
+        // RETRY
+        // ============================================================
+        retryBtn.addEventListener('click', function () {
+            retryBtn.classList.add('is-loading');
+            retryBtn.disabled = true;
+
+            // جرّب تفتح صورة صغيرة عشان تتأكد إن فيه نت
+            var testImg = new Image();
+            var testUrl = 'icon-192.png?_=' + Date.now();
+
+            var timeout = setTimeout(function () {
+                // فشل
+                retryBtn.classList.remove('is-loading');
+                retryBtn.disabled = false;
+                updateStatus(false);
+                showError();
+            }, 5000);
+
+            testImg.onload = function () {
+                clearTimeout(timeout);
+                updateStatus(true);
+                retryBtn.classList.remove('is-loading');
+                retryBtn.disabled = false;
+
+                // روح للصفحة الأصلية أو dashboard
+                var returnUrl = sessionStorage.getItem('nezamko_return_url') || 'dashboard.html';
+                sessionStorage.removeItem('nezamko_return_url');
+
+                setTimeout(function () {
+                    window.location.href = returnUrl;
+                }, 500);
+            };
+
+            testImg.onerror = function () {
+                clearTimeout(timeout);
+                retryBtn.classList.remove('is-loading');
+                retryBtn.disabled = false;
+                updateStatus(false);
+                showError();
+            };
+
+            testImg.src = testUrl;
+        });
+
+        // ============================================================
+        // DASHBOARD BUTTON
+        // ============================================================
+        dashboardBtn.addEventListener('click', function () {
+            // لو مفيش نت، اذهب لصفحة مخزّنة
+            window.location.href = 'dashboard.html';
+        });
+
+        // ============================================================
+        // SHOW ERROR
+        // ============================================================
+        function showError() {
+            var originalText = statusText.textContent;
+            statusText.textContent = 'لسه مفيش نت — حاول تاني';
+
+            setTimeout(function () {
+                statusText.textContent = originalText;
+            }, 2000);
+        }
+
+        // ============================================================
+        // ONLINE / OFFLINE EVENTS
+        // ============================================================
+        window.addEventListener('online', function () {
+            updateStatus(true);
+        });
+
+        window.addEventListener('offline', function () {
+            updateStatus(false);
+        });
+
+        // ============================================================
+        // CHECK CACHED DATA
+        // ============================================================
+        function checkCachedData() {
+            if ('caches' in window) {
+                caches.keys().then(function (names) {
+                    if (names.length > 0) {
+                        cachedNotice.classList.add('show');
+                    }
+                }).catch(function () {});
+            }
+        }
+
+        // ============================================================
+        // SAVE RETURN URL
+        // ============================================================
+        function saveReturnUrl() {
+            try {
+                // لو جاي من صفحة تانية، احفظها
+                var referrer = document.referrer;
+                if (referrer && referrer.indexOf(window.location.origin) === 0) {
+                    var url = referrer.split('/').pop();
+                    if (url && url !== 'offline.html') {
+                        sessionStorage.setItem('nezamko_return_url', url);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // ============================================================
+        // SERVICE WORKER PING
+        // ============================================================
+        function pingServiceWorker() {
+            if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                try {
+                    var channel = new MessageChannel();
+                    channel.port1.onmessage = function (event) {
+                        if (event.data && event.data.type === 'PONG') {
+                            console.log('✅ SW alive:', event.data.version);
+                        }
+                    };
+                    navigator.serviceWorker.controller.postMessage(
+                        { type: 'PING' },
+                        [channel.port2]
+                    );
+                } catch (e) {}
+            }
+        }
+
+        // ============================================================
+        // KEYBOARD SHORTCUTS
+        // ============================================================
+        document.addEventListener('keydown', function (e) {
+            // R = Retry
+            if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                retryBtn.click();
+            }
+            // H = Home
+            if (e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                dashboardBtn.click();
+            }
+            // Enter = Retry
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!retryBtn.disabled) retryBtn.click();
+            }
+        });
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        function init() {
+            checkOnline();
+            checkCachedData();
+            saveReturnUrl();
+            pingServiceWorker();
+
+            console.log('📡 Offline page ready');
+        }
+
+        // Run after DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+        // Check periodically
+        setInterval(checkOnline, 5000);
+
+    })();
+    </script>
+
 </body>
 </html>
